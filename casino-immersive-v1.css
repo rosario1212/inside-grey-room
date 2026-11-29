@@ -243,3 +243,23 @@
  #app .casino-live .casino-tabs button,
  #app .casino-live .casino-playing-card{transition:none!important;transform:none!important;}
 }
+@media (max-width:600px){
+ #app .casino-live[data-casino-view="table"] .casino-immersive-hud{margin:4px 0;padding:5px 8px;flex-wrap:nowrap}
+ #app .casino-live[data-casino-view="table"] .casino-wallet{min-width:0;padding:3px 7px}
+ #app .casino-live[data-casino-view="table"] .casino-house-seal,
+ #app .casino-live[data-casino-view="table"] .casino-salon-plaque,
+ #app .casino-live[data-casino-view="table"] .casino-dealer-label{display:none}
+ #app .casino-live[data-casino-view="table"] .casino-house-brand{display:block}
+ #app .casino-live[data-casino-view="table"] .casino-house-chapter{display:block}
+ #app .casino-live[data-casino-view="table"] .casino-table-vitals{display:flex;gap:6px;margin:4px 0}
+ #app .casino-live[data-casino-view="table"] .casino-table-metric{flex:1;padding:4px}
+ #app .casino-live[data-casino-view="table"] .casino-turn-plaque{margin:4px 0;padding:4px}
+ #app .casino-live[data-casino-view="table"] .casino-felt{padding:6px;margin:4px 0}
+}
+@media (max-width:600px){
+ #app .casino-live[data-casino-view="table"]>h1{font-size:22px;line-height:1.1;margin:4px 0}
+ #app .casino-live[data-casino-view="table"]>h1+p{margin:2px 0}
+ #app .casino-live[data-casino-view="table"] .casino-tabs{display:flex;overflow-x:auto;gap:4px;flex-wrap:nowrap;margin:4px 0}
+ #app .casino-live[data-casino-view="table"] .casino-tabs button{flex:0 0 auto;min-height:44px}
+ #app .casino-live[data-casino-view="table"] .casino-salon-poker>p{margin:4px 0}
+}

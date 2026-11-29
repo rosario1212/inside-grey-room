@@ -71,6 +71,12 @@
      const hand=state.poker;
      if(poker&&hand){
        poker.classList.add('casino-salon-poker');
+       const rules=$(':scope > p',poker);
+       if(rules){
+         const detail=make('details','casino-poker-rules');
+         detail.append(make('summary','','Règles du poker'),rules);
+         poker.append(detail);
+       }
        const title=$('h2',poker);
        title?.insertAdjacentElement('afterend',make('div','casino-salon-plaque','✦ TABLE PRIVÉE · POKER FERMÉ ✦'));
        const vitals=make('div','casino-table-vitals');
@@ -93,8 +99,8 @@
            const text=done?'MAIN TERMINÉE · RÉSULTATS DISPONIBLES':
              playerTurn?'C’EST TON TOUR · '+(hand.stage==='draw'?'ÉCHANGE TES CARTES':'DÉCIDE DE TA MISE'):
              'TOUR DE '+currentName+' · ATTENDS SA DÉCISION';
-           cards.insertAdjacentElement('afterend',make('div','casino-turn-plaque',text));
-           if(chips!==null)cards.nextElementSibling?.insertAdjacentElement('afterend',
+           cards.insertAdjacentElement('beforebegin',make('div','casino-turn-plaque',text));
+           if(chips!==null)poker.append(
              make('p','casino-table-balance','Solde actuel : '+chips+' jetons · La table contrôle chaque mise.'));
          }
        }

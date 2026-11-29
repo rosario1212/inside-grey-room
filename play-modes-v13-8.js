@@ -252,7 +252,7 @@ function localHistory(s){
  if(!entries.length)return '';
  return '<details class="local-panel local-evidence-history"><summary style="min-height:44px;cursor:pointer;padding:8px">Éléments déjà révélés · '+entries.length+'</summary>'+entries.map(({cycle,trame})=>'<article class="local-trame"><span>CYCLE '+cycle+' · '+esc(localFindingKind(trame.kind))+'</span><h2>'+esc(trame.title||'Nouvel élément')+'</h2><p>'+esc(trame.text||'')+'</p></article>').join('')+'</details>';
 }
-function renderLocalCycle(s){const cycle=clamp(Number(s.cycle||1),1,3),suspects=s.players.filter(p=>p.role==='suspect').sort((a,b)=>(a.slot||0)-(b.slot||0)),target=suspects[(cycle-1)%Math.max(1,suspects.length)],trame=s.tramePlan?.[cycle-1];shellPut(`<main class="page localplay local-table">${localHeader(s,`CYCLE ${cycle}/3`)}<section class="local-cycle-head"><span>INTERROGATION · 8 MIN</span><h1>${target?esc(target.name):'Interrogation libre'}</h1><p>Les joueurs parlent face à face. Le téléphone reste au centre jusqu’à la trame.</p></section><section class="local-panel local-cycle-panel"><div class="local-section-title"><span>TRAME DU CYCLE</span><b>${s.trameOpen?'RÉVÉLÉE':'SCELLÉE'}</b></div>${s.trameOpen?(trame?`<div class="local-trame"><span>${esc(localFindingKind(trame.kind))}</span><h2>${esc(trame.title||'NOUVEL ÉLÉMENT')}</h2><p>${esc(trame.text||'')}</p></div>`:`<div class="local-trame"><h2>Aucune trame supplémentaire</h2><p>Continuez le recoupement à partir des cartes privées.</p></div>`):`<button class="local-sealed-trame" data-local-act="reveal-trame"><span>◇</span><b>RÉVÉLER LA TRAME</b><small>À ouvrir après l’interrogation.</small></button>`}</section>${localHistory(s)}${['001','004','009'].includes(s.scenarioId)&&s.mode==='team'?'<details class="local-panel"><summary>Déclaration du personnage non joué</summary><p>'+esc(igrLocalNonplayerText(s.scenarioId))+'</p></details>':''}<section class="local-panel local-role-reminder"><span>RAPPEL</span><p>Les pouvoirs spéciaux restent joués à l’oral dans ce mode local. Une carte privée ou une trame ne peut jamais être modifiée ou inventée.</p></section>${s.trameOpen?`<button class="btn primary block" data-local-act="next-cycle">OUVRIR LE DÉBRIEF</button>`:''}</main>`)}
+function renderLocalCycle(s){const cycle=clamp(Number(s.cycle||1),1,3),suspects=s.players.filter(p=>p.role==='suspect').sort((a,b)=>(a.slot||0)-(b.slot||0)),chooseAgain=cycle===3&&s.mode==='team'&&['001','004','009'].includes(s.scenarioId)&&suspects.length===2,target=chooseAgain?suspects.find(p=>p.id===s.rehearId):suspects[(cycle-1)%Math.max(1,suspects.length)],trame=s.tramePlan?.[cycle-1];shellPut(`<main class="page localplay local-table">${localHeader(s,`CYCLE ${cycle}/3`)}<section class="local-cycle-head"><span>INTERROGATION · DURÉE CONSEILLÉE 8 MIN</span><h1>${target?esc(target.name):chooseAgain?'Qui réentendre ?':'Interrogation libre'}</h1><p>Les joueurs parlent face à face. Le téléphone reste au centre jusqu’à la trame.</p>${chooseAgain&&!target&&!s.trameOpen?suspects.map(p=>`<button class="btn block" data-local-act="rehear" data-target="${esc(p.id)}">Réentendre ${esc(p.name)}</button>`).join(''):''}</section><section class="local-panel local-cycle-panel"><div class="local-section-title"><span>TRAME DU CYCLE</span><b>${s.trameOpen?'RÉVÉLÉE':'SCELLÉE'}</b></div>${s.trameOpen?(trame?`<div class="local-trame"><span>${esc(localFindingKind(trame.kind))}</span><h2>${esc(trame.title||'NOUVEL ÉLÉMENT')}</h2><p>${esc(trame.text||'')}</p></div>`:`<div class="local-trame"><h2>Aucune trame supplémentaire</h2><p>Continuez le recoupement à partir des cartes privées.</p></div>`):`<button class="local-sealed-trame" ${chooseAgain&&!target?'disabled':''} data-local-act="reveal-trame"><span>◇</span><b>RÉVÉLER LA TRAME</b><small>À ouvrir après l’interrogation.</small></button>`}</section>${localHistory(s)}${['001','004','009'].includes(s.scenarioId)&&s.mode==='team'?'<details class="local-panel"><summary>Déclaration du personnage non joué</summary><p>'+esc(igrLocalNonplayerText(s.scenarioId))+'</p></details>':''}<section class="local-panel local-role-reminder"><span>RAPPEL</span><p>Les pouvoirs spéciaux restent joués à l’oral dans ce mode local. Une carte privée ou une trame ne peut jamais être modifiée ou inventée.</p></section>${s.trameOpen?`<button class="btn primary block" data-local-act="next-cycle">OUVRIR LE DÉBRIEF</button>`:''}</main>`)}
 function renderLocalDebrief(s){
  const questions=[
   ['convergence','Êtes-vous d’accord sur une piste ?',['Non','En partie','Oui']],
@@ -273,11 +273,21 @@ function renderLocalDebrief(s){
  form.dataset.startedAt=s.startedAt;
  form.dataset.cycle=String(s.cycle);
 }
-function renderLocalVerdict(s){const suspects=s.players.filter(p=>p.role==='suspect').sort((a,b)=>(a.slot||0)-(b.slot||0));shellPut(`<main class="page localplay local-verdict">${localHeader(s,'VERDICT')}<section class="local-cycle-head"><span>RESPONSABILITÉ FINALE</span><h1>Verrouiller la reconstruction</h1><p>Attribuez à chaque suspect un niveau de 0 à 3. Le téléphone peut rester au centre : il ne contient plus d’information privée.</p></section>${localHistory(s)}<form id="localVerdictForm" class="local-panel local-verdict-list">${suspects.map(p=>`<label><span><b>${esc(p.name)}</b><small>0 = hors de cause · 3 = responsabilité centrale</small></span><select required data-suspect-slot="${p.slot}"><option value="">Choisir un niveau…</option>${[0,1,2,3].map(v=>`<option value="${v}" ${s.verdict?.[p.slot]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}<button class="btn primary block" type="submit">RÉVÉLER LA VÉRITÉ</button></form></main>`)}
+function renderLocalVerdict(s){const suspects=s.players.filter(p=>p.role==='suspect').sort((a,b)=>(a.slot||0)-(b.slot||0));shellPut(`<main class="page localplay local-verdict">${localHeader(s,'VERDICT')}<section class="local-cycle-head"><span>RESPONSABILITÉ FINALE</span><h1>Verrouiller la reconstruction</h1><p>Attribuez à chaque suspect un niveau de 0 à 3. Le téléphone peut rester au centre : il ne contient plus d’information privée.</p></section>${localHistory(s)}<form id="localVerdictForm" data-session="${esc(s.startedAt)}" class="local-panel local-verdict-list">${suspects.map(p=>`<label><span><b>${esc(p.name)}</b><small>0 = hors de cause · 3 = responsabilité centrale</small></span><select required data-suspect-slot="${p.slot}"><option value="">Choisir un niveau…</option>${[0,1,2,3].map(v=>`<option value="${v}" ${s.verdict?.[p.slot]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}<button class="btn primary block" type="submit">RÉVÉLER LA VÉRITÉ</button></form></main>`)}
 function normalizeTruthLevels(pack,suspects){const x=pack.truth?.levels;if(Array.isArray(x))return x.map(Number);if(x&&typeof x==='object')return suspects.map((_,i)=>Number(x[String(i+1)]??x[i+1]??0));return suspects.map(()=>0)}
 function renderLocalResult(s){const suspects=s.players.filter(p=>p.role==='suspect').sort((a,b)=>(a.slot||0)-(b.slot||0)),levels=normalizeTruthLevels(s.pack,suspects);let pts=0;const rows=suspects.map((p,i)=>{const pred=Number(s.verdict?.[p.slot]??0),real=Number(levels[i]??0),diff=Math.abs(pred-real);pts+=Math.max(0,3-diff);return `<div><span><b>${esc(p.name)}</b><small>estimé ${pred} · réel ${real}</small></span><strong>${diff===0?'EXACT':diff===1?'PROCHE':'ÉCART'}</strong></div>`}).join('');const max=Math.max(1,suspects.length*3),score=Math.round(100*pts/max);shellPut(`<main class="page localplay local-result">${localHeader(s,'RÉVÉLATION')}<section class="local-result-card"><span>VÉRITÉ CANONIQUE</span><h1>${score}%</h1><p>${esc(s.pack.truth?.summary||'La vérité du dossier est révélée.')}</p><div class="local-result-rows">${rows}</div>${['001','004','009'].includes(s.scenarioId)&&s.mode==='team'?'<p>Le troisième personnage reste présent dans la vérité du dossier. Ce score concerne les deux Suspects incarnés.</p>':''}<div class="local-score"><b>FORCE DE RECONSTRUCTION</b><strong>${score}/100</strong></div><button class="btn primary block" data-local-act="finish-local">TERMINER</button></section></main>`)}
 
-function handleLocalClick(e){const b=e.target.closest?.('[data-local-act]');if(!b)return;const s=readLocal();if(!s)return;e.preventDefault();const a=b.dataset.localAct;if(a==='quit'){if(confirm('Quitter cette partie locale ? La progression locale sera conservée.')){STATE.selectedScenario=s.scenarioId;STATE.view='create-confirm';renderCreateConfirm()}return}if(a==='open-card'){renderLocalReveal({...s,revealOpen:true});return}if(a==='next-card'){b.closest('.local-private-card')?.replaceChildren();s.revealOpen=false;if(s.revealIndex>=s.players.length-1){s.stage='briefing'}else s.revealIndex++;saveLocal(s);renderStandardLocal();return}if(a==='start-cycles'){s.stage='cycle';s.cycle=1;s.trameOpen=false;saveLocal(s);renderStandardLocal();return}if(a==='reveal-trame'){s.revealedCycles=[...new Set([...(Array.isArray(s.revealedCycles)?s.revealedCycles:Array.from({length:Math.max(0,Number(s.cycle)-1)},(_,i)=>i+1)),Number(s.cycle)])];s.trameOpen=true;saveLocal(s);renderStandardLocal();return}if(a==='next-cycle'){s.stage='debrief';saveLocal(s);renderStandardLocal();return}if(a==='finish-local'){del(LOCAL_KEY);STATE.selectedScenario=s.scenarioId;STATE.view='create-confirm';renderCreateConfirm();return}}
+function handleLocalClick(e){const b=e.target.closest?.('[data-local-act]');if(!b)return;const s=readLocal();if(!s)return;e.preventDefault();const a=b.dataset.localAct;if(a==='quit'){if(confirm('Quitter cette partie locale ? La progression locale sera conservée.')){STATE.selectedScenario=s.scenarioId;STATE.view='create-confirm';renderCreateConfirm()}return}if(a==='open-card'){renderLocalReveal({...s,revealOpen:true});return}if(a==='next-card'){b.closest('.local-private-card')?.replaceChildren();s.revealOpen=false;if(s.revealIndex>=s.players.length-1){s.stage='briefing'}else s.revealIndex++;saveLocal(s);renderStandardLocal();return}if(a==='rehear'&&s.stage==='cycle'&&s.cycle===3&&!s.rehearId&&s.players.some(p=>p.role==='suspect'&&p.id===b.dataset.target)){s.rehearId=b.dataset.target;saveLocal(s);renderStandardLocal();return}if(a==='start-cycles'){s.stage='cycle';s.cycle=1;s.trameOpen=false;saveLocal(s);renderStandardLocal();return}if(a==='reveal-trame'){s.revealedCycles=[...new Set([...(Array.isArray(s.revealedCycles)?s.revealedCycles:Array.from({length:Math.max(0,Number(s.cycle)-1)},(_,i)=>i+1)),Number(s.cycle)])];s.trameOpen=true;saveLocal(s);renderStandardLocal();return}if(a==='next-cycle'){s.stage='debrief';saveLocal(s);renderStandardLocal();return}if(a==='finish-local'){del(LOCAL_KEY);STATE.selectedScenario=s.scenarioId;STATE.view='create-confirm';renderCreateConfirm();return}}
+document.addEventListener('change',e=>{
+ const field=e.target.closest('#localVerdictForm select[data-suspect-slot]');
+ if(!field)return;
+ const session=readLocal();
+ if(session?.stage!=='verdict'||String(session.startedAt)!==field.form.dataset.session)return;
+ session.verdict=session.verdict||{};
+ if(field.value==='')delete session.verdict[field.dataset.suspectSlot];
+ else session.verdict[field.dataset.suspectSlot]=Number(field.value);
+ saveLocal(session);
+});
 function handleLocalSubmit(e){
  if(e.target.id==='localDebriefForm'){
   e.preventDefault();const s=readLocal();if(s?.stage!=='debrief'||e.target.dataset.startedAt!==String(s.startedAt)||e.target.dataset.cycle!==String(s.cycle)||!e.target.reportValidity())return;
@@ -291,6 +301,7 @@ function handleLocalSubmit(e){
 /* ------------------------------------------------------------------
    HÉRITAGE · LOCAL + ONLINE
 ------------------------------------------------------------------ */
+let syncRequest=0,lastAppliedRequest=0;
 let hWatcher=null,hLastSig='',hLastStage='',hVotePending=false,hFinishPending=false,hRolePending=false,hBrowsingLobby=false,hBrowseEpoch=0;
 function hSession(){return readJSON(HNET_KEY)}
 function saveHSession(v){writeJSON(HNET_KEY,v)}
@@ -312,7 +323,15 @@ function enhanceHeritageChapter(){
   row.innerHTML=`<button type="button" class="btn heritage-online-btn">${onlineResume?'REPRENDRE EN LIGNE':'MULTIJOUEUR EN LIGNE'}</button><button type="button" class="btn ghost heritage-local-btn">${localLabel}</button>`;
   old.replaceWith(row);
   $('.heritage-online-btn',row)?.addEventListener('click',()=>onlineResume?resumeHeritageOnline():renderHeritageOnlineCreate(campaign,chapter,/ARCHIVÉ|REJOUER/i.test(box.textContent||'')));
-  $('.heritage-local-btn',row)?.addEventListener('click',async()=>{if(hSession()){try{await rpc('igr_heritage_online_leave',{p_code:hSession().code,p_player_token:hSession().token})}catch{}clearHSession();del(HERITAGE_LIVE_KEY)}const temp=document.createElement('button');temp.dataset.hpAction=(old.dataset.hpAction==='resume'?'resume':'setup');temp.dataset.campaign=campaign;temp.dataset.chapter=String(chapter);temp.style.display='none';document.body.appendChild(temp);temp.click();temp.remove()});
+  function openLocalChapter(){
+    const button=document.createElement('button');
+    Object.assign(button.dataset,{hpAction:old.dataset.hpAction==='resume'?'resume':'setup',campaign,chapter:String(chapter)});
+    button.hidden=true;document.body.appendChild(button);button.click();button.remove();
+  }
+  $('.heritage-local-btn',row)?.addEventListener('click',()=>{
+    if(!hSession())return openLocalChapter();
+    showExistingHeritageRoom(openLocalChapter,()=>window.IGR_HERITAGE_PLAY.openChapter(campaign,chapter),campaign,true);
+  });
 }
 function openMaitreOnline(chapter){const api=window.IGR_HERITAGE_MAITRE_ONLINE;if(typeof api?.create==='function')return api.create(chapter);toastX('Le multijoueur Maître se charge. Réessaie dans un instant.')}
 function renderHeritageOnlineCreate(campaign,chapter,practice=false){if(hSession())return showExistingHeritageRoom(()=>renderHeritageOnlineCreate(campaign,chapter,practice),()=>campaign==='maitre'?window.IGR_HERITAGE_MAITRE?.openChapter?.(chapter):window.IGR_HERITAGE_PLAY?.openChapter?.(campaign,chapter),campaign);if(campaign==='maitre')return openMaitreOnline(chapter);const m=heritageMeta(campaign),ch=m?.chapters?.[chapter-1];shellPut(`<main class="page hnet hplay-theme-${campaign}${campaign==='maitre'?' maitre-page':''}"><header class="hnet-head"><button class="btn ghost small" id="hnetBack">← ${esc(ch?.title||'Héritage')}</button><span>HÉRITAGE · EN LIGNE</span></header><section class="hnet-create"><span>${esc(m?.title||campaign)} · DOSSIER 0${chapter}</span><h1>Créer une cellule</h1><p>Chaque joueur sur son téléphone.</p><label><span>TON PSEUDO</span><input id="hnetPseudo" maxlength="22" autocomplete="nickname" value="${esc(pseudoDefault())}" placeholder="Pseudo"></label><button class="btn primary block" id="hnetCreateBtn">CRÉER LA CELLULE</button></section></main>`);$('#hnetBack')?.addEventListener('click',()=>window.IGR_HERITAGE_PLAY?.openChapter?.(campaign,chapter));$('#hnetCreateBtn')?.addEventListener('click',()=>createHeritageOnline(campaign,chapter,practice))}
@@ -321,18 +340,18 @@ async function dualJoinRoom(){const pseudo=($('#joinPseudo')?.value||'').trim(),
 function startHWatcher(immediate=false){hBrowsingLobby=false;hBrowseEpoch++;if(hSession()?.campaign==='maitre'){window.IGR_HERITAGE_MAITRE_ONLINE?.resume?.();return}if(hWatcher)clearInterval(hWatcher);hWatcher=setInterval(()=>syncHeritageOnline(false),850);if(immediate)syncHeritageOnline(true)}
 async function syncHeritageOnline(force=false){
   const s=hSession();if(!s||s.campaign==='maitre'||hBrowsingLobby)return;
-  const epoch=hBrowseEpoch;
+  const request=++syncRequest,epoch=hBrowseEpoch;
   if(document.hidden&&!force)return;
   try{
     const d=await rpc('igr_heritage_online_sync',{p_code:s.code,p_player_token:s.token});
-    if(hBrowsingLobby||epoch!==hBrowseEpoch||hSession()?.token!==s.token)return;
-    hLastStage=d.room?.stage||'';
+    if(request<lastAppliedRequest||hBrowsingLobby||epoch!==hBrowseEpoch||hSession()?.token!==s.token)return;
     if(['cendres','kuroi'].includes(d.room?.campaign_id)&&d.room?.stage==='decision'){
       // Both campaigns have private, player-token validated majority ballots.
       const statusRpc=d.room.campaign_id==='cendres'?'igr_heritage_online_cendres_ballot_status':'igr_heritage_online_kuroi_ballot_status';
       d.room.ballot_status=await rpc(statusRpc,{p_code:s.code,p_player_token:s.token});
     }
-    if(hBrowsingLobby||epoch!==hBrowseEpoch||hSession()?.token!==s.token)return;
+    if(request<lastAppliedRequest||hBrowsingLobby||epoch!==hBrowseEpoch||hSession()?.token!==s.token)return;
+    lastAppliedRequest=request;hLastStage=d.room?.stage||'';
     document.dispatchEvent(new CustomEvent('igr-heritage-sync',{detail:d}));
     const ballot=d.room?.ballot_status;
     const sig=JSON.stringify([d.room?.status,d.room?.stage,d.room?.phase_index,d.room?.decision_id,
@@ -340,6 +359,7 @@ async function syncHeritageOnline(force=false){
     if(!force&&sig===hLastSig)return;
     routeHOnline(d);hLastSig=sig;
   }catch(e){
+    if(request<lastAppliedRequest||epoch!==hBrowseEpoch||hSession()?.token!==s.token)return;
     console.warn('heritage online sync',e.message);
     if(/expired|unauthorized/i.test(e.message||'')){clearHSession();toastX('La cellule HÉRITAGE a expiré.')}
   }
@@ -559,13 +579,13 @@ function renderHFinished(d){
   shellPut(`<main class="page hnet hplay-theme-${d.room.campaign_id}"><section class="hnet-finished"><span>PARTIE TERMINÉE</span><h1>Le dossier est clos.</h1><p>Le résultat collectif a été confirmé par le serveur.</p><button class="btn primary" id="hnetHome">RETOUR À L’ACCUEIL</button></section></main>`);
   $('#hnetHome')?.addEventListener('click',()=>renderHome());
 }
-function showExistingHeritageRoom(onCreate,onBack,requestedCampaign){
+function showExistingHeritageRoom(onCreate,onBack,requestedCampaign,local=false){
  const s=hSession();if(!s)return onCreate?.();
  // Pause both controllers while a player makes an explicit choice.
  hBrowsingLobby=true;hBrowseEpoch++;if(hWatcher){clearInterval(hWatcher);hWatcher=null}
  if(s.campaign==='maitre')window.IGR_HERITAGE_MAITRE_ONLINE?.pauseRoomChoice?.();
  const title=heritageMeta(s.campaign)?.title||String(s.campaign||'HÉRITAGE').toUpperCase();
- shellPut(`<main class="page hnet hplay-theme-${esc(requestedCampaign||s.campaign)}"><header class="hnet-head"><button type="button" class="btn ghost small" id="hnetBack">← Retour</button><span>HÉRITAGE · EN LIGNE</span></header><section class="hnet-create"><span>${esc(title)} · DOSSIER 0${esc(s.chapter)}</span><h1>Cellule déjà ouverte</h1><p>Code : <strong>${esc(s.code)}</strong>. Reprends ta salle ou quitte-la pour en créer une autre.</p><button type="button" class="btn primary block" id="hnetResumeExisting">REPRENDRE LA CELLULE</button><button type="button" class="btn ghost block" id="hnetReleaseExisting">${s.hostToken?'FERMER LA CELLULE':'QUITTER LA CELLULE'}</button><p id="hnetRoomChoiceStatus" role="status" aria-live="polite"></p></section></main>`);
+ shellPut(`<main class="page hnet hplay-theme-${esc(requestedCampaign||s.campaign)}"><header class="hnet-head"><button type="button" class="btn ghost small" id="hnetBack">← Retour</button><span>HÉRITAGE · EN LIGNE</span></header><section class="hnet-create"><span>${esc(title)} · DOSSIER 0${esc(s.chapter)}</span><h1>Cellule déjà ouverte</h1><p>Code : <strong>${esc(s.code)}</strong>. ${local?'Reprends la cellule ou confirme ton départ pour jouer sur un téléphone.':'Reprends ta salle ou quitte-la pour en créer une autre.'}</p><button type="button" class="btn primary block" id="hnetResumeExisting">REPRENDRE LA CELLULE</button><button type="button" class="btn ghost block" id="hnetReleaseExisting">${s.hostToken?'FERMER LA CELLULE':'QUITTER LA CELLULE'}</button><p id="hnetRoomChoiceStatus" role="status" aria-live="polite"></p></section></main>`);
  const resume=$('#hnetResumeExisting'),release=$('#hnetReleaseExisting'),status=$('#hnetRoomChoiceStatus'),back=$('#hnetBack');
  let pending=false;
  back?.addEventListener('click',()=>{if(!pending)onBack?.()});
