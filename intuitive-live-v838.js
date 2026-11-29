@@ -134,6 +134,8 @@ function status(){
  case 'event_select':
   return {act:r==='enqueteur',title:r==='enqueteur'?tr('Choisir le prochain événement','Choose the next event'):tr('Un nouvel événement se prépare','An event is being prepared')};
  case 'cycle_debrief':
+  if(lead&&state()?.sync?.my_actions?.some(a=>a.action_type==='debrief'&&a.cycle===state().sync.room.cycle))
+   return {act:false,title:tr('Réponses envoyées','Answers submitted'),hint:tr('Le débrief se poursuit jusqu’à la fin du temps prévu.','The debrief continues until its timer ends.')};
   return {act:lead,title:lead?tr('Répondre au débrief du cycle','Complete the cycle debrief'):tr('Débrief du camp Enquête','Investigation team debrief')};
  case 'trame':
   return {act:false,title:tr('Nouvel élément de l’enquête','New development in the case')};
@@ -160,8 +162,8 @@ function priority(main){
  small.textContent=cfg.act?tr('À TON TOUR','YOUR TURN'):tr('EN CE MOMENT','RIGHT NOW');
  const h=document.createElement('h2');h.textContent=cfg.title;
  const desc=document.createElement('p');
- desc.textContent=cfg.act?tr('La commande correspondante est dans Actions.','The corresponding control is in Actions.'):
-  tr('Aucune commande requise pour ton rôle actuellement.','No action required for your role right now.');
+ desc.textContent=cfg.hint||(cfg.act?tr('La commande correspondante est dans Actions.','The corresponding control is in Actions.'):
+  tr('Aucune commande requise pour ton rôle actuellement.','No action required for your role right now.'));
  section.append(small,h,desc,make(cfg.act?tr('Ouvrir les actions','Open actions'):tr('Relire ma fiche','Read my card'),
   'igr838-cta',cfg.act?'cycle':'card'));
  if(old)old.replaceWith(section);else strip.insertAdjacentElement('afterend',section);

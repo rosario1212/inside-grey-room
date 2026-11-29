@@ -101,7 +101,7 @@ function organize(raw){
    const hint=makeEl('p','',tr('Une seule piste au choix par cycle. Confronte cette pièce aux déclarations ; les autres restent cachées.','Choose one lead per cycle. Compare it with statements; other leads stay hidden.'));
     priority.append(label,title,hint,...bucket.priority);outside.appendChild(priority);
  }
- if(lead){
+ if(lead&&(phase()!=='event_confrontation'||bucket.interviews.length)){
    const area=makeEl('section','igr634-interviews');
    area.id='igr634-interviews';
    const h=makeEl('h3','',tr('Interrogatoires','Interviews'));area.appendChild(h);

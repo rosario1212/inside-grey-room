@@ -38,7 +38,7 @@ function action(){
    label:tr('INTERROGATOIRE EN COURS','INTERVIEW IN PROGRESS'),
    title:summoned?tr('TU ES CONVOQUÉ','YOU ARE SUMMONED'):role()==='enqueteur'?tr('TU INTERROGES','YOU ARE INTERVIEWING'):tr('PERSONNE INTERROGÉE','PERSON BEING INTERVIEWED'),
    detail:summoned?tr('Rejoins la Grey Room maintenant. Réponds selon ta fiche.','Go to the Grey Room now and answer from your card.'):
-     role()==='enqueteur'?tr('Conduis cet entretien. Tu peux le terminer depuis Cycle.','Conduct this interview. You can end it from Cycle.'):
+     role()==='enqueteur'?tr('Conduis cet entretien. Tu peux le terminer depuis Actions.','Conduct this interview. You can end it from Actions.'):
      role()==='analyste'?tr('Observe les réponses et relève les contradictions.','Observe answers and note contradictions.'):
      tr('Si tu n’es pas convoqué, continue ton rôle en attendant la suite.','If you are not summoned, continue your role until called.')};
  }
