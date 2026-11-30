@@ -263,7 +263,15 @@ async function drawMaitreRole(s){
  }
  toastx('Aucun rôle libre.');await sync(true).catch(()=>{});
 }
-async function click(n){const a=n.dataset.mnet,ch=Number(n.dataset.ch||sess()?.chapter||1);if(a==='create')return createView(ch);if(a==='resume'||a==='retry'){return resumeLobby()}if(a==='home')return window.IGR_HERITAGE_MAITRE?.open?.();if(a==='back')return window.IGR_HERITAGE_MAITRE?.openChapter?.(ch);if(a==='local'){if(sess()){if(lastStage&&lastStage!=='lobby'&&lastStage!=='finished')return toastx('Cette salle est en cours : reprenez la session avant de passer en local.');await rpcx('igr_heritage_online_leave',{p_code:sess().code,p_player_token:sess().token});clear()}const t=document.createElement('button');t.hidden=true;t.dataset.maitreAction=n.dataset.act||'setup';t.dataset.chapter=String(ch);document.body.appendChild(t);t.click();t.remove();return}if(a==='createNow')return createNow(ch);if(a==='copy-code'){const code=n.dataset.code||'';try{await navigator.clipboard.writeText(code);toastx('Code copié.')}catch{toastx('Code : '+code)}return}if(a==='leave')return leave();const s=sess();if(!s)return;if(a==='role'){
+async function click(n){const a=n.dataset.mnet,ch=Number(n.dataset.ch||sess()?.chapter||1);if(a==='create')return createView(ch);if(a==='resume'||a==='retry'){return resumeLobby()}if(a==='home')return window.IGR_HERITAGE_MAITRE?.open?.();if(a==='back')return window.IGR_HERITAGE_MAITRE?.openChapter?.(ch);if(a==='local'){
+ const openLocal=()=>{
+   const button=document.createElement('button');
+   button.hidden=true;button.dataset.maitreAction=n.dataset.act||'setup';button.dataset.chapter=String(ch);
+   document.body.appendChild(button);button.click();button.remove();
+ };
+ if(read(H))return window.IGR_PLAY_MODES?.showExistingHeritageRoom?.(openLocal,()=>window.IGR_HERITAGE_MAITRE.openChapter(ch),'maitre',true);
+ return openLocal();
+}if(a==='createNow')return createNow(ch);if(a==='copy-code'){const code=n.dataset.code||'';try{await navigator.clipboard.writeText(code);toastx('Code copié.')}catch{toastx('Code : '+code)}return}if(a==='leave')return leave();const s=sess();if(!s)return;if(a==='role'){
   if(rolePending)return;
   if(n.dataset.random!=='1'&&n.getAttribute('aria-pressed')==='true')return;
   rolePending=true;

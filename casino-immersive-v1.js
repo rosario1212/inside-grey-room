@@ -40,6 +40,12 @@
        amount.append(make('small','','MON SOLDE'),make('strong','casino-wallet-total',chips===null?'—':chips.toLocaleString('fr-CH')),make('small','','JETONS VIRTUELS'));
        wallet.append(amount);hud.append(wallet);
      }else hud.append(make('span','casino-bureau-badge','BUREAU D’ENQUÊTE'));
+     if(tab!=='table'&&state.camp==='casino'&&state.poker?.turn===state.viewer&&['draw','bet'].includes(state.poker.stage)){
+       const shortcut=make('button','casino-action','À toi de jouer · Ouvrir ma main');
+       shortcut.type='button';
+       shortcut.addEventListener('click',()=>screen.querySelector('button[data-casino-tab="table"]')?.click());
+       hud.append(shortcut);
+     }
      const caption=title.nextElementSibling;
      (caption?.tagName==='P'?caption:title).insertAdjacentElement('afterend',hud);
    }
