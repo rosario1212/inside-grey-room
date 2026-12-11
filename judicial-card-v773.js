@@ -51,7 +51,8 @@
     appendClassified(ps.anchors,anchors,guidance);
     if(!facts.length)appendClassified(publicContext,facts,guidance);
     const situation=facts.length?[facts[0]]:[];
-    let judicial=unique(facts.slice(1).concat(anchors));
+    // The opening is already visible: never repeat it as a separate clue.
+    let judicial=unique(facts.slice(1).concat(anchors)).filter(x=>normalized(x)!==normalized(situation[0]));
     if(!judicial.length){
       const fromContext=[],contextGuidance=[];
       appendClassified(publicContext,fromContext,contextGuidance);

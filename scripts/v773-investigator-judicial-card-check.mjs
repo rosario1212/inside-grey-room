@@ -64,3 +64,8 @@ assert.equal(unchanged,'<div class="private-card-v11">ORIGINAL</div>',
   'Suspect/manuscript cards must remain untouched');
 assert.equal(rendererCalls,1);
 console.log('PASS v773: 49 scenario identifiers, investigator/analyst fact-vs-directive split, no canon leak, suspects unchanged, web/mobile/PWA bundled.');
+
+// The incident summary must not become a second clue merely because it is repeated in anchors.
+const repeated=classify({chronology:'Une personne a disparu. Le registre mentionne deux entrées.',anchors:'Une personne a disparu. Le registre mentionne deux entrées.'});
+assert.deepEqual(Array.from(repeated.situation),['Une personne a disparu.']);
+assert.deepEqual(Array.from(repeated.judicial),['Le registre mentionne deux entrées.']);
