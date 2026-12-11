@@ -22,3 +22,10 @@ Les neuf fiches du Masque Blanc comptent au plus **220 mots, relations comprises
 
 ## Scénario 006 — Les Cendres du chalet
 Même structure courte que 005 : 220 mots maximum **relations comprises**. Les trois personnages sont toujours l'organisateur du séjour, l'ami d'enfance et le conducteur. Trois faits datés, connaissances vécues, secrets propres au joueur, relations limitées aux faits connus, aucun indice sur les ignorances. Les niveaux expriment la responsabilité prouvée dans l'affaire ; deux personnes peuvent avoir le niveau 2 lorsque deux actes graves distincts sont établis. Les fiches, les indices privés et la vérité des variantes ne vont jamais dans le dépôt public.
+
+## Contrat de lisibilité — 11 décembre 2026
+- Ton direct, concret et sombre : la violence, la corruption, le mensonge et la trahison sont nommés sans euphémisme inutile, mais aucun détail gratuit ni nouvel acte ne doit être ajouté pour rendre une carte plus choquante.
+- Le lecteur doit pouvoir identifier immédiatement son rôle, ses actes, ses connaissances, ses secrets et son objectif. Les missions officielles restent visibles. Les conseils facultatifs ne sont ni des preuves ni des obligations ; ils sont séparés et repliés par défaut.
+- Une preuve, un témoignage, une hypothèse et une instruction ne sont jamais interchangeables. Le résumé d'ouverture n'est pas une seconde preuve.
+- Un objectif doit correspondre à un résultat ou à une action vérifiable dans le moteur ; ne jamais transformer une simple consigne de défense en condition de victoire sans contrôler le scoring et la variante.
+- Les révisions éditoriales sont préparées dans une zone privée, liées à l'empreinte du manuscrit source. Aucun manuscrit ni secret dans GitHub. Ne jamais modifier les instantanés de parties en cours, les vérités, les preuves, les règles de score ou les verrous d'approbation dans une simple révision de style.
