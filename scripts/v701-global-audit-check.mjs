@@ -46,9 +46,14 @@ assert(finalizer.includes("copyFile(path.resolve('cartel031-v171.js')"),
 assert(finalizer.includes('loaded.length>1'),
   'The finalizer must prevent duplicate 031 pollers');
 const pkg=JSON.parse(read('package.json'));
-for(const key of ['build','mobile:build','postinstall'])
-  assert(pkg.scripts[key].includes('scripts/finalize-cartel030-release.mjs'),
+for(const key of ['build','mobile:build','postinstall']){
+  // npm postinstall delegates to the canonical build; verify the actual target,
+  // not just the literal lifecycle command. Never accept arbitrary aliases.
+  const command=key==='postinstall'&&pkg.scripts[key]==='npm run build'
+    ?pkg.scripts.build:pkg.scripts[key];
+  assert(command.includes('scripts/finalize-cartel030-release.mjs'),
     key+' does not run the canonical 031 release finalizer');
+}
 const client=read(script);
 assert(client.includes("igr_v171_031_state")&&client.includes("igr_v171_031_act"),
   'Private 031 RPC handlers missing');

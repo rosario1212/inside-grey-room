@@ -109,6 +109,16 @@ jobs:
           grep -q 'NSMicrophoneUsageDescription' ios/App/App/Info.plist
           grep -q 'PrivacyInfo.xcprivacy in Resources' ios/App/App.xcodeproj/project.pbxproj
           grep -q 'TARGETED_DEVICE_FAMILY = 1;' ios/App/App.xcodeproj/project.pbxproj
+      - name: Resolve Swift package dependencies with bounded retries
+        run: |
+          for attempt in 1 2 3; do
+            if xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 15))"; fi
+          done
+          echo "::error::Swift package dependency resolution failed after three attempts"
+          exit 1
       - name: Compile release for iOS Simulator
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
       - name: Compile release for iPhone device without signing
