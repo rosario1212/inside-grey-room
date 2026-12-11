@@ -79,7 +79,8 @@
  }
  function storyFallback(player){
   const p=player.private_state||{};
-  const story=String(p.story||p.v769_story||p.place||'').trim();
+  // Identity is its own field; a job title is not a backstory.
+  const story=String(p.story||p.v769_story||p.variant_card?.story||'').trim();
   if(!story)return null;
   const div=document.createElement('div');div.className='private-block igr-v777-story';
   const h=document.createElement('h4');h.textContent=names.story;
@@ -95,7 +96,7 @@
   const card=container.querySelector('.private-card-v11');
   if(!card)return html;
   const sections={story:[],events:[],known:[],hidden:[],relations:[]};
-  const opening=[],special=[];
+  const opening=[],special=[],guidance=[];
   let identity=null,objective=null;
   for(const child of [...card.children]){
    if(child.matches('.private-foot'))continue;
@@ -112,8 +113,8 @@
    if(child.matches('.private-block')){
     const key=map[norm(child.querySelector('h4')?.textContent)]||'';
     if(key==='guidance'){
-     // Defence and conversation prompts help the player respond; do not drop them.
-     if(norm(child.textContent) && !special.some(x=>norm(x.textContent)===norm(child.textContent)))special.push(child);
+     // Keep optional advice out of the core facts, but preserve authored help.
+     if(norm(child.textContent) && !guidance.some(x=>norm(x.textContent)===norm(child.textContent)))guidance.push(child);
      continue;
     }
     if(key){sections[key].push(child);continue;}
@@ -122,15 +123,14 @@
    opening.push(child);
   }
   const story=groupSections(sections.story,'story')||storyFallback(player);
-  // Avoid displaying the same sentence twice as identity and backstory.
-  const identityText=norm(identity?.querySelector('span')?.textContent);
-  const storyText=norm(story?.textContent);
-  if(identity&&(!identityText||!storyText.includes(identityText)))opening.push(identity);
+  // A mention of the profession in a paragraph does not replace the role label.
+  // Keep the explicit identity even if the story contains its wording.
+  if(identity)opening.push(identity);
   const ordered=[...opening];
   if(story)ordered.push(story);
   const rankNote=rankGlossary(state,player);
   if(rankNote)ordered.push(rankNote);
-  for(const key of ['events','known','hidden','relations']){
+  for(const key of ['events','known','hidden']){
    const block=groupSections(sections[key],key);
    if(block)ordered.push(block);
   }
@@ -139,7 +139,17 @@
    if(heading)heading.textContent='TON OBJECTIF';
    ordered.push(objective);
   }
+  // The win condition belongs before the people, not among their facts.
+  const relations=groupSections(sections.relations,'relations');
+  if(relations)ordered.push(relations);
   ordered.push(...special);
+  if(guidance.length){
+   const help=document.createElement('details');help.className='private-block igr-v777-optional-guidance';
+   const label=document.createElement('summary');label.textContent=window.IGR_LOCALE==='en'?'Optional advice (not evidence)':'Conseils facultatifs (pas des preuves)';
+   help.appendChild(label);
+   for(const block of guidance)help.appendChild(block);
+   ordered.push(help);
+  }
   card.replaceChildren(...ordered);
   card.classList.add('igr-v777-natural-suspect');
   return container.innerHTML;
