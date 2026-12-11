@@ -160,7 +160,12 @@ self.addEventListener('fetch',event=>{
   }
 
   const runtimeFile=req.mode==='navigate'||/\.(?:js|css|html)$/.test(url.pathname);
-  const navigationKey=url.pathname==='/en.html'?'/en.html':'/index.html';
+  // Only canonical game and static document navigations are cached. Never let
+  // an unrelated page or redirect overwrite the offline game entrypoint.
+  const navigationKey=url.pathname==='/'||url.pathname==='/index.html'
+    ?'/index.html':url.pathname==='/en.html'?'/en.html':
+    /^\/(?:privacy|terms|delete-account|support)\.html$/.test(url.pathname)?url.pathname:null;
+  if(req.mode==='navigate'&&!navigationKey)return;
   const key=req.mode==='navigate'?navigationKey:req;
 
   if(runtimeFile){
