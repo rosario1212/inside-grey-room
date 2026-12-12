@@ -18,13 +18,13 @@ const doc={
  head:{appendChild(){}},querySelector(){return null},querySelectorAll(){return []},
  getElementById(){return null}
 };
-const env=(source,who,step,locale='fr',withJudge=true,{absent=[],scenario='014'}={})=>{
+const env=(source,who,step,locale='fr',withJudge=true,{absent=[],scenario='014',cartelReady=false,heard=[],last=[]}={})=>{
  const players=roomPlayers.filter(p=>withJudge||p.public_role!=='juge');
  const player=players.find(p=>p.id===who)||players[0];
  const STATE={tab:'final52',room:'C712',token:'sample-token',sync:{
   room:{code:'C712',scenario_id:scenario,status:'playing',phase:'final_suspect_defenses',
    state:{v52_stage:withJudge?'courtroom':'defenses',v708_court_step:step,v708_checks:['charges'],
-    v708_heard:[],v708_last_word:[],v59_absent:absent,private_card:'DO_NOT_DISPLAY_PRIVATE_CARD',private_ballot:'DO_NOT_DISPLAY_BALLOT',v52_queue:[],duration_mode:'short'}},
+    v708_heard:heard,v708_last_word:last,v59_absent:absent,cartel029_ready:cartelReady,private_card:'DO_NOT_DISPLAY_PRIVATE_CARD',private_ballot:'DO_NOT_DISPLAY_BALLOT',v52_queue:[],duration_mode:'short'}},
   players,player}};
  const window={STATE,IGR_LOCALE:locale,renderGameTab(){return'fallback'},renderRules(){return''},
   IGR_RUNTIME_COORDINATOR:{every(){}}};
@@ -58,6 +58,23 @@ const prosecutorAbsent=env(court,'j','opening','fr',true,{absent:['p']}).window.
 assert(prosecutorAbsent.includes('L’enquêteur, sans procureur.'));
 const rolesAbsent=env(court,'j','conclusions','en',true,{absent:['p','e','l']}).window.renderGameTab();
 assert(rolesAbsent.includes('defendants’ final word')&&!rolesAbsent.includes('Prosecutor → lawyer'));
+for(const locale of ['fr','en']){
+ const french=locale==='fr';
+ const investigatorPage=env(court,'e','opening',locale,true,{absent:['p']}).window.renderGameTab();
+ assert(investigatorPage.includes(french?'En l’absence de Procureur, présente les accusations':'Without a Prosecutor, present the charges'),'role cue contradicts public guide');
+ const absentPage=env(court,'s1','conclusions',locale,true,{absent:['s1']}).window.renderGameTab();
+ assert(absentPage.includes(french?'Absence confirmée':'Absence confirmed'),'absent player status missing');
+ assert(!absentPage.includes("igr708Court('defense_done')")&&!absentPage.includes("igr708Court('last_word_done')"),'absent player has active controls');
+ const lastWord=env(court,'s1','conclusions',locale,true,{heard:['s1']}).window.renderGameTab();
+ assert(lastWord.includes(french?'Ton dernier mot':'Your final word')&&lastWord.includes("igr708Court('last_word_done')"),'pending final word not identified');
+ const ordinary=env(court,'j','conclusions',locale).window.renderGameTab();
+ assert(ordinary.includes(french?'La majorité absolue décide':'A strict majority decides'),'standard majority missing');
+ const special=env(court,'j','conclusions',locale,true,{scenario:'029',cartelReady:true}).window.renderGameTab();
+ assert(special.includes(french?'Rapport final':'Final report')&&special.includes(french?'dernier mot des témoins':'witnesses’ final word'),'case 029 must show report and witnesses');
+ assert(!special.includes(french?'La majorité absolue décide':'A strict majority decides'),'case 029 guide incorrectly promises standard scoring');
+ assert(special.includes(french?'CLÔTURER ET PASSER AU RAPPORT FINAL':'CLOSE COURT AND OPEN FINAL REPORT'),'case 029 close action label');
+ assert(!special.includes('DO_NOT_DISPLAY_'),'private sentinel exposed');
+}
 const noJudge=env(court,'e','opening','fr',false).window.renderGameTab();
 assert(noJudge.includes('Défenses')&&!noJudge.includes('igr712-phase-guide')&&!noJudge.includes('igr712-hero')&&!noJudge.includes('Audience des rôles'),'no-Judge must start with the suspect defences');
 for(const locale of ['fr','en']){
