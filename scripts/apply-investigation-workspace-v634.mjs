@@ -230,3 +230,25 @@ try{
 console.log('v837 classic role stability bundled: '+path.basename(target));
 
 
+
+// Official evidence presentations, server-side authorization and quota.
+const interviewAsset='interview-evidence-v830.js';
+const interviewVersion='v830-interview-evidence-20261213';
+const interviewSyntax=spawnSync(process.execPath,['--check',path.join(root,interviewAsset)],{encoding:'utf8'});
+if(interviewSyntax.status!==0)throw new Error(interviewSyntax.stderr);
+await copyFile(path.join(root,interviewAsset),path.join(target,interviewAsset));
+for(const page of ['index.html','en.html']){
+ const file=path.join(target,page);let html=await readFile(file,'utf8');
+ html=html.replace(/\s*<script[^>]*src=["']interview-evidence-v830\.js[^"']*["'][^>]*><\/script>/gi,'');
+ html=html.replace('</body>','  <script src="'+interviewAsset+'?v='+interviewVersion+'"></script>\n</body>');
+ await writeFile(file,html,'utf8');
+}
+try{
+ const file=path.join(target,'service-worker.js');let sw=await readFile(file,'utf8');
+ sw=sw.split('\n').filter(line=>!line.includes('/'+interviewAsset+'?v=')).join('\n');
+ sw=sw.replace('const SHELL=[',"const SHELL=[\n  '/"+interviewAsset+"?v="+interviewVersion+"',");
+ await writeFile(file,sw,'utf8');
+}catch(error){if(error?.code!=='ENOENT')throw error}
+const interviewQA=spawnSync(process.execPath,['scripts/v830-interview-evidence-check.mjs',target],{encoding:'utf8'});
+if(interviewQA.status!==0)throw new Error(interviewQA.stderr);
+console.log(interviewQA.stdout.trim());
