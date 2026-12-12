@@ -18,13 +18,13 @@ const doc={
  head:{appendChild(){}},querySelector(){return null},querySelectorAll(){return []},
  getElementById(){return null}
 };
-const env=(source,who,step,locale='fr',withJudge=true)=>{
+const env=(source,who,step,locale='fr',withJudge=true,{absent=[],scenario='014'}={})=>{
  const players=roomPlayers.filter(p=>withJudge||p.public_role!=='juge');
  const player=players.find(p=>p.id===who)||players[0];
  const STATE={tab:'final52',room:'C712',token:'sample-token',sync:{
-  room:{code:'C712',scenario_id:'014',status:'playing',phase:'final_suspect_defenses',
+  room:{code:'C712',scenario_id:scenario,status:'playing',phase:'final_suspect_defenses',
    state:{v52_stage:withJudge?'courtroom':'defenses',v708_court_step:step,v708_checks:['charges'],
-    v708_heard:[],v708_last_word:[],v59_absent:[],v52_queue:[],duration_mode:'short'}},
+    v708_heard:[],v708_last_word:[],v59_absent:absent,private_card:'DO_NOT_DISPLAY_PRIVATE_CARD',private_ballot:'DO_NOT_DISPLAY_BALLOT',v52_queue:[],duration_mode:'short'}},
   players,player}};
  const window={STATE,IGR_LOCALE:locale,renderGameTab(){return'fallback'},renderRules(){return''},
   IGR_RUNTIME_COORDINATOR:{every(){}}};
@@ -42,8 +42,24 @@ for(const [id,step] of [['j','seating'],['j','debate'],['j','conclusions'],['s1'
  if(id==='j')assert(h.includes('igr712-topic-grid'),'judge agenda missing');
  if(id==='s1')assert(h.includes('igr712-participant-controls'),'defendant controls missing');
 }
+for(const locale of ['fr','en']){
+ const labels=locale==='fr'?['Qui parle ?','Qu’est-ce qui est public ?','Qui décide quoi ?']:['Who speaks?','What is public?','Who decides what?'];
+ for(const step of ['seating','opening','debate','conclusions']){
+  const pages=['j','p','e','l','s1'].map(id=>env(court,id,step,locale).window.renderGameTab());
+  const guides=pages.map(h=>h.match(/<dl class="igr712-phase-guide">([\s\S]*?)<\/dl>/)?.[1]);
+  assert(guides[0]&&guides.every(g=>g===guides[0]),'phase guide must be identical across seats');
+  assert(labels.every(label=>guides[0].includes(label)),'phase guide is missing a label');
+  assert(pages.every(h=>!h.includes('DO_NOT_DISPLAY_')),'private card or ballot exposed');
+ }
+}
+const prosecutorPresent=env(court,'j','opening').window.renderGameTab();
+assert(prosecutorPresent.includes('Le procureur.'));
+const prosecutorAbsent=env(court,'j','opening','fr',true,{absent:['p']}).window.renderGameTab();
+assert(prosecutorAbsent.includes('L’enquêteur, sans procureur.'));
+const rolesAbsent=env(court,'j','conclusions','en',true,{absent:['p','e','l']}).window.renderGameTab();
+assert(rolesAbsent.includes('defendants’ final word')&&!rolesAbsent.includes('Prosecutor → lawyer'));
 const noJudge=env(court,'e','opening','fr',false).window.renderGameTab();
-assert(noJudge.includes('Défenses')&&!noJudge.includes('igr712-hero')&&!noJudge.includes('Audience des rôles'),'no-Judge must start with the suspect defences');
+assert(noJudge.includes('Défenses')&&!noJudge.includes('igr712-phase-guide')&&!noJudge.includes('igr712-hero')&&!noJudge.includes('Audience des rôles'),'no-Judge must start with the suspect defences');
 for(const locale of ['fr','en']){
  const h=env(rules,'j','seating',locale).window.IGR_SELF_GUIDED_RULES_V51.rulebookHtml(false);
  assert(h.includes('igr712-rule-lanes')&&h.includes('igr712-majority-strip'),'visual rule comparison missing');
