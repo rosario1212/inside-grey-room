@@ -75,6 +75,26 @@ for(const locale of ['fr','en']){
  assert(special.includes(french?'CLÔTURER ET PASSER AU RAPPORT FINAL':'CLOSE COURT AND OPEN FINAL REPORT'),'case 029 close action label');
  assert(!special.includes('DO_NOT_DISPLAY_'),'private sentinel exposed');
 }
+const seatingAbsent=env(court,'j','seating','fr',true,{absent:['p']}).window.renderGameTab();
+const seatingOnly=seatingAbsent.match(/<details class="igr708-seating[\s\S]*?<\/details>/)?.[0];
+assert(seatingOnly&&!seatingOnly.includes('>Procureur</b>'),'absent prosecutor appears in seating');
+const absentJudge=env(court,'j','opening','fr',true,{absent:['j']}).window.renderGameTab();
+assert(!absentJudge.includes('igr712-judge-controls')&&!absentJudge.includes('igr712-topic-grid'),'absent judge has controls');
+const navigation=env(court,'j','opening');
+assert(navigation.window.renderGameTab().includes("igr708Court('next','opening')"),'opening button lacks expected step');
+let calls=[],release;
+navigation.window.rpc=async(name,args)=>{calls.push({name,args});await new Promise(resolve=>{release=resolve})};
+navigation.window.syncNow=async()=>{navigation.STATE.sync.room.state.v708_court_step='debate'};
+const first=navigation.window.igr708Court('next','opening');
+await navigation.window.igr708Court('next','opening');
+assert.equal(calls.length,1,'concurrent duplicate RPC');
+assert.equal(calls[0].args.p_item,'opening','expected step not sent');
+release();await first;
+await navigation.window.igr708Court('next','opening');
+assert.equal(calls.length,1,'stale button sent another RPC');
+const next=navigation.window.igr708Court('next','debate');
+assert.equal(calls.length,2,'valid next step blocked');
+release();await next;
 const noJudge=env(court,'e','opening','fr',false).window.renderGameTab();
 assert(noJudge.includes('Défenses')&&!noJudge.includes('igr712-phase-guide')&&!noJudge.includes('igr712-hero')&&!noJudge.includes('Audience des rôles'),'no-Judge must start with the suspect defences');
 for(const locale of ['fr','en']){

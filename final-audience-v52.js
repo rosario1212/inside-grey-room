@@ -62,10 +62,17 @@ function courtroomUnclocked(item,status,mine,myLawyer,witness029){
 
 /* v708: Judge-led, non-timed courtroom. State is synchronized by player-token RPC.
    The seating chart is guidance only; no positional or speech restrictions. */
-window.igr708Court=async(action,item=null)=>{try{
- await rpc52('igr_v708_court_action',{p_action:action,p_item:item});
- await window.syncNow?.(true);
-}catch(e){toastErr(e,copy('Action impossible au tribunal.','Courtroom action unavailable.'))}};
+let courtPending=false;
+window.igr708Court=async(action,item=null)=>{
+ if(courtPending)return;
+ courtPending=true;
+ try{
+  if(action==='next'&&(!['opening','debate'].includes(item)||item!==courtStep()))return;
+  await rpc52('igr_v708_court_action',{p_action:action,p_item:item});
+  await window.syncNow?.(true);
+ }catch(e){toastErr(e,copy('Action impossible au tribunal.','Courtroom action unavailable.'));try{await window.syncNow?.(true)}catch(_){}}
+ finally{courtPending=false}
+};
 const courtStep=()=>String(room()?.state?.v708_court_step||'seating');
 const courtArray=k=>Array.isArray(room()?.state?.[k])?room().state[k]:[];
 const courtPresentPlayers=()=>{const absent=new Set(courtArray('v59_absent').map(String));return players().filter(p=>!absent.has(String(p.id)))};
@@ -73,7 +80,7 @@ const courtDefendants=()=>players().filter(p=>p.public_role==='suspect');
 const courtRoster=roles=>players().filter(p=>roles.includes(p.public_role)).map(p=>esc(labelRole(p.public_role))+' · '+esc(p.pseudo)).join('<br>')||copy('Aucun rôle présent','No assigned role');
 function courtroomSeating(){
  const prosecution=['procureur','enqueteur','analyste','inspecteur','expert'],defence=['maitre','suspect'],other=['temoin','journaliste'];
- const members=roles=>players().filter(p=>roles.includes(p.public_role));
+ const members=roles=>courtPresentPlayers().filter(p=>roles.includes(p.public_role));
  const seats=roles=>members(roles).map(p=>`<span class="igr712-seat-person"><b>${esc(p.pseudo)}</b><small>${esc(labelRole(p.public_role))}</small></span>`).join('')||`<span class="igr712-seat-empty">${copy('Aucun joueur','No player')}</span>`;
  return `<details class="igr708-seating igr712-block" ${courtStep()==='seating'?'open':''}>
  <summary><span class="igr712-summary-icon" aria-hidden="true">⌖</span><span><strong>${copy('Disposition de la salle','Courtroom seating')}</strong><small>${copy('Plan indicatif · places libres','Suggested layout · free seating')}</small></span><span class="igr712-chevron" aria-hidden="true">⌄</span></summary>
@@ -190,17 +197,17 @@ function courtroomV708(){
   html+=`<section class="igr712-controls igr712-participant-controls"><div class="igr712-controls-heading"><small>${copy('VOTRE DÉFENSE','YOUR DEFENCE')}</small><h3>${absent.includes(myId())?copy('Absence confirmée','Absence confirmed'):meLast?copy('Dernier mot confirmé','Final word confirmed'):meHeard&&step==='conclusions'?copy('Ton dernier mot','Your final word'):meHeard?copy('Défense confirmée','Defence confirmed'):copy('À vous de vous exprimer','Your chance to speak')}</h3></div>
   ${defendantControls||`<p class="igr712-note">${absent.includes(myId())?copy('L’hôte a confirmé ton absence pour la fin de partie. Aucun vote ni aucune confirmation ne sont inventés.','The host confirmed your absence for the endgame. No vote or confirmation is invented.'):copy('Vous avez confirmé cette étape. Les débats restent libres jusqu’à la clôture du juge.','You have confirmed this step. Discussion remains open until the Judge closes court.')}</p>`}</section>`;
  }
- if(judge){
+ if(judge&&!absent.includes(myId())){
   const command=step==='seating'?`<button type="button" class="btn primary block igr712-main-action" onclick="igr708Court('open')">${copy('OUVRIR LE TRIBUNAL','OPEN COURT')}</button>`:
-   step==='opening'?`<button type="button" class="btn primary block igr712-main-action" onclick="igr708Court('next')">${copy('PASSER AUX DÉBATS','OPEN DEBATE')}</button>`:
-   step==='debate'?`<button type="button" class="btn primary block igr712-main-action" onclick="igr708Court('next')">${copy('PASSER AUX CONCLUSIONS','MOVE TO FINAL SUBMISSIONS')}</button>`:
+   step==='opening'?`<button type="button" class="btn primary block igr712-main-action" onclick="igr708Court('next','opening')">${copy('PASSER AUX DÉBATS','OPEN DEBATE')}</button>`:
+   step==='debate'?`<button type="button" class="btn primary block igr712-main-action" onclick="igr708Court('next','debate')">${copy('PASSER AUX CONCLUSIONS','MOVE TO FINAL SUBMISSIONS')}</button>`:
    `<div class="igr712-action-row"><button type="button" class="btn ghost block" onclick="igr708Court('back')">${copy('REPRENDRE LES DÉBATS','RETURN TO DEBATE')}</button>
     <button type="button" class="btn primary block igr712-main-action" ${complete?'':'disabled'} onclick="igr708Court('close')">${witness?copy('CLÔTURER ET PASSER AU RAPPORT FINAL','CLOSE COURT AND OPEN FINAL REPORT'):copy('CLÔTURER ET OUVRIR LE VOTE SECRET','CLOSE COURT AND OPEN SECRET BALLOT')}</button></div>
     ${complete?'':`<p class="igr712-note">${copy('La clôture sera disponible après confirmation des défenses et des derniers mots.','Closure unlocks once defendants confirm their defence and final word.')}</p>`}`;
   html+=`<section class="igr712-controls igr712-judge-controls"><div class="igr712-controls-heading"><small>${copy('DIRECTION DES DÉBATS','PRESIDING CONTROLS')}</small><h3>${copy('La séance vous appartient','Direct the hearing')}</h3></div>${command}</section>`;
  }
  html+=courtroomSeating();
- html+=courtroomAgenda();
+ if(!absent.includes(myId()))html+=courtroomAgenda();
  html+=courtroomDefendantProgress();
  return html;
 }
