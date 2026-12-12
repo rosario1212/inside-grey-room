@@ -144,19 +144,42 @@ function courtroomV708(){
   debate:copy('Les versions se confrontent.','Accounts are challenged.'),
   conclusions:copy('Les derniers arguments.','Final arguments.')
  };
- const descriptions={
-  seating:copy('Le plan est une suggestion. Le juge ouvre la séance lorsque les joueurs sont prêts.','Seating is optional. The Judge opens court when players are ready.'),
-  opening:copy('Le procureur présente l’accusation ou, s’il est absent, l’enquêteur.','The Prosecutor presents the charges, or the Investigator if absent.'),
-  debate:copy('Questions et confrontations libres. Le juge veille à ce que chacun puisse répondre.','Free questions and challenges. The Judge ensures everyone can respond.'),
-  conclusions:copy('Réquisitions, réponse de l’avocat, puis dernier mot de chaque suspect.','Prosecution, lawyer responses and each defendant’s final word.')
+ const rolesPresent=players().filter(p=>!absent.includes(String(p.id)));
+ const prosecutor=rolesPresent.some(p=>p.public_role==='procureur');
+ const investigator=rolesPresent.some(p=>p.public_role==='enqueteur');
+ const lawyer=rolesPresent.some(p=>p.public_role==='maitre');
+ const accusation=prosecutor?copy('Le procureur.','The Prosecutor.'):investigator?copy('L’enquêteur, sans procureur.','The Investigator, with no Prosecutor.'):copy('Le juge distribue la parole.','The Judge grants the floor.');
+ // Public instructions only: phase and public roles, never card or ballot data.
+ const phaseGuide={
+  seating:[
+   copy('Le juge ouvre la séance.','The Judge opens the hearing.'),
+   copy('Les rôles publics. Le plan de salle est facultatif.','Public roles. The seating plan is optional.'),
+   copy('Le juge ouvre quand tout le monde est prêt.','The Judge opens court when everyone is ready.')],
+  opening:[
+   accusation,
+   copy('Les faits publics et les pièces présentées à voix haute.','Public facts and evidence presented aloud.'),
+   copy('L’accusation expose sa version. Pas de verdict.','The prosecution states its case. No verdict yet.')],
+  debate:[
+   copy('Le juge donne la parole. Chacun peut répondre.','The Judge grants the floor. Everyone can respond.'),
+   copy('Ce qui est dit devient public. Tes cartes privées ne s’affichent pas.','What is said is public. Your private cards are not shown.'),
+   copy('Tu choisis ce que tu révèles. Le juge passe aux conclusions.','You choose what to disclose. The Judge moves to submissions.')],
+  conclusions:[
+   [prosecutor?copy('Procureur', 'Prosecutor'):investigator?copy('Enquêteur','Investigator'):null,lawyer?copy('avocat','lawyer'):null,copy('dernier mot des suspects','defendants’ final word')].filter(Boolean).join(' → '),
+   copy('Les arguments entendus. Les choix de vote restent secrets.','Arguments heard. Votes stay secret.'),
+   copy('Parler ou passer. Le juge ouvre le vote. Le verdict est collectif.','Speak or pass. The Judge opens the vote. The verdict is collective.')]
  };
+ const guideLabels=[copy('Qui parle ?','Who speaks?'),copy('Qu’est-ce qui est public ?','What is public?'),copy('Qui décide quoi ?','Who decides what?')];
+ const guide=phaseGuide[step]||phaseGuide.seating;
  let html=`<section class="igr52-card igr712-hero">
  <div class="igr712-hero-top"><span class="igr712-hero-eyebrow">⚖ ${copy('TRIBUNAL FINAL','FINAL COURTROOM')}</span><span class="igr712-unclocked">◌ ${copy('Aucun chronomètre','No countdown')}</span></div>
  <span class="igr712-hero-number">${String(stepIndex+1).padStart(2,'0')} <span>/ 04</span></span>
- <h2>${esc(titles[step]||titles.seating)}</h2><p>${descriptions[step]||''}</p>
+ <h2>${esc(titles[step]||titles.seating)}</h2>
  <nav class="igr712-timeline" aria-label="${copy('Progression du tribunal','Courtroom progression')}">
  ${phases.map(([id,name],i)=>`<div class="igr712-timeline-stage ${i<stepIndex?'is-past':i===stepIndex?'is-active':''}" ${i===stepIndex?'aria-current="step"':''}><span>${i<stepIndex?'✓':String(i+1)}</span><small>${esc(name)}</small></div>`).join('')}
  <div class="igr712-timeline-stage is-future"><span>5</span><small>${copy('Vote secret','Secret ballot')}</small></div></nav>
+ <dl class="igr712-phase-guide">
+ ${guide.map((detail,i)=>`<div><dt>${esc(guideLabels[i])}</dt><dd>${esc(detail)}</dd></div>`).join('')}
+ </dl>
  </section>`;
  html+=courtroomRoleCue();
  let defendantControls='';
@@ -228,7 +251,10 @@ const v708style=document.createElement('style');v708style.dataset.igrCourtroom='
 .igr712-hero-number{font:600 clamp(38px,8vw,56px) 'IBM Plex Mono',monospace;letter-spacing:-.07em;line-height:1;color:#d5c1a1}
 .igr712-hero-number span{font-size:14px;letter-spacing:0;color:#7e8587}
 .igr52-page .igr712-hero h2{font-size:clamp(21px,5vw,30px);font-weight:600;line-height:1.2;letter-spacing:-.02em}
-.igr52-page .igr712-hero p{color:#c4c7c6;font-size:14px;line-height:1.65;max-width:640px;margin:0}
+.igr712-phase-guide{display:grid;gap:7px;margin:9px 0 0}
+.igr712-phase-guide>div{padding:8px 11px;border-left:2px solid #78664d;background:#1a1d1e;border-radius:0 7px 7px 0}
+.igr712-phase-guide dt{font-size:11px;font-weight:750;color:#d6be97;margin-bottom:2px}
+.igr712-phase-guide dd{font-size:13px;line-height:1.4;color:#e4e3df;margin:0;overflow-wrap:anywhere}
 .igr712-timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:10px}
 .igr712-timeline-stage{display:grid;align-content:start;gap:7px;min-width:0}
 .igr712-timeline-stage>span{min-width:30px;min-height:30px;display:grid;place-items:center;width:fit-content;padding:0 6px;border:1px solid #33393b;background:#1b2022;border-radius:8px;font:700 12px 'IBM Plex Mono',monospace;color:#9ba2a3}
