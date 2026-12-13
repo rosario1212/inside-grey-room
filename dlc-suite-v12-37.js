@@ -376,7 +376,14 @@
   async function enterRoomState(out,code,pseudo,host){
     STORAGE.setItem('igr_v9_last_pseudo',pseudo);saveProfileData({pseudo});
     Object.assign(STATE,{view:'lobby',room:out.room_code||code,token:out.player_token,hostToken:host?out.host_token:null,playerId:out.player_id,playerPseudo:pseudo,role:'en_attente',tab:'card',sync:null,syncSig:''});
-    saveSession();await pushProfileAvatar();await pushProfileCosmetics();await syncNow(true);startRoomWatcher();renderLobby();
+    saveSession();
+    // Optional appearance uploads must never delay an authoritative lobby mount.
+    startRoomWatcher();
+    const fresh=await syncNow(true);
+    if(fresh?.room?.status==='lobby'&&!byId('app')?.querySelector('.lobby-v11'))renderLobby(fresh);
+    else if(!fresh)pendingRoomSyncPanel();
+    void pushProfileAvatar().catch(error=>console.warn('avatar upload',error));
+    void pushProfileCosmetics().catch(error=>console.warn('profile cosmetics',error));
   }
 
   async function createDlcRoom(){
