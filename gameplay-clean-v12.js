@@ -86,7 +86,7 @@
       await rpc('igr_v4_choose_role',{p_code:STATE.room,p_player_token:STATE.token,p_role:role});
       await syncNow(true);
       decorateLobbyRole();
-      toast(`Rôle choisi : ${publicRoleLabel(role)}`);
+      // The selected role and roster already provide the acknowledgement.
     }catch(e){console.error(e);toast('Ce rôle vient d’être pris ou n’est pas disponible.')}
   }
 
