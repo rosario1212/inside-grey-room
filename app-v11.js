@@ -513,24 +513,27 @@ function playDoorOpenFx(){
 function playDoorPassageCue(){
  if(!SOUND.enabled||SOUND.ctx?.state!=='running'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
  const ctx=SOUND.ctx,target=SOUND.fxGain||SOUND.masterGain;if(!target)return;
- const t=ctx.currentTime+.01;
- // A short air movement and a soft low harmonic, not a separate music intro.
- try{
-   if(SOUND.noise){
-     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-     src.buffer=SOUND.noise;filter.type='bandpass';filter.Q.value=.65;
-     filter.frequency.setValueAtTime(320,t);filter.frequency.exponentialRampToValueAtTime(1050,t+.57);
-     gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.18,t+.48);gain.gain.exponentialRampToValueAtTime(.0001,t+.82);
-     src.connect(filter);filter.connect(gain);gain.connect(target);trackSource(src);src.start(t);src.stop(t+.84);
-     src.addEventListener('ended',()=>{try{src.disconnect();filter.disconnect();gain.disconnect()}catch{}},{once:true});
-   }
- }catch{}
- for(const [from,to,level] of [[82.41,110,.075],[123.47,164.81,.026]]){
+ const t=ctx.currentTime+.005;
+ // Short latch click and gentle hinge movement, synthesized locally, followed by a low tonal tail.
+ for(const [buffer,kind,from,to,q,delay,attack,duration,level] of [
+   [SOUND.crackle||SOUND.noise,'highpass',1600,900,.7,0,.005,.065,.16],
+   [SOUND.noise,'bandpass',1050,380,2.2,.035,.075,.39,.14]
+ ]){
+   if(!buffer)continue;
    try{
-     const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';
-     osc.frequency.setValueAtTime(from,t);osc.frequency.exponentialRampToValueAtTime(to,t+.62);
-     gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(level,t+.40);gain.gain.exponentialRampToValueAtTime(.0001,t+.82);
-     osc.connect(gain);gain.connect(target);trackSource(osc);osc.start(t);osc.stop(t+.84);
+     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(),at=t+delay;
+     src.buffer=buffer;filter.type=kind;filter.Q.value=q;
+     filter.frequency.setValueAtTime(from,at);filter.frequency.exponentialRampToValueAtTime(to,at+duration);
+     gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(level,at+attack);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+     src.connect(filter);filter.connect(gain);gain.connect(target);trackSource(src);src.start(at);src.stop(at+duration+.01);
+     src.addEventListener('ended',()=>{try{src.disconnect();filter.disconnect();gain.disconnect()}catch{}},{once:true});
+   }catch{}
+ }
+ for(const [hz,level] of [[82.41,.045],[123.47,.022]]){
+   try{
+     const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=hz;
+     gain.gain.setValueAtTime(.0001,t+.06);gain.gain.exponentialRampToValueAtTime(level,t+.19);gain.gain.exponentialRampToValueAtTime(.0001,t+.44);
+     osc.connect(gain);gain.connect(target);trackSource(osc);osc.start(t+.06);osc.stop(t+.46);
      osc.addEventListener('ended',()=>{try{osc.disconnect();gain.disconnect()}catch{}},{once:true});
    }catch{}
  }
@@ -558,11 +561,11 @@ function startIntroSequence(audioWake){
    }
    completeIntroEntry();
  };
- const onEnd=e=>{if(e.target===scene&&e.animationName==='igr865DoorPassage')finishDoorEntry()};
+ const onEnd=e=>{if(e.target===scene&&e.animationName==='igr866DoorPassage')finishDoorEntry()};
  if(!reduced)scene?.addEventListener('animationend',onEnd);
  const cueStart=performance.now();
  gate.classList.add('opening');
- fallback=setTimeout(finishDoorEntry,reduced?30:1150);
+ fallback=setTimeout(finishDoorEntry,reduced?30:720);
  void Promise.resolve(audioWake ?? wakeAudioFromGesture(true)).then(awake=>{
    if(awake&&sequence===INTRO.sequence&&INTRO.playing&&performance.now()-cueStart<140)playDoorPassageCue();
  }).catch(()=>{});
@@ -716,10 +719,10 @@ function backToScenarioList(){
  STATE.view='create-list';
  saveSession();
  renderCreateList();
- requestAnimationFrame(()=>{
-   if(Number.isFinite(y)&&y>0)window.scrollTo({top:y,behavior:'auto'});
-   else byId(`scenario-${STATE.selectedScenario}`)?.scrollIntoView({block:'center',behavior:'auto'});
- });
+ try{
+  if(Number.isFinite(y)&&y>=0)window.scrollTo({top:y,left:0,behavior:'instant'});
+  else byId(`scenario-${STATE.selectedScenario}`)?.scrollIntoView({block:'center',behavior:'instant'});
+ }catch(_){window.scrollTo(0,Number.isFinite(y)&&y>=0?y:0)}
 }
 function renderCreateConfirm(){
  const sc=scenario(STATE.selectedScenario);const remembered=loadProfile().pseudo||STORAGE.getItem('igr_v9_last_pseudo')||'';
@@ -1082,7 +1085,7 @@ async function createRoom(){
  // Start the room watchdog before cosmetic work instead of serializing them.
  startRoomWatcher();
  const fresh=await syncNow(true);
- if(fresh?.room?.status==='lobby')renderLobby(fresh);
+ if(fresh?.room?.status==='lobby'&&!byId('app')?.querySelector('.lobby-v11'))renderLobby(fresh);
  else if(!fresh)pendingRoomSyncPanel();
  void pushProfileAvatar().catch(error=>console.warn('avatar upload',error));
  void pushProfileCosmetics().catch(error=>console.warn('profile cosmetics',error));
@@ -1097,7 +1100,7 @@ async function joinRoom(){
   Object.assign(STATE,{view:'lobby',room:out.room_code||code,token:out.player_token,hostToken:null,playerId:out.player_id,playerPseudo:pseudo,role:'en_attente',tab:'card',sync:null,syncSig:''});
   saveSession();startRoomWatcher();
   const fresh=await syncNow(true);
-  if(fresh?.room?.status==='lobby')renderLobby(fresh);
+  if(fresh?.room?.status==='lobby'&&!byId('app')?.querySelector('.lobby-v11'))renderLobby(fresh);
   else if(!fresh)pendingRoomSyncPanel();
   void pushProfileAvatar().catch(error=>console.warn('avatar upload',error));
   void pushProfileCosmetics().catch(error=>console.warn('profile cosmetics',error));
