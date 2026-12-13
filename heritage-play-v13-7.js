@@ -342,9 +342,9 @@ function ensureCampaign(id){
 }
 function shellPut(html){
   const root=document.getElementById('app');if(!root)return;
-  const old=root.querySelector('main');const template=document.createElement('template');template.innerHTML=html;const next=template.content.querySelector('main');
+  const old=root.querySelector?.('main');let next=null;if(old&&typeof document.createElement==='function'){const template=document.createElement('template');template.innerHTML=html;next=template.content?.querySelector?.('main')}
   const key=n=>n&&[...n.classList].filter(c=>c.startsWith('hplay-')&&c!=='hplay').join('|');
-  const same=old&&next&&key(old)===key(next);const y=window.scrollY;
+  const same=old&&next&&key(old)===key(next);const y=window.scrollY||0;
   root.innerHTML=typeof shell==='function'?shell(html,false):`<div class="app">${html}</div>`;
   if(!same&&y>0)requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'auto'}));
 }
