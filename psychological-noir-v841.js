@@ -1,0 +1,50 @@
+/* Psychological Noir — decorate existing public DOM only; never read secret roles or facts. */
+(()=>{
+'use strict';
+if(window.IGR_PSYCHOLOGICAL_NOIR)return;
+const S=()=>{try{return typeof STATE!=='undefined'?STATE:window.STATE}catch(_){return window.STATE}};
+const p={play:['m8 4 12 8-12 8z'],join:['M12 5h8v14h-8','M3 12h12','m10 7 5 5-5 5'],book:['M12 5q-4-3-9-1v15q5-2 9 1 4-3 9-1V4q-5-2-9 1z','M12 5v15'],user:['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z','M5 21v-3a7 7 0 0 1 14 0v3'],heritage:['M12 2 22 12 12 22 2 12z','M9 8v8m6-8v8m-6-4h6'],card:['M4 4h16v16H4z','M8 9h4M8 13h8M8 17h5'],cycle:['M4 12a8 8 0 0 1 13-6l3 3','M20 4v5h-5','M20 12a8 8 0 0 1-13 6l-3-3','M4 20v-5h5'],search:['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z','m16 16 5 5'],chat:['M4 5h16v12H9l-5 4z','M8 9h8M8 13h5'],folder:['M3 7h7l2 2h9v11H3z'],video:['M3 6h13v12H3z','m16 10 5-3v10l-5-3'],scale:['M12 3v17M5 21h14M4 7h16','m4 7-3 7h6l-3-7','m16 7-3 7h6l-3-7'],lock:['M6 10h12v11H6z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],note:['M5 3h14v18H5z','M8 8h8M8 12h8M8 16h5'],evidence:['M7 3h10l4 4v14H7z','M17 3v5h4M3 7v14M10 12h7M10 16h7'],more:['M5 12h.01M12 12h.01M19 12h.01'],target:['M12 3v3M12 18v3M3 12h3M18 12h3','M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z'],mic:['M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z','M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8']};
+const tabs={card:'card',cycle:'cycle',investigation:'search',channel:'chat',timeline:'folder',video:'video',rules:'user',final52:'scale',lawyer:'scale',judicial:'scale',prosecutor:'scale',profiling:'note',field50:'search',expert50:'evidence',press50:'note',notes:'lock'};
+function family(id,cls=''){
+ const k=['cendres','kuroi','maitre','casino','omerta','cartel','terror','regime'].find(x=>new RegExp('(?:^|\\s)hplay-theme-'+x+'(?:\\s|$)').test(cls));if(k)return k;
+ const n=/^\d{3}$/.test(String(id))?Number(id):0;
+ return n>=21&&n<=25?'omerta':n>=26&&n<=28?'terror':n>=29&&n<=31?'cartel':n>=32&&n<=34?'regime':'base';
+}
+function add(node,kind,replace=false){
+ if(!node||!p[kind]||node.firstElementChild?.matches('.pn-icon[data-pn-icon="'+kind+'"]'))return;
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('class','pn-icon');svg.setAttribute('data-pn-icon',kind);svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+ for(const d of p[kind]){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path)}
+ if(replace)node.replaceChildren(svg);else{if(node.firstElementChild?.classList.contains('pn-icon'))node.firstElementChild.remove();node.prepend(svg)}
+}
+function patch(){
+ const root=document.getElementById('app');if(!root)return;
+ const s=S(),r=s?.sync?.room,main=root.querySelector('main,.home');
+ if(!main)return;
+ const id=['game','lobby','briefing','role','reveal'].includes(s?.view)?r?.scenario_id:'';
+ const f=family(id,main.className||'');if(main.dataset.pnFamily!==f)main.dataset.pnFamily=f;
+ const home=root.querySelector('.home-actions');
+ if(home)for(const action of home.querySelectorAll('.home-action')){
+  const handler=action.getAttribute('onclick')||'';
+  const kind=handler.includes('goCreate')?'play':handler.includes('goJoin')?'join':handler.includes('goRules')?'book':handler.includes('goProfile')?'user':'heritage';
+  add(action.querySelector('.icon'),kind,true);
+ }
+ const g=root.querySelector('main.game-v11');
+ if(g){
+  const phase=String(r?.phase||'');if(g.dataset.pnPhase!==phase)g.dataset.pnPhase=phase;
+  const m=g.querySelector('.phase-clock')?.textContent?.trim().match(/^(\d+):(\d{2})$/);
+  const urgent=String(!!m&&Number(m[1])*60+Number(m[2])<=30&&Number(m[1])*60+Number(m[2])>0);
+  if(g.dataset.pnUrgent!==urgent)g.dataset.pnUrgent=urgent;
+  for(const b of g.querySelectorAll('.tabs-v11 .tab[data-view]'))add(b,tabs[b.dataset.view]||'note');
+  add(g.querySelector('.igr838-more-btn'),'more');add(g.querySelector('#igr830InterviewEvidence>summary'),'evidence');
+  add(g.querySelector('#igr835Spotlight .igr835-eyebrow'),phase==='interrogation'?'mic':'user');
+  for(const [id,k] of Object.entries({'igr634-evidence':'evidence','igr634-actions':'cycle','igr634-notebook':'note','igr634-personal':'lock'}))add(g.querySelector('#'+id+'>summary'),k);
+ }
+ for(const n of root.querySelectorAll('.private-card-v11 .private-block>h4,.private-card-v11 .private-block>summary,.private-card-v11 .igr-private-priority>b'))add(n,n.closest('.igr-private-priority')?'target':n.closest('.danger-soft,.secret-alert')?'lock':'note');
+}
+window.IGR_PSYCHOLOGICAL_NOIR=Object.freeze({family,tabs,patch});
+if(typeof document==='undefined'||typeof window.addEventListener!=='function')return;
+let queued=false;
+function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;patch()})}
+function boot(){const root=document.getElementById('app');if(!root)return;new MutationObserver(queue).observe(root,{childList:true,subtree:true,characterData:true});window.addEventListener('igr:sync',queue,{passive:true});queue()}
+if(document.readyState==='complete')boot();else window.addEventListener('load',boot,{once:true});
+})();
