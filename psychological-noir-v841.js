@@ -34,6 +34,14 @@ function patch(){
   if(resume){resume.classList.add('igr843-resume');add(resume,'play')}
   home.classList.toggle('igr843-has-resume',!!resume);
  }
+ const hub=root.querySelector('main.hplay-hub');
+ if(hub)for(const card of hub.querySelectorAll('.hplay-hub-grid>button.hplay-campaign-card:not(.casino-entry)')){
+  const body=card.querySelector('.hplay-campaign-body');
+  if(!body||body.querySelector('.igr843-campaign-name, :scope > strong'))continue;
+  const key=card.dataset.hpCampaign||(['cendres','kuroi','maitre'].find(k=>card.classList.contains('hplay-theme-'+k)))||'';
+  const title={cendres:'Cendres',kuroi:'Kuroi',maitre:'Maîtres'}[key]||'';
+  if(title){const name=document.createElement('strong');name.className='igr843-campaign-name';name.textContent=title;body.prepend(name)}
+ }
  const roles={enqueteur:'search',analyste:'chart',suspect:'fingerprint',juge:'scale',procureur:'scale',maitre:'scale',temoin:'user',expert:'note',journaliste:'note',inspecteur:'search',officier_liaison:'shield',don:'shield'};
  for(const b of root.querySelectorAll('.lobby-v11 .igr-role-option > .role-choice-card[data-role-id]')){
   add(b.querySelector('span>b'),roles[b.dataset.roleId]||'user');
@@ -60,8 +68,8 @@ function patch(){
     if(!portrait){
      portrait=document.createElement('span');portrait.className='igr843-portrait';portrait.setAttribute('aria-hidden','true');banner.prepend(portrait);
     }
-    if(portrait.dataset.player!==target||portrait.dataset.source!==src){
-     portrait.dataset.player=target;portrait.dataset.source=src;portrait.replaceChildren();
+    if(portrait.dataset.player!==target||portrait._igr843Source!==src){
+     portrait.dataset.player=target;portrait._igr843Source=src;portrait.replaceChildren();
      if(src){
       const img=document.createElement('img');img.alt='';img.src=src;
       img.addEventListener('error',()=>{img.remove();add(portrait,'user',true)},{once:true});portrait.append(img);
