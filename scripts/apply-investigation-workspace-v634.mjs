@@ -255,7 +255,7 @@ console.log(interviewQA.stdout.trim());
 
 
 // Psychological Noir replaces v840 (not an accumulating override).
-const pnVersion='premium-interface-v853-20261213';
+const pnVersion='premium-interface-v854-20261213';
 const pnAssets=['psychological-noir-v841.css','psychological-noir-v841.js'];
 const drawAsset='omerta-v12-39.js';
 const versionDraw=source=>source.replace(/(omerta-v12-39\.js|omerta-polish-v12\.js|omerta-v12-30\.js|role-tree-polish-v12-29\.js|omerta-hotfix-v12\.js|interface-polish-v14\.js|locale-runtime-v12-23\.js|heritage-premium-v13-6\.js|ui-polish-v12\.js)\?v=[A-Za-z0-9._-]+/g,(_,asset)=>asset+'?v='+pnVersion);

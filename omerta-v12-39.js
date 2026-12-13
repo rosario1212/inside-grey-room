@@ -240,9 +240,18 @@
     return /taken|pris|unavailable|indisponible|already|composition|capacity|capacit|concurrent|conflict|full|complet/i.test(String(error?.message || error || ''));
   }
 
-  const visual = {active:false, labels:[], raf:0, last:0, index:0, reset:0};
+  const visual = {active:false, labels:[], raf:0, last:0, index:0, reset:0, room:null, token:null};
+  const drawIsCurrent=()=>STATE.view==='lobby'&&STATE.room===visual.room&&STATE.token===visual.token;
+  const drawCopy=(fr,en)=>window.IGR_LOCALE==='en'?en:fr;
+  function stopDrawVisual(){
+    visual.active=false;
+    clearTimeout(visual.reset);
+    if(visual.raf){cancelAnimationFrame(visual.raf);visual.raf=0;}
+    if(drawIsCurrent())applyVisual(drawCopy('TIRER','DRAW'));
+  }
   function randomButton(){ return document.querySelector('.role-choice-zone .igr-random-role-cta,.role-choice-zone .random-role-card'); }
   function applyVisual(text){
+    if(!drawIsCurrent())return;
     const button = randomButton(); if(!button) return;
     const target = button.querySelector('em') || button.querySelector('strong');
     button.disabled = visual.active;
@@ -251,7 +260,7 @@
     if(target && text) target.textContent = text;
   }
   function tick(now){
-    if(!visual.active){ visual.raf = 0; return; }
+    if(!visual.active||!drawIsCurrent()){visual.raf=0;visual.active=false;return;}
     if(visual.labels.length && now - visual.last >= 72){
       visual.last = now;
       visual.index = (visual.index + 1) % visual.labels.length;
@@ -265,23 +274,24 @@
     visual.labels = [...new Set(labels || [])];
     visual.index = 0;
     visual.last = 0;
-    applyVisual('TIRAGE…');
+    applyVisual(drawCopy('TIRAGE…','DRAWING…'));
     if(!visual.raf) visual.raf = requestAnimationFrame(tick);
   }
   function finishVisual(label){
     visual.active = false;
     if(visual.raf){ cancelAnimationFrame(visual.raf); visual.raf = 0; }
-    applyVisual(label || 'TIRER');
+    applyVisual(label || drawCopy('TIRER','DRAW'));
     clearTimeout(visual.reset);
-    visual.reset = setTimeout(() => { if(!visual.active) applyVisual('TIRER'); }, DRAW_RESULT_MS);
+    visual.reset = setTimeout(() => { if(!visual.active) applyVisual(drawCopy('TIRER','DRAW')); }, DRAW_RESULT_MS);
   }
 
   // V851: a successful draw belongs to the current public role and room only.
   let drawReceipt = null;
   let randomBusy = false;
   chooseRandomLobbyRole = async function(){
-    if(randomBusy) return;
+    if(randomBusy||STATE.view!=='lobby'||!STATE.room||!STATE.token) return;
     randomBusy = true;
+    visual.room=STATE.room;visual.token=STATE.token;
     const started = performance.now();
     const drawRoom=STATE.room,drawToken=STATE.token;
     drawReceipt=null;
@@ -289,14 +299,17 @@
       const initial = STATE.sync;
       startVisual(initial ? availableRoleTypes(initial) : []);
       let data = await freshSync();
+      if(!drawIsCurrent())return;
       if(!data) throw new Error('no_sync');
       let available = availableRoleTypes(data);
       visual.labels = available;
       for(let attempt = 0; attempt < 4; attempt++){
+        if(!drawIsCurrent())return;
         if(!available.length){
           const wait = Math.max(0, DRAW_MIN_MS - (performance.now() - started));
           if(wait) await new Promise(r => setTimeout(r, wait));
-          finishVisual('AUCUN');
+          if(!drawIsCurrent())return;
+          finishVisual(drawCopy('AUCUN','NONE'));
           toast('Aucun rôle disponible.');
           return;
         }
@@ -304,30 +317,37 @@
         const sid = String(data.room?.scenario_id || visibleScenarioId());
         try {
           await chooseRoleOnServer(picked, sid);
+          if(!drawIsCurrent())return;
           const confirmed=await freshSync();
           const own=confirmed?.player?.preferred_role ?? confirmed?.players?.find(p=>String(p.id)===String(confirmed?.player?.id))?.preferred_role;
-          if(STATE.room!==drawRoom||STATE.token!==drawToken)return;
+          if(!drawIsCurrent())return;
           if(own!==picked)throw new Error('draw_not_confirmed');
           drawReceipt={room:drawRoom,token:drawToken,role:picked};
           const wait = Math.max(0, DRAW_MIN_MS - (performance.now() - started));
           if(wait) await new Promise(r => setTimeout(r, wait));
-          finishVisual(String(roleLabel(picked)).toUpperCase());
+          if(!drawIsCurrent())return;
+          finishVisual(drawCopy('TIRER','DRAW'));
           if(STATE.room===drawRoom&&STATE.token===drawToken) ensureChoiceStatusCard();
           return;
         } catch(error){
+          if(!drawIsCurrent())return;
           if(!concurrencyError(error) || attempt === 3) throw error;
           data = await freshSync();
+          if(!drawIsCurrent())return;
           available = availableRoleTypes(data);
           visual.labels = available;
         }
       }
     } catch(error){
+      if(!drawIsCurrent())return;
       console.error('secure random role', error);
       const wait = Math.max(0, DRAW_MIN_MS - (performance.now() - started));
       if(wait) await new Promise(r => setTimeout(r, wait));
-      finishVisual('RÉESSAYER');
+      if(!drawIsCurrent())return;
+      finishVisual(drawCopy('RÉESSAYER','RETRY'));
       toast(String(error?.message || '').includes('secure_random_unavailable') ? 'Le tirage sécurisé n’est pas disponible sur cet appareil.' : 'Le tirage a été resynchronisé. Réessaie.');
     } finally {
+      if(visual.active||!drawIsCurrent())stopDrawVisual();
       randomBusy = false;
       queueMicrotask(refreshOmertaUi);
     }
@@ -335,8 +355,10 @@
 
   const beforeManualChoice=chooseLobbyRole;
   chooseLobbyRole=async function(role){
+    if(randomBusy){toast(drawCopy('Tirage en cours.','Draw in progress.'));return;}
+    stopDrawVisual();
     const result=await beforeManualChoice.apply(this,arguments);
-    if(!randomBusy){drawReceipt=null;ensureChoiceStatusCard()}
+    drawReceipt=null;ensureChoiceStatusCard();
     return result;
   };
 
@@ -410,6 +432,8 @@
       if(btn.getAttribute('aria-disabled') !== disabled) btn.setAttribute('aria-disabled', disabled);
       btn.onclick = (event) => {
         event.preventDefault();
+        if(randomBusy){toast(drawCopy('Tirage en cours.','Draw in progress.'));return;}
+        stopDrawVisual();
         if(clearRole) return clearRole();
         const target = removeChoiceControl();
         if(target && !target.matches('[disabled],[aria-disabled="true"]')) target.click();

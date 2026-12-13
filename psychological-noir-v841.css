@@ -733,3 +733,21 @@ body .igr-settings-modal .igr-audio-row input[type=range]::-webkit-slider-thumb{
 body .igr-settings-modal .igr-audio-row input[type=range]::-moz-range-thumb{background:#e0b5bd!important;border-color:#8a3542!important}
 body .igr-settings-modal .igr-settings-switch input:checked+span{background:#8b2838!important}
 #app .home .home-actions .igr-home-join>.icon>svg.pn-icon{display:block!important;flex:none!important}
+
+/* V854 — compact mobile surfaces, native controls and readable public ranks. */
+body .igr-settings-modal .igr-settings-footer>.btn.primary{min-height:48px!important;background:#8f2439!important;color:#fff4f5!important;border:1px solid #bd5264!important;box-shadow:none!important}
+body .igr-settings-modal .igr-locale-segment>button[aria-pressed="true"]{background:#4d202b!important;color:#fff4f5!important;border:1px solid #ad5364!important}
+body .igr-settings-modal .igr-setting-copy>small{color:#bfc2c6!important;line-height:1.45!important}
+body .igr-settings-modal :is(button,input):focus-visible{outline:2px solid #e9a0ad!important;outline-offset:2px!important}
+@media(max-width:999px){
+ #app .lobby-v11[data-igr-lobby-theme] .role-choice-zone :is(.igr-choice-status,.omerta-role-status){min-height:84px!important;padding-block:10px!important}
+ #app .lobby-v11[data-igr-lobby-theme] .igr-random-role-cta{margin-block:8px!important}
+ #app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card:not(.random-role-card){gap:5px 8px!important;padding-block:7px 9px!important;grid-template-rows:40px auto auto!important}
+ #app .lobby-v11[data-igr-lobby-theme] .role-choice-help{color:#c5c6ca!important;line-height:1.45!important}
+}
+body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clamp(9px,2.5vw,22px)!important}
+.igr852-crimson .igr852-node small{color:#d2c3c9;font-size:12px}
+.igr852-crimson .igr852-level{color:#eea3ae;font-size:10px}
+.igr852-crimson .igr852-tier:not(.igr852-tier-branch)>.igr852-node{width:min(68%,270px)}
+.igr852-crimson .igr852-note{color:#d2c3c9;font-size:12px}
+@media(max-width:350px){.igr852-crimson .igr852-node small{font-size:10px}.igr852-crimson .igr852-level{font-size:9px}}
