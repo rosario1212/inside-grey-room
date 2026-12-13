@@ -577,7 +577,7 @@ try{
       assert.equal(await page.evaluate(()=>document.activeElement?.id),'introEnterBtn','Entrance must remain keyboard accessible');
       await page.locator('#introGate').evaluate(el=>el.classList.add('opening'));
       assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationName),'igr854DoorLight','Door light must use the soft crossing animation');
-      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationDuration),'0.88s','Door passage must be perceptible and quick');
+      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationDuration),'1.04s','Door passage must be perceptible and quick');
       await page.locator('#introGate').evaluate(el=>{el.classList.remove('opening');el.classList.add('boot-waiting')});
       assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(11, 11, 13)','Slow boot must not hold a white screen');
       await page.locator('#introGate').evaluate(el=>el.classList.remove('boot-waiting'));
