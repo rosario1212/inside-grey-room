@@ -752,30 +752,30 @@ body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clam
 .igr852-crimson .igr852-note{color:#d2c3c9;font-size:12px}
 @media(max-width:350px){.igr852-crimson .igr852-node small{font-size:10px}.igr852-crimson .igr852-level{font-size:9px}}
 
-/* V854 — cinematic door crossing, not a loading flash. Match the 1400ms runtime
+/* V854 — cinematic door crossing, not a loading flash. Match the 920ms runtime
    handoff; keep the original artwork and sound, animate only opacity/transform. */
 @keyframes igr854DoorCrossing{
- 0%{transform:scale(1);opacity:1}
- 22%{transform:scale(1.06) translateX(0);opacity:1}
- 58%{transform:scale(1.36) translateX(2%);opacity:1}
- 100%{transform:scale(2.35) translateX(5%);opacity:1}
+ 0%{transform:translateX(0) scale(1);opacity:1}
+ 32%{transform:translateX(1%) scale(1.18);opacity:1}
+ 72%{transform:translateX(5%) scale(3.4);opacity:1}
+ 100%{transform:translateX(7%) scale(7.2);opacity:1}
 }
 @keyframes igr854DoorLight{
- 0%,12%{opacity:0;transform:scale(.5)}
- 40%{opacity:.18;transform:scale(.9)}
- 70%{opacity:.30;transform:scale(1.25)}
- 100%{opacity:0;transform:scale(1.8)}
+ 0%,26%{opacity:0;transform:scale(.8)}
+ 68%{opacity:.22;transform:scale(1.2)}
+ 90%{opacity:.48;transform:scale(1.8)}
+ 100%{opacity:.35;transform:scale(2.6)}
 }
 #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20{
- animation:igr854DoorCrossing 1.36s cubic-bezier(.25,.65,.25,1) both!important;
- transform-origin:42% 51%!important;
+ animation:igr854DoorCrossing .88s cubic-bezier(.25,.65,.25,1) both!important;
+ transform-origin:43% 49%!important;
 }
 #introGate.intro-gate-v18.opening .intro-whiteout{
  background:radial-gradient(ellipse 19% 55% at 43% 48%,#e6e7eb 0%,#b7bbc455 38%,transparent 100%)!important;
- animation:igr854DoorLight 1.36s ease-in-out both!important;mix-blend-mode:normal!important;
+ animation:igr854DoorLight .88s ease-in-out both!important;mix-blend-mode:normal!important;
 }
 #introGate.intro-gate-v18.done{
- transition:opacity .30s ease-out,visibility 0s linear .30s!important;
+ transition:opacity .18s ease-out,visibility 0s linear .18s!important;
 }
 #introGate.intro-gate-v18.done:not(.opening) .intro-poster-frame,
 #introGate.intro-gate-v18.done .intro-whiteout{opacity:0!important}
@@ -797,9 +797,9 @@ html:lang(en) #introGate.intro-gate-v18.boot-waiting::after{content:"OPENING THE
 
 /* The embedded poster has opacity:1!important for offline first paint.
    Fade its parent instead, so that the original fallback cannot defeat the handoff. */
-@keyframes igr854PosterFade{0%,70%{opacity:1}100%{opacity:.42}}
+@keyframes igr854PosterFade{0%,82%{opacity:1}100%{opacity:.85}}
 #introGate.intro-gate-v18.opening .intro-poster-frame{
- animation:igr854PosterFade 1.36s cubic-bezier(.25,.65,.25,1) both!important;
+ animation:igr854PosterFade .88s cubic-bezier(.25,.65,.25,1) both!important;
 }
 @media(prefers-reduced-motion:reduce){
  #introGate.intro-gate-v18.opening .intro-poster-frame{animation:none!important;opacity:0!important}
@@ -850,3 +850,23 @@ body:has(#app :is(.home,.page-create-v10-13,.lobby-v11)) #audioWakePrompt{displa
  #introGate.intro-gate-v18.opening .intro-poster-frame .intro-title,#introGate.intro-gate-v18.opening .intro-poster-frame #introEnterBtn,#introGate.intro-gate-v18.opening .intro-poster-justice{opacity:0!important;transition:opacity .23s ease-out!important}
 }
 @media(min-width:1000px) and (max-height:850px){#app .home .home-actions .home-action>.icon{display:none!important}}
+
+/* V860 — one painted glyph on the small home actions, regardless of legacy DOM/CSS. */
+#app .home .home-actions .home-action:is(.igr-home-rules,.igr-home-profile)>.icon{
+ background-color:transparent!important;background-position:center!important;background-repeat:no-repeat!important;background-size:25px 25px!important;
+ -webkit-mask:none!important;mask:none!important;box-shadow:none!important;overflow:hidden!important;
+}
+#app .home .home-actions .home-action.igr-home-rules>.icon{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23efeff1%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%205q-4-3-9-1v15q5-2%209%201%204-3%209-1V4q-5-2-9%201z%22%2F%3E%3Cpath%20d%3D%22M12%205v15%22%2F%3E%3C%2Fsvg%3E")!important}
+#app .home .home-actions .home-action.igr-home-profile>.icon{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23efeff1%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M5%2021v-3a7%207%200%200%201%2014%200v3%22%2F%3E%3C%2Fsvg%3E")!important}
+#app .home .home-actions .home-action:is(.igr-home-rules,.igr-home-profile)>.icon>*{opacity:0!important;visibility:hidden!important}
+#app .home .home-actions .home-action:is(.igr-home-rules,.igr-home-profile)>.icon::before,#app .home .home-actions .home-action:is(.igr-home-rules,.igr-home-profile)>.icon::after{content:none!important;display:none!important}
+/* The Casino CTA shares the right edge of its neighbouring campaign cards. */
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.casino-entry .hplay-campaign-foot{grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:5px!important;justify-items:start!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.casino-entry .hplay-campaign-foot>i{justify-self:end!important;align-self:center!important;grid-column:2!important;white-space:nowrap!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.casino-entry .hplay-campaign-foot>span{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere}
+@media(max-width:360px){#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.casino-entry .hplay-campaign-foot{grid-template-columns:minmax(0,1fr)!important}#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.casino-entry .hplay-campaign-foot>i{grid-column:1!important;justify-self:end!important}}
+/* Join navigation follows the global page convention, including narrow phones. */
+#app main:has(#joinCode) .page-head{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;justify-content:space-between!important;gap:8px!important}
+#app main:has(#joinCode) .page-head>div:first-child{flex:1 1 180px!important;min-width:0!important}
+#app main:has(#joinCode) .igr-join-actions{display:flex!important;width:auto!important;flex:0 0 auto!important;justify-content:flex-end!important;align-self:flex-start!important;margin-left:auto!important}
+#app main:has(#joinCode) .igr-join-return{white-space:nowrap!important}
