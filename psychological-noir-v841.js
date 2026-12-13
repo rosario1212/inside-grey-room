@@ -44,7 +44,7 @@ function patch(){
   const title={cendres:'Cendres',kuroi:'Kuroi',maitre:'Maîtres'}[key]||'';
   if(title){const name=document.createElement('strong');name.className='igr843-campaign-name';name.textContent=title;body.prepend(name)}
  }
- const roles={enqueteur:'search',analyste:'chart',suspect:'fingerprint',juge:'scale',procureur:'landmark',maitre:'briefcase',temoin:'eye',expert:'microscope',journaliste:'newspaper',inspecteur:'shieldcheck',officier_liaison:'shield',don:'shield'};
+ const roles={enqueteur:'search',analyste:'chart',suspect:'fingerprint',juge:'scale',procureur:'landmark',maitre:'briefcase',temoin:'eye',avocat:'briefcase',associato:'people',uomo_d_onore:'shieldcheck',contabile:'chart',caporegime:'shield',consigliere:'book',expert:'microscope',journaliste:'newspaper',inspecteur:'shieldcheck',officier_liaison:'shield',don:'shield'};
  for(const b of root.querySelectorAll('.lobby-v11 .igr-role-option > .role-choice-card[data-role-id]')){
   add(b.querySelector('span>b'),roles[b.dataset.roleId]||'user');
  }
@@ -91,7 +91,7 @@ function showRoleSheet(summary){
  const source=details?.querySelector('p'),heading=row?.querySelector('.role-choice-card span>b');
  if(!source||!heading||typeof HTMLDialogElement==='undefined')return false;
  const old=document.getElementById('igr848RoleSheet');if(old){old.close();old.remove()}
- const dialog=document.createElement('dialog');dialog.id='igr848RoleSheet';dialog.setAttribute('aria-labelledby','igr848RoleTitle');
+ const dialog=document.createElement('dialog');dialog.id='igr848RoleSheet';const theme=row.closest('.lobby-v11')?.dataset.igrLobbyTheme;if(theme)dialog.dataset.igrLobbyTheme=theme;dialog.setAttribute('aria-labelledby','igr848RoleTitle');
  const kicker=document.createElement('div');kicker.className='igr848-sheet-kicker';kicker.textContent='FICHE PUBLIQUE · RÔLE';
  const title=document.createElement('h2');title.id='igr848RoleTitle';title.textContent=heading.textContent.trim();
  const activity=row.querySelector('.igr50-activity');const meta=document.createElement('p');meta.className='igr848-sheet-meta';meta.textContent=activity?.textContent||'';
