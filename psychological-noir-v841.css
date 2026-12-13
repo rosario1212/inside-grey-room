@@ -646,3 +646,19 @@ body.igr-scenario-browser:has(#app .page-create-v10-13) #igrUniversalDock :is(#i
 @media(min-width:361px){#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry){grid-template-columns:minmax(100px,39%) minmax(0,1fr)!important}}
 @media(max-width:360px){#app main.page:has(>.lobby-v11)>.lobby-v11[data-igr-lobby-theme]{padding:10px!important;gap:10px!important}#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card:not(.random-role-card){padding-inline:9px!important}#app .lobby-v11[data-igr-lobby-theme] .role-choice-zone :is(.igr-choice-status,.omerta-role-status){padding:10px!important}}
 @media(prefers-reduced-motion:no-preference){#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:active{transform:scale(.99)!important}}
+
+
+/* V851 desktop: explicit columns and a real 24px gutter; mobile retains aligned stack. */
+@media(min-width:1000px){
+ #app main.page:has(>.lobby-v11)>.lobby-v11[data-igr-lobby-theme]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important;grid-template-rows:auto auto auto 1fr auto!important;column-gap:24px!important;row-gap:12px!important;align-items:start!important}
+ #app main.page>.lobby-v11[data-igr-lobby-theme]>:is(.igr-duration-lobby-v35,.lobby-code,.lobby-status,.player-list){grid-column:1!important;align-self:start!important}
+ #app main.page>.lobby-v11[data-igr-lobby-theme]>.igr-duration-lobby-v35{grid-row:1!important}
+ #app main.page>.lobby-v11[data-igr-lobby-theme]>.lobby-code{grid-row:2!important}
+ #app main.page>.lobby-v11[data-igr-lobby-theme]>.lobby-status{grid-row:3!important}
+ #app main.page>.lobby-v11[data-igr-lobby-theme]>.player-list{grid-row:4!important}
+ #app main.page>.lobby-v11[data-igr-lobby-theme]>.role-choice-zone{grid-column:2!important;grid-row:1/span 4!important;margin-top:0!important;align-self:start!important}
+ #app main.page>.lobby-v11[data-igr-lobby-theme]>:is(button[onclick*="startGame"],.waiting-pulse){grid-column:1/-1!important;grid-row:5!important}
+ #app main.page>.lobby-v11[data-igr-lobby-theme]:not(:has(>.igr-duration-lobby-v35))>.lobby-code{grid-row:1!important}
+ #app main.page>.lobby-v11[data-igr-lobby-theme]:not(:has(>.igr-duration-lobby-v35))>.lobby-status{grid-row:2!important}
+ #app main.page>.lobby-v11[data-igr-lobby-theme]:not(:has(>.igr-duration-lobby-v35))>.player-list{grid-row:3/span 2!important}
+}
