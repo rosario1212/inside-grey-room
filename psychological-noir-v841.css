@@ -571,3 +571,18 @@ body.igr-scenario-browser:has(#app .page-create-v10-13) #igrUniversalDock :is(#i
 @media(min-width:760px){#app main.hplay-hub .hplay-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:360px){#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card:not(.random-role-card){padding-inline:10px!important}#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card>span>b{font-size:15px!important;gap:6px!important}#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry){grid-template-columns:minmax(80px,34%) minmax(0,1fr)!important}}
 #app .home .home-actions>.igr843-resume[aria-busy="true"]{opacity:1!important;cursor:progress!important}
+
+
+/* V850: preserve the editorial treatment without forcing tall cards on 320px phones. */
+@media(max-width:360px){
+ #app main.hplay-hub{padding-inline:10px!important}
+ #app main.hplay-hub .hplay-hub-grid{gap:14px!important}
+ #app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry){grid-template-columns:minmax(78px,29%) minmax(0,1fr)!important;min-height:162px!important}
+ #app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card)>img{height:160px!important;min-height:160px!important;max-height:160px!important;padding:4px!important}
+ #app main.hplay-hub .hplay-hub-grid>button.casino-entry.hplay-campaign-card>.casino-poster{width:66px!important}
+ #app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry)>.hplay-campaign-body{padding:9px 8px!important;gap:5px!important}
+ #app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry) .hplay-campaign-body>strong{font-size:20px!important}
+ #app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry) .hplay-campaign-body>small{font-size:12px!important;line-height:1.35!important}
+ #app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card .hplay-campaign-foot{grid-template-columns:minmax(0,1fr) auto!important;gap:4px!important;padding-top:5px!important;margin-top:2px!important}
+ #app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry) .hplay-campaign-foot>i{padding:4px 5px!important}
+}
