@@ -123,3 +123,91 @@ function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=
 function boot(){const root=document.getElementById('app');if(!root)return;new MutationObserver(changes=>{if(changes.some(m=>{const target=m.target.nodeType===1?m.target:m.target.parentElement;const icon=target?.closest?.('.home-actions .home-action .icon');if(icon){const svg=icon.firstElementChild,kind=svg?.dataset?.pnIcon;if(icon.childNodes.length!==1||!kind||!p[kind]||!glyphMatches(svg,kind))return true;}return [...m.addedNodes].some(n=>n.nodeType===1&&!n.matches?.('.pn-icon,.pn-icon *, .igr843-portrait')&&(n.matches?.('.home-action,.role-choice-card,.hplay-campaign-card,main,.app,#igr835Spotlight')||n.querySelector?.('.home-action,.role-choice-card,.hplay-campaign-card,main,#igr835Spotlight')))}))queue()}).observe(root,{childList:true,characterData:true,subtree:true});window.addEventListener('igr:sync',queue,{passive:true});window.addEventListener('pageshow',queue,{passive:true});queue()}
 if(document.readyState==='complete')boot();else window.addEventListener('load',boot,{once:true});
 })();
+
+
+/* V873 — one authored objective, no redundant defence. Presentation only;
+   never infer a fact, alter a winning condition or touch a playable control. */
+(()=>{
+'use strict';
+if(window.IGR_LIVE_ERGONOMICS_V873)return;
+const norm=value=>String(value??'').normalize('NFC').toLocaleLowerCase('fr')
+ .replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim().replace(/[.!?]+$/,'');
+const objectiveLabels=new Set(['objectif','ton objectif','comment tu gagnes','objective','your objective','how you win']);
+const defenseLabels=new Set(['ta défense','your defence','your defense','defence','defense']);
+const adviceLabels=new Set(['conseils facultatifs (pas des preuves)','optional advice (not evidence)']);
+const titleNodes='h4,summary,b,small';
+const blockSelector='details,.private-block,.role-summary,.igr-private-priority';
+const protectedSelector='button,input,textarea,select,form,a,[onclick],[role="button"],.igr-spy-private-mission,.secret-alert';
+const kind=label=>objectiveLabels.has(label)?'objective':defenseLabels.has(label)?'defence':adviceLabels.has(label)?'advice':'';
+function titleOf(block){
+ return norm(block.querySelector(':scope > h4,:scope > summary,:scope > b,:scope > small')?.textContent);
+}
+function copyKey(block){
+ const clone=block.cloneNode(true);
+ for(const node of clone.querySelectorAll(titleNodes))if(kind(norm(node.textContent)))node.remove();
+ for(const icon of clone.querySelectorAll('svg,[aria-hidden="true"]'))icon.remove();
+ return norm(clone.textContent);
+}
+function cleanCard(card){
+ if(!card?.matches('.private-card-v11'))return;
+ const candidates=[];
+ for(const block of card.querySelectorAll(blockSelector)){
+  if(block.closest('.igr-spy-private-mission,.secret-alert')||block.querySelector(protectedSelector))continue;
+  const label=kind(titleOf(block));
+  if(!label)continue;
+  // An advice container may also hold distinct conversation questions. Only
+  // exact whole-text duplicates of known objective/defence blocks are removed.
+  const key=copyKey(block);if(!key)continue;
+  candidates.push({block,label,key,rank:label==='objective'?(block.matches('.igr-private-priority')?0:1):label==='advice'?2:3});
+ }
+ const groups=new Map();
+ for(const entry of candidates){
+  if(!groups.has(entry.key))groups.set(entry.key,[]);
+  groups.get(entry.key).push(entry);
+ }
+ for(const group of groups.values()){
+  if(group.length<2)continue;
+  // An enclosing section that is just a duplicate of its own child is not
+  // a separate fact; retain the outermost viable section unless an explicit
+  // canonical objective in a separate branch wins.
+  const outer=group.filter(entry=>!group.some(other=>other!==entry&&other.block.contains(entry.block)));
+  if(outer.length<2)continue;
+  outer.sort((a,b)=>a.rank-b.rank);
+  const keep=outer[0].block;
+  for(const {block} of outer.slice(1))if(block.parentElement&&!block.contains(keep)&&!keep.contains(block))block.remove();
+ }
+ // Remove an optional shell left empty after an exact duplicate was deleted.
+ for(const block of [...card.querySelectorAll('details')].reverse()){
+  if(!kind(titleOf(block))||block.querySelector(protectedSelector))continue;
+  if(!copyKey(block))block.remove();
+ }
+}
+function patch(root=document.getElementById('app')){
+ if(root)for(const card of root.querySelectorAll('.private-card-v11'))cleanCard(card);
+}
+function boot(){
+ const root=document.getElementById('app');if(!root)return;
+ const original=window.privateCardHtml;
+ if(typeof original==='function'){
+  const wrapped=function(){
+   const html=original.apply(this,arguments);
+   if(typeof html!=='string'||!html.includes('private-card-v11'))return html;
+   const template=document.createElement('template');template.innerHTML=html;
+   patch(template.content);return template.innerHTML;
+  };
+  window.privateCardHtml=wrapped;
+  try{privateCardHtml=wrapped}catch(_){}
+ }
+ // Older campaign decorators may append legacy summaries after rendering.
+ // Observe only changes in a private card or newly attached card subtrees.
+ let queued=false;
+ const schedule=()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;patch(root)})};
+ new MutationObserver(records=>{
+  if(records.some(record=>record.target.closest?.('.private-card-v11')||
+   [...record.addedNodes].some(node=>node.nodeType===1&&(node.matches('.private-card-v11')||node.querySelector('.private-card-v11')))))schedule();
+ }).observe(root,{childList:true,subtree:true});
+ patch(root);
+}
+window.IGR_LIVE_ERGONOMICS_V873=Object.freeze({cleanCard,patch});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
