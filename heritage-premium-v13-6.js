@@ -125,7 +125,7 @@
     if(card._igr844Signature===signature)return;
     card._igr844Signature=signature;
     card.innerHTML=`
-      <div class="icon heritage-premium-icon" aria-hidden="true"><svg class="pn-icon" data-pn-icon="heritage" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 22 12 12 22 2 12z"/><path d="M9 8v8m6-8v8m-6-4h6"/></svg></div>
+      <div class="icon heritage-premium-icon" aria-hidden="true"><svg class="pn-icon" data-pn-icon="heritage" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z"/><path d="M7 9h10M7 12h10M9 15h6"/></svg></div>
       <div class="heritage-premium-copy"><h3>${t.title}</h3><p>${t.subtitle}</p></div>
       <div class="heritage-premium-side" aria-hidden="true">
         <span class="heritage-premium-badge">${t.premium}</span>

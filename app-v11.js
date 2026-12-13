@@ -506,7 +506,7 @@ function playDoorOpenFx(){
  });
  SOUND.scheduleAnchor=prev;
 }
-function startIntroSequence(){
+function startIntroSequence(audioWake){
  if(INTRO.playing||INTRO.done)return;
  const gate=byId('introGate'),btn=byId('introEnterBtn');if(!gate)return;
  INTRO.playing=true;
@@ -514,7 +514,7 @@ function startIntroSequence(){
  setIntroHint('ENTRÉE…');
  gate.classList.remove('audio-error','boot-waiting');
  requestAnimationFrame(()=>gate.classList.add('opening'));
- void wakeAudioFromGesture().then(awake=>{
+ void Promise.resolve(audioWake ?? wakeAudioFromGesture()).then(awake=>{
    if(!awake)return;
    if(INTRO.playing)playDoorOpenFx();
    setTimeout(()=>{if(!INTRO.active&&SOUND.enabled)ensureAmbient(activeSoundPreset())},720);
@@ -529,7 +529,7 @@ function startIntroSequence(){
    }
    completeIntroEntry();
  };
- setTimeout(finishDoorEntry,650);
+ setTimeout(finishDoorEntry,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?30:1160);
 }
 
 
@@ -611,9 +611,9 @@ function renderHome(){
       <div class="home-actions home-actions-v10-13 ${STORAGE.getItem(sessionKey())?'igr843-has-resume':''}">${STORAGE.getItem(sessionKey())?`<button class="btn block igr843-resume" onclick="resumeSession()"><svg class="pn-icon" data-pn-icon="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 4 12 8-12 8z"/></svg>Reprendre ma cellule</button>`:''}
         <div class="home-action primary igr-home-create" role="button" tabindex="0" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();this.click()}" onclick="goCreate()"><div class="icon"><svg class="pn-icon" data-pn-icon="plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></div><div><h3>Créer une partie</h3><p>Choisir un scénario.</p></div></div>
         <div class="home-action igr-home-join" role="button" tabindex="0" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();this.click()}" onclick="goJoin()"><div class="icon"><svg class="pn-icon" data-pn-icon="join" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5h8v14h-8"/><path d="M3 12h12"/><path d="m10 7 5 5-5 5"/></svg></div><div><h3>Rejoindre une partie</h3><p>Entrer un code de cellule.</p></div></div>
-        <div class="home-action heritage-home-action heritage-premium-home-action igr844-heritage is-checking" role="button" tabindex="0" aria-haspopup="dialog"><div class="icon heritage-premium-icon" aria-hidden="true"><svg class="pn-icon" data-pn-icon="heritage" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 22 12 12 22 2 12z"/><path d="M9 8v8m6-8v8m-6-4h6"/></svg></div><div class="heritage-premium-copy"><h3>MODE HÉRITAGE</h3><p>Campagnes persistantes · accès premium</p></div><div class="heritage-premium-side" aria-hidden="true"><span class="heritage-premium-badge">PREMIUM</span><span class="heritage-premium-state"><i class="heritage-premium-lock"></i>VÉRIFICATION…</span></div></div>
+        <div class="home-action heritage-home-action heritage-premium-home-action igr844-heritage is-checking" role="button" tabindex="0" aria-haspopup="dialog"><div class="icon heritage-premium-icon" aria-hidden="true"><svg class="pn-icon" data-pn-icon="heritage" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z"/><path d="M7 9h10M7 12h10M9 15h6"/></svg></div><div class="heritage-premium-copy"><h3>MODE HÉRITAGE</h3><p>Campagnes persistantes · accès premium</p></div><div class="heritage-premium-side" aria-hidden="true"><span class="heritage-premium-badge">PREMIUM</span><span class="heritage-premium-state"><i class="heritage-premium-lock"></i>VÉRIFICATION…</span></div></div>
         <div class="home-action igr-home-rules" role="button" tabindex="0" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();this.click()}" onclick="goRules()"><div class="icon"><svg class="pn-icon" data-pn-icon="book" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5q-4-3-9-1v15q5-2 9 1 4-3 9-1V4q-5-2-9 1z"/><path d="M12 5v15"/></svg></div><div><h3>Règles du jeu</h3><p>Flux, rôles et fin de partie.</p></div></div>
-        <div class="home-action igr-home-profile" role="button" tabindex="0" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();this.click()}" onclick="goProfile()"><div class="icon"><svg class="pn-icon" data-pn-icon="fingerprint" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 0 1 18 0"/><path d="M6 14v-2a6 6 0 0 1 12 0v3"/><path d="M9 19v-7a3 3 0 0 1 6 0v6"/><path d="M12 12v10"/><path d="M3 16v2M21 16v2"/></svg></div><div><h3>Profil</h3><p>Photo, pseudo et progression.</p></div></div>
+        <div class="home-action igr-home-profile" role="button" tabindex="0" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();this.click()}" onclick="goProfile()"><div class="icon"><svg class="pn-icon" data-pn-icon="identity" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3z"/><path d="M6 9h5v6H6z"/><path d="M14 9h4M14 12h4M14 15h3"/></svg></div><div><h3>Profil</h3><p>Photo, pseudo et progression.</p></div></div>
       </div>
       <div class="home-utility-links"><button class="home-settings-link" onclick="openSettings()">⚙ Paramètres</button><button class="home-settings-link" onclick="openPrivacy()">Confidentialité · Sécurité</button></div>
     </section>
