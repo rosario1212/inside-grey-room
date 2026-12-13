@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=approved-interface-v843-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=approved-interface-v843-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=stable-interface-v844-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=stable-interface-v844-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);
 }
 console.log('PASS clean interface public-only styling, campaign mapping and versioned packaging.');
 const chrome=[process.env.CHROME_BIN,'google-chrome','chromium','chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).find(bin=>spawnSync(bin,['--version'],{encoding:'utf8',timeout:5000}).status===0);
@@ -34,10 +34,21 @@ assert.ok(start>=0&&end>start,'canonical home renderer not found');
 const renderer=app.slice(start,end).trim();
 const cut=renderer.lastIndexOf('}');
 const homeSource=renderer.slice(0,cut+1);
+const lobbyStart=app.indexOf('function patchLobbyV844('),lobbyEnd=app.indexOf('let LOBBY_KICK_BUSY',lobbyStart);
+const roleStart=app.indexOf('let LOBBY_ROLE_SELECTING=false;'),roleEnd=app.indexOf('function secureRandomIndex',roleStart);
+assert.ok(lobbyStart>=0&&lobbyEnd>lobbyStart&&roleStart>=0&&roleEnd>roleStart,'canonical lobby/role handlers available');
+const lobbySource=app.slice(lobbyStart,lobbyEnd)+app.slice(roleStart,roleEnd);
 const styles=[...index.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi)].map(m=>m[0]).join('\n');
 const stubs='const STATE={view:"home",sync:null};const STORAGE={getItem:()=>"session"};const sessionKey=()=>"";const HOME_ART="assets/intro-v10-14.webp";const SOUND={enabled:false};const byId=id=>document.getElementById(id);const shell=html=>html;const ensureAmbient=()=>{};function resumeSession(){};function avatarSource(id){return id==="target"?"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXioAAAAASUVORK5CYII=":""}function goCreate(){STATE.view="create-list";byId("app").innerHTML=CATALOG}';
+const lobbyStubs=`const h=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const scenario=id=>({id,title:'Dossier test'}),publicScenarioSummary=()=> 'Résumé public',lobbyThemeForScenario=()=> 'base';
+const avatarHtml=()=>'',publicRoleLabel=x=>x,toast=()=>{};
+function roleChoiceSummary(sc,count,players){return ['enqueteur','analyste','juge','procureur','maitre','suspect'].map(id=>({id,cap:id==='suspect'?3:1,taken:players.filter(p=>p.preferred_role===id).length,info:{label:id,short:'Description publique du rôle',body:'Fiche détaillée'}}))}
+async function rpc(name,p){if(name!=='igr_v4_choose_role')throw Error('unexpected RPC');await new Promise(r=>setTimeout(r,70));const me=STATE.sync.players.find(x=>x.id===STATE.sync.player.id);me.preferred_role=p.p_role;STATE.sync.player.preferred_role=p.p_role;window.qaRpcCount=(window.qaRpcCount||0)+1}
+async function syncNow(){renderLobby(STATE.sync)}
+`;
 const catalog='<main class="page page-create-v10-13"><div class="page-head"><h1>Choisissez un scénario</h1></div><nav class="igr-scenario-filters igr-family-picker igr-family-picker-v731"><div class="igr-collection-choices">'+['base','omerta','cartel','terror','regime'].map(k=>'<button class="igr-collection-choice" data-family="'+k+'"><span class="igr-family-name">'+k+'</span><span class="igr-family-range">Dossiers</span></button>').join('')+'</div></nav><section class="panel scenario-panel-v10-13"><article class="scenario"><h3>Dossier 001</h3></article></section></main>';
-const isolated='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body><div id="app"></div><script>'+stubs+';const CATALOG='+JSON.stringify(catalog)+';'+homeSource+'</script><script src="psychological-noir-v841.js"></script></body></html>';
+const isolated='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body><div id="app"></div><script>'+stubs+';const CATALOG='+JSON.stringify(catalog)+';'+homeSource+';'+lobbyStubs+';'+lobbySource+'</script><script src="psychological-noir-v841.js"></script></body></html>';
 
 const bootstrap='<script>window.fetch=async()=>new Response("{}",{status:503});try{Object.defineProperty(navigator,"serviceWorker",{value:{register:async()=>({}),addEventListener(){},ready:new Promise(()=>{})}})}catch(_){}</script>';
 const testScript=String.raw`<script>
@@ -70,6 +81,29 @@ window.addEventListener('load',()=>{
   root.innerHTML='<main class="page"><div class="page-head lobby-head"><h1>Salon test</h1></div><section class="panel lobby-v11" data-igr-lobby-theme="cartel"><div class="lobby-code">QATEST</div><div class="player-line">Joueur test</div><div class="role-choice-grid"><div class="igr-role-option"><button class="role-choice-card selected" data-role-id="enqueteur" aria-pressed="true" onclick="window.qaRole=true"><span><b>Enquêteur</b><small>Interroge les suspects.</small><span class="igr50-activity">ACTIVITÉ · ★★★★☆</span></span><em>TON RÔLE</em></button><details class="igr-role-more"><summary>Lire la fiche complète</summary><p>Fiche de test</p></details></div><div class="igr-role-option"><button class="role-choice-card" data-role-id="suspect"><span><b>Suspect</b><small>Défends ta version.</small></span><em>1/3</em></button></div></div><button class="btn primary" onclick="window.qaClick=true">Lancer</button></section></main>';
   patch();check(root.querySelector('main').dataset.pnFamily==='cartel','lobby campaign');check(fits(root.querySelector('.lobby-v11')),'lobby width');const rb=root.querySelector('.role-choice-card');check(rb.querySelector('svg.pn-icon'),'role icon');rb.click();check(window.qaRole,'role choice handler');root.querySelector('.igr-role-more summary').click();check(root.querySelector('.igr-role-more').open,'independent role details');
   root.querySelector('.btn').click();check(window.qaClick,'original control remains usable');output.push('lobby fixture');console.info('PN TEST lobby fixture');
+  if(!document.querySelector('.app')&&typeof patchLobbyV844==='function'){
+   STATE.room='QA844';STATE.token='token844';STATE.hostToken='host';
+   STATE.sync={room:{scenario_id:'001',phase:'lobby',status:'lobby',code:'QA844',min_players:4,max_players:12,state:{}},player:{id:'me',pseudo:'Moi',preferred_role:null},players:[{id:'me',pseudo:'Moi',is_host:true},...Array.from({length:10},(_,i)=>({id:'p'+i,pseudo:'Joueur '+i}))]};
+   renderLobby(STATE.sync);patch();
+   const lobby=root.querySelector('.lobby-v11'),judge=lobby.querySelector('[data-role-id="juge"].role-choice-card'),details=judge.parentElement.querySelector('details');
+   check(judge.querySelector('svg[data-pn-icon="scale"]'),'judge scale');check(lobby.querySelector('[data-role-id="procureur"] svg[data-pn-icon="landmark"]'),'distinct prosecutor');
+   check(lobby.querySelector('[data-role-id="maitre"] svg[data-pn-icon="briefcase"]'),'distinct lawyer');
+   const scale=judge.querySelector('svg[data-pn-icon="scale"]');
+   check(scale.querySelectorAll('path')[1].getAttribute('d').includes('M19 7'),'symmetric scale geometry');
+   details.open=true;judge.scrollIntoView({block:'center',behavior:'instant'});await pause();
+   const before=judge.getBoundingClientRect().top,y=window.scrollY;
+   check(y>50,'test actually scrolled');
+   judge.click();await pause();patch();
+   check(window.qaRpcCount===1&&STATE.sync.player.preferred_role==='juge','canonical handler + asynchronous server acknowledgment');
+   check(root.querySelector('.lobby-v11')===lobby&&lobby.querySelector('[data-role-id="juge"].role-choice-card')===judge,'no lobby or role remount');
+   check(judge.getAttribute('aria-pressed')==='true'&&judge.classList.contains('selected')&&details.open,'server-confirmed role and details preserved');
+   check(Math.abs(judge.getBoundingClientRect().top-before)<=3,'role viewport preserved');
+   STATE.sync.players.push({id:'new',pseudo:'Nouveau',preferred_role:'procureur'});renderLobby(STATE.sync);patch();
+   check(root.querySelector('.lobby-v11')===lobby&&details.open,'join preserves role DOM');
+   check(lobby.querySelector('[data-role-id="procureur"].role-choice-card').disabled,'server occupied quota reflected');
+   check(judge.querySelector('svg')===scale,'icon node stable across sync');
+   output.push('canonical asynchronous role update');console.info('PN TEST stable role update');
+  }
   STATE.view='role';root.innerHTML='<main class="page"><section class="role-card-v11"><div class="private-card-v11"><header class="igr-private-heading"><h2>Enquêteur</h2></header><div class="private-block danger-soft"><h4>Secret</h4><p>Texte de test autorisé</p></div><div class="igr-private-priority"><b>Objectif</b></div></div></section></main>';
   patch();check(root.querySelector('.danger-soft .pn-icon'),'private icon');check(fits(root.querySelector('.private-card-v11')),'private card width');output.push('private fixture');console.info('PN TEST private fixture');
   STATE.view='game';STATE.sync.room.phase='interrogation';STATE.sync.room.state={current_target:'target'};STATE.sync.players=[{id:'target',pseudo:'Suspect B'},{id:'other',pseudo:'Autre'}];
