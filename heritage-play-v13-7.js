@@ -378,7 +378,7 @@ function campaignCarry(id){
 function renderHub(){
   const c1=campaignProgress('cendres'),c2=campaignProgress('kuroi');
   shellPut(`<main class="page hplay hplay-hub">
-    <header class="hplay-top"><button class="hplay-back" data-hp-action="home">← <span>Accueil</span></button><div class="hplay-mode">MODE HÉRITAGE <b>PREMIUM</b></div></header>
+    <header class="hplay-top"><button class="hplay-back igr847-back" data-hp-action="home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Accueil</span></button><div class="hplay-mode">MODE HÉRITAGE <b>PREMIUM</b></div></header>
     <section class="hplay-hub-intro"><span class="hplay-eyebrow">CAMPAGNES PERSISTANTES</span><h1>MODE HÉRITAGE</h1><p>Une partie laisse des traces. Les informations, les dettes et les erreurs reviennent dans le dossier suivant.</p></section>
     <section class="hplay-hub-grid">
       ${hubCampaign('cendres',c1)}${hubCampaign('kuroi',c2)}
@@ -387,7 +387,7 @@ function renderHub(){
 }
 function hubCampaign(id,p){const m=meta(id),pack=PACKS[id];return `<button class="hplay-campaign-card hplay-theme-${id}" data-hp-campaign="${id}" type="button">
   <img src="${CAMPAIGN_INTRO_COVERS[id]}" alt="${esc(m.title)}" decoding="async"><span class="hplay-campaign-shade"></span>
-  <span class="hplay-campaign-body"><strong class="igr843-campaign-name">${esc(m.title)}</strong><span class="hplay-campaign-foot"><b>${p}/5 DOSSIERS</b><i>${p?'CONTINUER':'COMMENCER'} →</i></span></span>
+  <span class="hplay-campaign-body"><em>Campagne ${id==='cendres'?'I':'II'}</em><strong class="igr843-campaign-name">${esc(m.title)}</strong><small>${id==='cendres'?'Réseaux, fuites et vérités effacées.':'Le crime organisé au cœur du Japon.'}</small><span class="hplay-campaign-foot"><b>${p}/5 DOSSIERS</b><span class="igr847-progress" aria-hidden="true">${Array.from({length:5},(_,i)=>`<span class="${i<p?'done':''}"></span>`).join('')}</span><i>${p?'CONTINUER':'COMMENCER'} →</i></span></span>
 </button>`}
 
 function renderCampaign(id){

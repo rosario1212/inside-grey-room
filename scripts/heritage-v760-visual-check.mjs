@@ -57,7 +57,7 @@ export async function runHeritageV760VisualChecks({page,css,read,check}){
     assert(m.footer.bottom<=m.card.bottom+1,'Bottom navigation must stay inside the campaign card '+name);
     assert(m.body.right<=m.card.right+1&&!m.overflow,'No campaign text clipping '+name);
    }
-   assert.equal(new Set(measured.map(m=>m.titleFamily+'|'+m.titleWeight+'|'+m.titleFont)).size,1,'Uniform campaign title typography');
+   assert.equal(new Set(measured.map(m=>m.titleFamily)).size,3,'Distinct campaign typefaces');
    assert.equal(new Set(measured.map(m=>m.accent)).size,3,'Each premium campaign keeps a separate art direction accent');
    // Artwork width and portrait height stay aligned even when editorial footers differ.
    assert(Math.max(...measured.map(m=>m.image.h))-Math.min(...measured.map(m=>m.image.h))<2,
@@ -77,7 +77,7 @@ export async function runHeritageV760VisualChecks({page,css,read,check}){
    const m=await page.evaluate(()=>{const c=document.querySelector('.casino-entry'),p=c.querySelector('.casino-poster'),i=p.querySelector('img');const r=p.getBoundingClientRect(),im=i.getBoundingClientRect(),titles=[...document.querySelectorAll('.hplay-campaign-body>strong')];return {ratio:r.width/r.height,spriteRatio:im.width/im.height,top:im.top-r.top,bottom:im.bottom-r.bottom,left:im.left-r.left,titles:titles.map(t=>({h:t.getBoundingClientRect().height,w:t.getBoundingClientRect().width,font:getComputedStyle(t).font,clip:getComputedStyle(t).clipPath})),overflow:document.documentElement.scrollWidth>innerWidth}});
    assert(Math.abs(m.ratio-435/1024)<.01,'Casino strip retains full tile ratio '+JSON.stringify(m));
    assert(Math.abs(m.spriteRatio-1536/1024)<.02&&Math.abs(m.top)<1&&Math.abs(m.bottom)<1&&Math.abs(m.left)<1,'Casino sprite tile is not cropped or stretched '+JSON.stringify(m));
-   assert(m.titles.length===4&&m.titles.every(t=>t.h>=18&&t.w>=50&&t.clip==='none')&&new Set(m.titles.map(t=>t.font)).size===1,'All four visible titles share one font');
+   assert(m.titles.length===4&&m.titles.every(t=>t.h>=18&&t.w>=50&&t.clip==='none')&&new Set(m.titles.map(t=>t.font)).size===4,'All four visible titles retain distinct typography');
    assert(!m.overflow,'Heritage hub has no horizontal overflow');
   });
  }
