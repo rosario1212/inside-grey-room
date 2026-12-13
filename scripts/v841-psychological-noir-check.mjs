@@ -77,7 +77,7 @@ window.addEventListener('load',()=>{
   if(typeof SOUND!=='undefined')SOUND.enabled=false;
   const patch=()=>window.IGR_PSYCHOLOGICAL_NOIR.patch();
   const fits=(e)=>e&&e.getBoundingClientRect().width>0&&e.scrollWidth<=e.clientWidth+5;
-  STATE.view='home';renderHome();const initialJoin=document.querySelector('[onclick*="goJoin"] .icon svg');const initialHeritage=document.querySelector('.heritage-premium-home-action');check(initialJoin?.dataset.pnIcon==='join'&&initialHeritage,'first paint contains final join glyph and Heritage slot');await pause();patch();check(initialJoin===document.querySelector('[onclick*="goJoin"] .icon svg'),'join glyph is not replaced after loading');
+  STATE.view='home';renderHome();const initialJoin=document.querySelector('[onclick*="goJoin"] .icon svg');const initialHeritage=document.querySelector('.heritage-premium-home-action');check(initialJoin?.dataset.pnIcon==='join'&&initialHeritage,'first paint contains final join glyph and Heritage slot');check(document.querySelector('[onclick*="goProfile"] .icon svg')?.dataset.pnIcon==='fingerprint','profile has the identity fingerprint glyph');check(document.querySelector('[onclick*="goProfile"]')?.hasAttribute('onkeydown'),'profile action supports keyboard activation');await pause();patch();check(initialJoin===document.querySelector('[onclick*="goJoin"] .icon svg'),'join glyph is not replaced after loading');
   const home=document.querySelector('.home-card-v10-13'),create=home?.querySelector('[onclick*="goCreate"]');
   check(home&&create&&fits(home),'home layout');
   check(getComputedStyle(home).backgroundImage==='none','no forced home scenery');check(parseFloat(getComputedStyle(home.querySelector('.home-title-spaced')).fontSize)>=36,'readable home title');check(getComputedStyle(home.querySelector('.home-title-spaced')).textAlign==='center','centered home title');check(parseFloat(getComputedStyle(create.querySelector('h3')).fontSize)>=16,'readable home action');check(create.getBoundingClientRect().width>=home.clientWidth*.8,'full-width primary action');
@@ -213,7 +213,7 @@ assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opac
    assert.equal(choice,'valid',sid+' must confirm an available role after a rejected candidate');
    assert.equal(calls.length,2,sid+' must not retry the rejected role');
    assert.equal(calls[0][0],/^02[1-5]$/.test(sid)?'igr_omerta_choose_role':'igr_v4_choose_role');
-   assert(notes.some(n=>n.includes('valid'))&&errors.length===0);
+   assert(!notes.some(n=>/Rôle tiré|Role drawn/i.test(n))&&errors.length===0,'Successful draws must not show a duplicate bottom toast');
  }
  console.log('PASS V855 authoritative random role flow across Base, Omerta, Terror, Cartel and Regime fixtures.');
 

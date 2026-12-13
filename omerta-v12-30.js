@@ -224,7 +224,7 @@
           finishRolling(String(roleLabel(picked)||picked).toUpperCase());
           if(state()?.sync&&typeof window.renderLobby==='function')window.renderLobby(state().sync);
           styleOmerta();
-          if(typeof window.toast==='function')window.toast(`${tr('Rôle tiré','Role drawn')} : ${roleLabel(picked)}`);
+          /* No redundant bottom toast: the chosen role is visible in the lobby. */
           return;
         }catch(e){
           if(!isConcurrencyError(e)||attempt===4)throw e;
