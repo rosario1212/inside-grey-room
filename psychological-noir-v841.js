@@ -209,5 +209,6 @@ function boot(){
  patch(root);
 }
 window.IGR_LIVE_ERGONOMICS_V873=Object.freeze({cleanCard,patch});
+if(typeof document==='undefined')return;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
