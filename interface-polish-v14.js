@@ -12,11 +12,8 @@ function markHomeActions(){
   const actions=document.querySelector('.home-actions-v10-13,.home-actions');
   if(!actions)return;
   for(const el of actions.querySelectorAll('.home-action')){
-    const text=(el.textContent||'').toLowerCase();
-    el.classList.toggle('igr-home-create',/créer une partie|create a game/.test(text));
-    el.classList.toggle('igr-home-join',/rejoindre une partie|join a game/.test(text));
-    el.classList.toggle('igr-home-rules',/règles du jeu|game rules/.test(text));
-    el.classList.toggle('igr-home-profile',/profil|profile/.test(text));
+    const handler=el.getAttribute('onclick')||'';
+    for(const [kind,fn] of Object.entries({create:'goCreate',join:'goJoin',rules:'goRules',profile:'goProfile'}))el.classList.toggle('igr-home-'+kind,handler.includes(fn+'('));
   }
 }
 
