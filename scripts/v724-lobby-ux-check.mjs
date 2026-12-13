@@ -85,7 +85,7 @@ assert(!natural.includes('new MutationObserver(()=>decorateRoleCards())'));
 const decorator=section(polish,'  function decorateLobby(){','  const prevPrivateCard=privateCardHtml;');
 assert(decorator.includes("let random=zone.querySelector('.igr-random-role-cta')"));
 assert(decorator.includes("let status=zone.querySelector('.omerta-role-status')"));
-assert(decorator.includes("if(status.innerHTML!==wantedHtml)"));
+assert(decorator.includes("if(status._igr845Markup!==wantedHtml)")&&decorator.includes("status._igr845Markup=wantedHtml"),"compare the canonical source markup rather than browser-serialized DOM");
 assert(!polish.includes('setTimeout(decorateLobby,80)'));
 assert(!polish.includes('if(STATE.sync)renderLobby(STATE.sync);await syncNow(true);'));
 assert(!omerta.includes("attributeFilter:['class','src']"));
