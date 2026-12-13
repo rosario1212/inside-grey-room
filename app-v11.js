@@ -517,7 +517,7 @@ function playDoorPassageCue(){
  // Short latch click and gentle hinge movement, synthesized locally, followed by a low tonal tail.
  for(const [buffer,kind,from,to,q,delay,attack,duration,level] of [
    [SOUND.crackle||SOUND.noise,'highpass',1600,900,.7,0,.005,.065,.095],
-   [SOUND.noise,'bandpass',1250,650,1.1,.035,.075,.39,.085]
+   [SOUND.noise,'bandpass',1050,510,1.1,.035,.12,.66,.068]
  ]){
    if(!buffer)continue;
    try{
@@ -532,8 +532,8 @@ function playDoorPassageCue(){
  for(const [hz,level] of [[164.81,.025],[246.94,.012]]){
    try{
      const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=hz;
-     gain.gain.setValueAtTime(.0001,t+.06);gain.gain.exponentialRampToValueAtTime(level,t+.19);gain.gain.exponentialRampToValueAtTime(.0001,t+.44);
-     osc.connect(gain);gain.connect(target);trackSource(osc);osc.start(t+.06);osc.stop(t+.46);
+     gain.gain.setValueAtTime(.0001,t+.06);gain.gain.exponentialRampToValueAtTime(level,t+.27);gain.gain.exponentialRampToValueAtTime(.0001,t+.72);
+     osc.connect(gain);gain.connect(target);trackSource(osc);osc.start(t+.06);osc.stop(t+.74);
      osc.addEventListener('ended',()=>{try{osc.disconnect();gain.disconnect()}catch{}},{once:true});
    }catch{}
  }
@@ -561,11 +561,11 @@ function startIntroSequence(audioWake){
    }
    completeIntroEntry();
  };
- const onEnd=e=>{if(e.target===scene&&e.animationName==='igr867DoorPassage')finishDoorEntry()};
+ const onEnd=e=>{if(e.target===scene&&e.animationName==='igr869DoorPassage')finishDoorEntry()};
  if(!reduced)scene?.addEventListener('animationend',onEnd);
  const cueStart=performance.now();
  gate.classList.add('opening');
- fallback=setTimeout(finishDoorEntry,reduced?30:790);
+ fallback=setTimeout(finishDoorEntry,reduced?30:1120);
  void Promise.resolve(audioWake ?? wakeAudioFromGesture(true)).then(awake=>{
    if(awake&&sequence===INTRO.sequence&&INTRO.playing&&performance.now()-cueStart<140)playDoorPassageCue();
  }).catch(()=>{});
