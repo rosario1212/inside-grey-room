@@ -213,7 +213,7 @@
       window.igrOmertaOpenFamilyTree=function(){
         const result=previousTree.apply(this,arguments);
         const modal=document.querySelector('.omerta-tree-modal');
-        if(modal){
+        if(modal&&!modal.classList.contains('igr852-crimson')){
           modal.classList.add('omerta-tree-responsive');
           const sub=modal.querySelector('.omerta-tree-head p');
           if(sub)sub.textContent=tr('Les personnages portent l’histoire ; les joueurs gardent leur identité.','Characters carry the story; players keep their identity.');
