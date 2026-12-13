@@ -290,7 +290,7 @@ function canonicalBriefingText(id){
 
 const STATE={view:'home',selectedScenario:'001',scenarioId:'001',room:null,token:null,hostToken:null,playerId:null,playerPseudo:'',role:'suspect',players:[],cycle:0,tab:'card',createListScrollY:0,sync:null,syncSig:'',syncBusy:false,watcher:null,lastEventId:0,lastRoleNoticeKey:'',syncPromise:null,serverOffset:0};
 const VIDEO={pcs:new Map(),localStream:null,remoteStream:null,lastSignalId:0,poller:null,starting:false,lastViewerReadyAt:0};
-const INTRO={active:true,playing:false,done:false,lastActivation:0,waitingForBoot:false,keyboardEntry:false};
+const INTRO={active:true,playing:false,done:false,lastActivation:0,waitingForBoot:false,keyboardEntry:false,sequence:0};
 const BOOT={ready:false};
 const AVATARS={map:new Map(),sig:''};
 const SAFETY={blocked:new Set(),loaded:false};
@@ -400,8 +400,7 @@ function setupIntro(){
    if(now-INTRO.lastActivation<350)return;
    INTRO.lastActivation=now;
    INTRO.keyboardEntry=e?.type==='click'&&e.detail===0;
-   const audioWake=wakeAudioFromGesture(true);
-   startIntroSequence(audioWake);
+   startIntroSequence();
  };
  // iOS Home Screen: launch on press, not release, so the door feels immediate
  // and the same gesture unlocks WebAudio + speech synthesis.
@@ -418,7 +417,8 @@ function showIntroGate(message='TOUCHEZ POUR OUVRIR LA PORTE'){
  // after the PWA has been backgrounded or reopened from the Home Screen.
  if(SOUND.started)stopAmbient();
  INTRO.active=true;INTRO.playing=false;INTRO.done=false;INTRO.waitingForBoot=false;INTRO.keyboardEntry=false;
- gate.classList.remove('done','opening','audio-error','boot-waiting');
+ INTRO.sequence++;
+ gate.classList.remove('done','opening','audio-error','boot-waiting','igr865-ready');
  gate.setAttribute('aria-hidden','false');
  if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}
  byId('app').inert=true;
@@ -436,7 +436,6 @@ function completeIntroEntry(){
  INTRO.keyboardEntry=false;
  if(SOUND.enabled){
    ensureLiveAudio();
-   setTimeout(()=>{if(SOUND.ctx?.state==='running')ensureAmbient(activeSoundPreset())},220);
  }
 }
 function hideIntroImmediately(){
@@ -540,29 +539,34 @@ function startIntroSequence(audioWake){
  if(INTRO.playing||INTRO.done)return;
  const gate=byId('introGate'),btn=byId('introEnterBtn');if(!gate)return;
  INTRO.playing=true;
+ const sequence=++INTRO.sequence;
+ const scene=gate.querySelector('.intro-door-scene-v20');
+ const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true')}
- setIntroHint('ENTRÉE…');
  gate.classList.remove('audio-error','boot-waiting');
- requestAnimationFrame(()=>gate.classList.add('opening'));
- const cueStart=performance.now();
- void Promise.resolve(audioWake ?? wakeAudioFromGesture(true)).then(awake=>{
-   if(!awake)return;
-   if(INTRO.playing&&performance.now()-cueStart<140)playDoorPassageCue();
-   setTimeout(()=>{if(!INTRO.active&&SOUND.enabled)ensureAmbient(activeSoundPreset())},720);
- }).catch(()=>{});
+ gate.classList.toggle('igr865-ready',BOOT.ready&&!reduced);
+ let fallback;
  const finishDoorEntry=()=>{
-   if(!INTRO.playing)return;
+   scene?.removeEventListener('animationend',onEnd);
+   clearTimeout(fallback);
+   if(sequence!==INTRO.sequence||!INTRO.playing)return;
    if(!BOOT.ready){
      INTRO.playing=false;INTRO.waitingForBoot=true;
-     gate.classList.remove('opening');
+     gate.classList.remove('opening','igr865-ready');
      gate.classList.add('boot-waiting');gate.setAttribute('aria-busy','true');
      return;
    }
    completeIntroEntry();
  };
- setTimeout(finishDoorEntry,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?30:900);
+ const onEnd=e=>{if(e.target===scene&&e.animationName==='igr865DoorPassage')finishDoorEntry()};
+ if(!reduced)scene?.addEventListener('animationend',onEnd);
+ const cueStart=performance.now();
+ gate.classList.add('opening');
+ fallback=setTimeout(finishDoorEntry,reduced?30:1150);
+ void Promise.resolve(audioWake ?? wakeAudioFromGesture(true)).then(awake=>{
+   if(awake&&sequence===INTRO.sequence&&INTRO.playing&&performance.now()-cueStart<140)playDoorPassageCue();
+ }).catch(()=>{});
 }
-
 
 
 (function migrateAudioDefaultV106(){
@@ -672,6 +676,7 @@ const IGR007_PUBLISH={enabled:false,checkedAt:0,checking:false};
 async function refresh007PublishState(force=false){
  if(IGR007_PUBLISH.checking||(!force&&Date.now()-IGR007_PUBLISH.checkedAt<30000))return;
  IGR007_PUBLISH.checking=true;
+ const previousEnabled=IGR007_PUBLISH.enabled;
  try{
   IGR007_PUBLISH.enabled=(await rpc('igr_v291_007_catalog_enabled',{}))===true;
  }catch{
@@ -680,7 +685,7 @@ async function refresh007PublishState(force=false){
   IGR007_PUBLISH.checkedAt=Date.now();
   IGR007_PUBLISH.checking=false;
  }
- if(STATE.view==='create-list')renderCreateList();
+ if(STATE.view==='create-list'&&previousEnabled!==IGR007_PUBLISH.enabled)renderCreateList();
 }
 function renderCreateList(){
  // Preserve the user's position on a passive catalogue refresh. A new entry
