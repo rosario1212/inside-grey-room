@@ -285,3 +285,22 @@ try{
 const pnQA=spawnSync(process.execPath,['scripts/v841-psychological-noir-check.mjs',target],{encoding:'utf8'});
 if(pnQA.status!==0)throw new Error(pnQA.stderr);
 console.log(pnQA.stdout.trim());
+
+
+// V873: the final live ergonomics patch updates both language shells and
+// their precached URLs. Leave the earlier v634 cache contract intact.
+const v873Files=['app-v11.js','objective-dedupe-v56.js','authoritative-runtime-v40.js','intuitive-live-v838.js','game-tab-stability-host-v827.js','psychological-noir-v841.js'];
+const v873Version='v873-live-ergonomics-20261214';
+const v873Url=source=>source.replace(/(app-v11\.js|objective-dedupe-v56\.js|authoritative-runtime-v40\.js|intuitive-live-v838\.js|game-tab-stability-host-v827\.js|psychological-noir-v841\.js)\?v=[A-Za-z0-9._-]+/g,(_,asset)=>asset+'?v='+v873Version);
+for(const page of ['index.html','en.html']){
+ const filename=path.join(target,page);
+ await writeFile(filename,v873Url(await readFile(filename,'utf8')),'utf8');
+}
+try{
+ const filename=path.join(target,'service-worker.js');
+ let sw=v873Url(await readFile(filename,'utf8'));
+ for(const asset of v873Files)if(!sw.includes('/'+asset+'?v='+v873Version)){
+  sw=sw.replace('const SHELL=[',"const SHELL=[\n  '/"+asset+"?v="+v873Version+"',");
+ }
+ await writeFile(filename,sw,'utf8');
+}catch(error){if(error?.code!=='ENOENT')throw error}
