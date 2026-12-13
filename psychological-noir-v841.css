@@ -95,3 +95,18 @@
  #app .game-v11 .btn:not(.small){min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){#app .pn-icon,#app .home-action,#app .igr838-more-btn{transition:none!important}}
+
+/* Existing DLC and Heritage-specific layouts keep their artwork and action semantics.
+   The illustrated family accents also appear on their existing headers, not private cards. */
+#app [data-pn-family="omerta"]{--pn-family-art:url("assets/psych-noir-omerta-v841.svg")}
+#app [data-pn-family="cartel"]{--pn-family-art:url("assets/psych-noir-cartel-v841.svg")}
+#app [data-pn-family="terror"]{--pn-family-art:url("assets/psych-noir-terror-v841.svg")}
+#app [data-pn-family="regime"]{--pn-family-art:url("assets/psych-noir-regime-v841.svg")}
+#app [data-pn-family="cendres"]{--pn-family-art:url("assets/psych-noir-cendres-v841.svg")}
+#app [data-pn-family="kuroi"]{--pn-family-art:url("assets/psych-noir-kuroi-v841.svg")}
+#app [data-pn-family="maitre"]{--pn-family-art:url("assets/psych-noir-maitre-v841.svg")}
+#app [data-pn-family="casino"]{--pn-family-art:url("assets/psych-noir-casino-v841.svg")}
+#app [data-pn-family]:not([data-pn-family="base"]) .lobby-head{background:linear-gradient(90deg,#090a0bf0,#090a0b45),var(--pn-family-art) right center/cover!important;border-color:var(--pn-accent)!important}
+#app main.game-v11[data-pn-family]:not([data-pn-family="base"])>.game-head-v11{background:linear-gradient(90deg,#090a0bed,#090a0b58),var(--pn-family-art) right center/auto 100% no-repeat!important;border-bottom-color:var(--pn-accent)!important;padding:9px!important}
+#app .hplay[data-pn-family]:not([data-pn-family="base"])>.hplay-campaign-title{background:linear-gradient(90deg,#090a0bf0,#090a0b76),var(--pn-family-art) right center/cover;border-left:2px solid var(--pn-accent);padding:12px}
+#app .hplay[data-pn-family]:not([data-pn-family="base"]) .hplay-section-head{border-bottom-color:var(--pn-accent)}
