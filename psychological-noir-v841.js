@@ -45,6 +45,6 @@ window.IGR_PSYCHOLOGICAL_NOIR=Object.freeze({family,tabs,patch});
 if(typeof document==='undefined'||typeof window.addEventListener!=='function')return;
 let queued=false;
 function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;patch()})}
-function boot(){const root=document.getElementById('app');if(!root)return;new MutationObserver(queue).observe(root,{childList:true,subtree:true,characterData:true});window.addEventListener('igr:sync',queue,{passive:true});queue()}
+function boot(){const root=document.getElementById('app');if(!root)return;window.setInterval(()=>{if(document.visibilityState!=='hidden')queue()},500);window.addEventListener('igr:sync',queue,{passive:true});queue()}
 if(document.readyState==='complete')boot();else window.addEventListener('load',boot,{once:true});
 })();
