@@ -645,6 +645,13 @@ try{
       assert(after.same&&after.kind==='join','Join stays the same DOM node and icon');
       assert.equal(after.label,locale==='en'?'Join a game':'Rejoindre une partie');
       assert.equal(after.heritage,1);
+      for(const [handler,kind] of [['goRules','book'],['goProfile','user']]){
+        const glyph=page.locator('.home-action[onclick*="'+handler+'"] > img.igr-home-static-glyph');
+        assert.equal(await glyph.count(),1);
+        await glyph.evaluate(el=>el.decode());
+        assert(await glyph.isVisible(),'Static '+kind+' glyph must remain visible after decoration');
+        assert.equal(await glyph.evaluate(el=>el.parentElement.querySelectorAll('.icon').length),0);
+      }
       assert(Math.abs(after.y-before.y)<2&&Math.abs(after.x-before.x)<2,'Join must not jump after startup decoration');
     });
   }

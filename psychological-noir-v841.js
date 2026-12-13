@@ -36,13 +36,9 @@ function patch(){
  if(home)for(const action of home.querySelectorAll('.home-action')){
   const handler=action.getAttribute('onclick')||'';
   const kind=handler.includes('goCreate')?'plus':handler.includes('goJoin')?'join':handler.includes('goRules')?'book':handler.includes('goProfile')?'user':action.matches('.heritage-premium-home-action,.heritage-home-action')?'heritage':null;
-  if(kind){
-   const icon=action.querySelector('.icon');add(icon,kind,true);
-   if(icon&&(kind==='book'||kind==='user')){
-    for(const prop of ['background','background-image','mask','-webkit-mask','box-shadow','border'])if(icon.style.getPropertyValue(prop)!=='none'||icon.style.getPropertyPriority(prop)!=='important')icon.style.setProperty(prop,'none','important');
-    const svg=icon.firstElementChild;if(svg){for(const [prop,value] of Object.entries({'background':'none','mask':'none','-webkit-mask':'none','opacity':'1','visibility':'visible','filter':'none','fill':'none','stroke':'#f0f1f3','stroke-width':'1.8'})){if(svg.style.getPropertyValue(prop)!==value||svg.style.getPropertyPriority(prop)!=='important')svg.style.setProperty(prop,value,'important');}}
-   }
-  }
+  // These two shortcuts render their final image synchronously, outside the SVG decorator.
+  if(kind==='book'||kind==='user')continue;
+  if(kind)add(action.querySelector('.icon'),kind,true);
  }
 
  if(home){
