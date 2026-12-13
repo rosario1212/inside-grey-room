@@ -213,7 +213,7 @@ assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opac
    assert.equal(choice,'valid',sid+' must confirm an available role after a rejected candidate');
    assert.equal(calls.length,2,sid+' must not retry the rejected role');
    assert.equal(calls[0][0],/^02[1-5]$/.test(sid)?'igr_omerta_choose_role':'igr_v4_choose_role');
-   assert(notes.some(n=>n.includes('valid'))&&errors.length===0);
+   assert(!notes.some(n=>/Rôle tiré|Role drawn/i.test(n))&&errors.length===0,'Successful draws must not show a duplicate bottom toast');
  }
  console.log('PASS V855 authoritative random role flow across Base, Omerta, Terror, Cartel and Regime fixtures.');
 
