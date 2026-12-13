@@ -3569,13 +3569,33 @@ document.addEventListener('keydown',e=>{
   }
  }else if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"][tabindex]')){e.preventDefault();e.target.click()}
 });
-async function resumeSession(){const ok=await restore();if(ok){hideIntroImmediately();routeFromServer()}else toast('Reconnexion impossible pour le moment. Réessaie après avoir vérifié la connexion.')}
+let IGR850_RESUME_BUSY=false;
+async function resumeSession(){
+ if(IGR850_RESUME_BUSY||!BOOT.ready)return;
+ IGR850_RESUME_BUSY=true;
+ const button=document.querySelector('.home-actions .igr843-resume');
+ const label=button?.lastChild,originalLabel=label?.nodeType===3?label.nodeValue:null;
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true');if(originalLabel!==null)label.nodeValue='Reconnexion…'}
+ try{
+  hideIntroImmediately();
+  const ok=await restore();
+  // restore() only returns true after syncNow has mounted the authoritative room.
+  // Do not mount it a second time or replay the entrance.
+  if(!ok){
+   if(['home','lobby','briefing','role','game'].includes(STATE.view)){STATE.view='home';renderHome()}
+   toast('Reconnexion impossible pour le moment. Réessaie après avoir vérifié la connexion.');
+  }
+ }finally{
+  IGR850_RESUME_BUSY=false;
+  if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');if(originalLabel!==null)label.nodeValue=originalLabel}
+ }
+}
 window.addEventListener('online',()=>{if(STATE.room&&['lobby','briefing','role','game'].includes(STATE.view))syncNow(true)});
 window.addEventListener('offline',()=>{if(STATE.room&&['lobby','briefing','role','game'].includes(STATE.view))connectionStatus(true)});
 window.addEventListener('pagehide',()=>{stopLocalCapture();cancelBriefingVoice()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&STATE.room&&['lobby','briefing','role','game'].includes(STATE.view))void syncNow(true,true)});
-window.addEventListener('pageshow',()=>{if(STATE.room&&['lobby','briefing','role','game'].includes(STATE.view))void syncNow(true,true)});
-window.addEventListener('focus',()=>{if(STATE.room&&STATE.view==='lobby')void syncNow(true,true)});
+document.addEventListener('visibilitychange',()=>{if(!IGR850_RESUME_BUSY&&document.visibilityState==='visible'&&STATE.room&&['lobby','briefing','role','game'].includes(STATE.view))void syncNow(true,true)});
+window.addEventListener('pageshow',()=>{if(!IGR850_RESUME_BUSY&&STATE.room&&['lobby','briefing','role','game'].includes(STATE.view))void syncNow(true,true)});
+window.addEventListener('focus',()=>{if(!IGR850_RESUME_BUSY&&STATE.room&&STATE.view==='lobby')void syncNow(true,true)});
 
 
 /* v11-30-scenario-text-rewrite — PWA cache bootstrap */
