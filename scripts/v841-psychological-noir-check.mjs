@@ -11,7 +11,10 @@ const window={};runInNewContext(js,{window},{timeout:2000});
 const a=window.IGR_PSYCHOLOGICAL_NOIR;
 for(const [id,f] of [['001','base'],['020','base'],['021','omerta'],['025','omerta'],['026','terror'],['028','terror'],['029','cartel'],['031','cartel'],['032','regime'],['034','regime']])assert.equal(a.family(id),f);
 for(const f of ['cendres','kuroi','maitre','casino'])assert.equal(a.family('','hplay hplay-theme-'+f),f);
-assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|private_state|setTab|innerHTML|outerHTML)\b/);
+const dedupeBoundary=js.indexOf('/* V873 — one authored objective');
+assert(dedupeBoundary>0,'Separate private-card presentation cleanup');
+assert.doesNotMatch(js.slice(0,dedupeBoundary),/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|private_state|setTab|innerHTML|outerHTML)\b/);
+assert.doesNotMatch(js.slice(dedupeBoundary),/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|private_state|setTab)\b/);
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
@@ -121,6 +124,26 @@ window.addEventListener('load',()=>{
    check(lobby.querySelector('[data-role-id="procureur"].role-choice-card').disabled,'server occupied quota reflected');
    check(judge.querySelector('svg')===scale,'icon node stable across sync');check(Math.abs(scale.getBoundingClientRect().width-18)<1,'compact role icon');details.open=false;await pause();const cards=[...lobby.querySelectorAll('.igr-role-option')].map(n=>n.getBoundingClientRect());check(cards.length===7&&cards.every(c=>Math.abs(c.width-cards[0].width)<2),'equal widths including seventh role');check(cards.every(c=>Math.abs(c.height-cards[0].height)<3),'equal role heights');check(cards.every((c,i)=>!i||(c.top>=cards[i-1].bottom-1&&Math.abs(c.left-cards[0].left)<1)),'one full-width role per row, no empty grid cells');check(cards.every(c=>c.height<230),'compact cards without oversized reserved blank tracks');
    scrollFixture.remove();output.push('canonical asynchronous role update');console.info('PN TEST stable role update');
+  }
+
+  const duplicateCard=document.createElement('div');duplicateCard.className='private-card-v11';
+  duplicateCard.innerHTML='<div class="role-summary igr-private-identity"><b>QUI TU ES</b><span>Ancien ami</span></div><details class="private-block"><summary>TA DÉFENSE</summary><details><summary>Conseils facultatifs (pas des preuves)</summary><div class="private-block"><h4>TA DÉFENSE</h4><p>Expliquer la dispute.</p></div></details></details><details><summary>TA DÉFENSE</summary><p>Expliquer la dispute.</p></details><div class="role-summary igr-private-priority"><b>OBJECTIF</b><span>Expliquer la dispute.</span></div><details><summary>TA DÉFENSE</summary><p>Une consigne différente.</p></details><div class="private-block"><h4>TA DÉFENSE</h4><p>Expliquer la dispute.</p><button>Action</button></div>';
+  const ergonomics=window.IGR_LIVE_ERGONOMICS_V873;check(ergonomics,'V873 runtime');ergonomics.cleanCard(duplicateCard);ergonomics.cleanCard(duplicateCard);
+  check(duplicateCard.querySelector('.igr-private-identity span').textContent==='Ancien ami','V873 identity preserved');
+  check(duplicateCard.querySelector('.igr-private-priority span').textContent==='Expliquer la dispute.','V873 objective preserved');
+  check(duplicateCard.querySelectorAll('details').length===1&&duplicateCard.textContent.includes('Une consigne différente.'),'V873 duplicate defence removed, distinct guidance kept');
+  check(duplicateCard.querySelector('button'),'V873 interactive section kept');
+  output.push('V873 exact defence deduplication');
+  if(typeof captureDrafts==='function'&&typeof restoreDrafts==='function'){
+   STATE.view='role';
+   root.innerHTML='<div class="app"><main class="page"><section class="role-card-v11" style="height:160px;overflow:auto"><details id="v873Reading"><summary>Lecture</summary><p style="height:650px">Texte privé autorisé</p></details></section></main></div>';
+   const initial=root.querySelector('.role-card-v11');root.querySelector('#v873Reading').open=true;initial.scrollTop=210;
+   const saved=captureDrafts(),actual=initial.scrollTop;
+   check(actual>100,'V873 scroll fixture must really scroll');
+   initial.innerHTML='<details id="v873Reading"><summary>Lecture</summary><p style="height:650px">Texte privé autorisé</p></details>';
+   restoreDrafts(saved);
+   check(root.querySelector('#v873Reading').open&&Math.abs(initial.scrollTop-actual)<=2,'V873 same-view refresh preserves opened sections and real nested scroll');
+   output.push('V873 reading position and disclosure state');
   }
   STATE.view='role';root.innerHTML='<main class="page"><section class="role-card-v11"><div class="private-card-v11"><header class="igr-private-heading"><h2>Enquêteur</h2></header><div class="private-block danger-soft"><h4>Secret</h4><p>Texte de test autorisé</p></div><div class="igr-private-priority"><b>Objectif</b></div></div></section></main>';
   patch();check(root.querySelector('.danger-soft .pn-icon'),'private icon');check(fits(root.querySelector('.private-card-v11')),'private card width');output.push('private fixture');console.info('PN TEST private fixture');

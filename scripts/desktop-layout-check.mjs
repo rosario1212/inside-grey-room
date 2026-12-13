@@ -12,6 +12,7 @@ export async function runDesktopChecks({page,css,app,read,check,report}){
   const shell=extract('function shell(','function renderHome(');
   const renderGame=extract('function renderGame(){','function renderGameTab(');
   const setTab=extract('function setTab(','function appConfirm(');
+  const liveDrafts=extract('function draftScope()','function connectionStatus(');
   const scenarios=Array.from({length:8},(_,n)=>({id:String(n+1).padStart(3,'0'),title:['LA CHAMBRE 222','LE SILENCE DE LÉON','LE DERNIER PROTOCOLE','LES TROIS ABSENTS'][n%4],short:'Des déclarations se contredisent. Recoupez les faits du dossier et les indices avant de décider.'}));
   const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function staticPage(source,globals){
@@ -69,7 +70,7 @@ export async function runDesktopChecks({page,css,app,read,check,report}){
         var fixtureTabs=['Ma carte','Enquête','Messages','Fil des événements','Règles du jeu','Presse','Salle d’attente','Expertises','Cabinet','Déclarations','Conduite','Informations complémentaires'];
         var gameTabs=()=>fixtureTabs.map((label,i)=>({id:i===0?'card':'tab-'+i,label}));
         var renderGameTab=()=> '<div class="private-card-v11"><h2>Dossier privé</h2><p>'+('Recoupez les faits, écoutez les autres joueurs et préparez votre intervention. '.repeat(45))+'</p></div><div class="private-notes"><label for="desktopNotes">Notes personnelles</label><textarea id="desktopNotes"></textarea></div>';
-        ${shell}${renderGame}${setTab}renderGame();
+        ${shell}${liveDrafts}${renderGame}${setTab}renderGame();
       `});
       const layout=await page.evaluate(()=>{
         const nav=document.querySelector('.tabs-v11').getBoundingClientRect(),panel=document.querySelector('.game-panel-v11').getBoundingClientRect();

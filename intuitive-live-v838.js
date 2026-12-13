@@ -16,16 +16,7 @@ const name=id=>(names[id]||[id,id])[en()?1:0];
 const go=id=>{
  if(typeof window.setTab!=='function')return;
  if(state()?.tab!==id)window.setTab(id);
- if(id!=='cycle')return;
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  const panel=app()?.querySelector('.game-panel-v11');
-  const phase=state()?.sync?.room?.phase;
-  const selectors={interrogation_select:'button[onclick*="startInterrogation"]',cycle_debrief:'.qcm-v11 select'};
-  const control=panel?.querySelector(selectors[phase]||'.action-section button,.igr827-investigator-controls button')||panel;
-  if(!control)return;
-  for(let parent=control.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
-  control.focus({preventScroll:true});control.scrollIntoView({block:'center',behavior:'instant'});
- }));
+ // Do not steal focus or scroll the page after a tap. The selected tab is the destination.
 };
 const make=(label,klass,id)=>{
  const b=document.createElement('button');b.type='button';b.textContent=label;

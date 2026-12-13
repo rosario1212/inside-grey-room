@@ -8,63 +8,40 @@ const game=()=>root()?.querySelector('main.game-v11');
 const room=()=>S()?.sync?.room;
 const investigator=()=>room()?.status==='playing' && (S()?.sync?.player?.public_role||S()?.role)==='enqueteur';
 const en=()=>window.IGR_LOCALE==='en';
-let lock=null,finishing=false;
-let tapY=null,tapAt=0;
-// iOS Safari can scroll an element into view on pointer down, before click.
-document.addEventListener('pointerdown',event=>{
- if(event.target?.closest?.('main.game-v11 .tabs-v11 .tab')){
-   tapY=Math.max(0,window.scrollY);
-   tapAt=performance.now();
- }
-},true);
-function release(){
- if(lock?.el?.isConnected)lock.el.style.minHeight=lock.old;
- lock=null;
-}
-function retain(y){
- const el=root();if(!el)return;
- if(!lock||lock.el!==el){release();lock={el,old:el.style.minHeight};}
- el.style.minHeight=Math.ceil(y+innerHeight+12)+'px';
-}
-function restore(y){
- if(!game()){release();return;}
- if(Math.abs(scrollY-y)<2)return;
- const html=document.documentElement,previous=html.style.scrollBehavior;
- html.style.scrollBehavior='auto';
- try{scrollTo({top:y,left:0,behavior:'instant'});}catch(_){scrollTo(0,y);}
- html.style.scrollBehavior=previous;
-}
+let finishing=false;
 const legacySetTab=window.setTab;
 if(typeof legacySetTab==='function')window.setTab=function(tab){
  if(!game()||typeof window.renderGame!=='function'||typeof window.saveSession!=='function')
    return legacySetTab.apply(this,arguments);
  if(S()?.tab===tab)return;
- const y=tapY!==null && performance.now()-tapAt<1400 ? tapY : Math.max(0,scrollY);
- tapY=null;
- const navBefore=game()?.querySelector('.tabs-v11');
- const x=navBefore?.scrollLeft||0;
- retain(y);
- // No forced jump to the page top and no focus-triggered scrolling.
+ const navBefore=game()?.querySelector('.tabs-v11'),x=navBefore?.scrollLeft||0;
+ const before=navBefore?.getBoundingClientRect(),railTop=navBefore?.scrollTop||0;
+ const focused=navBefore?.contains?.(document.activeElement);
+ // A real tab change may shorten the page; do not add a phantom minimum
+ // height or launch delayed scroll corrections that override the next tap.
  S().tab=tab;
  window.saveSession();
  window.renderGame();
  const nav=game()?.querySelector('.tabs-v11');
  if(nav){
-   nav.scrollLeft=x;
-   const selected=nav.querySelector('.tab.active');
-   if(selected){
-     const box=nav.getBoundingClientRect(),item=selected.getBoundingClientRect();
-     if(item.left<box.left)nav.scrollLeft-=box.left-item.left;
-     else if(item.right>box.right)nav.scrollLeft+=item.right-box.right;
+   nav.scrollLeft=x;nav.scrollTop=railTop;
+   const active=nav.querySelector?.('.tab.active');
+   if(active){
+     const bounds=nav.getBoundingClientRect(),item=active.getBoundingClientRect();
+     if(item.left<bounds.left)nav.scrollLeft-=bounds.left-item.left;
+     else if(item.right>bounds.right)nav.scrollLeft+=item.right-bounds.right;
+     if(item.top<bounds.top)nav.scrollTop-=bounds.top-item.top;
+     else if(item.bottom>bounds.bottom)nav.scrollTop+=item.bottom-bounds.bottom;
+     if(focused)active.focus({preventScroll:true});
+   }
+   // Keep the navigation in view without centring or focusing an unrelated action.
+   if(before&&before.bottom>0&&before.top<innerHeight){
+     const after=nav.getBoundingClientRect();
+     const delta=after.top-before.top;
+     if(Math.abs(delta)>2)window.scrollTo({top:Math.max(0,window.scrollY+delta),left:0,behavior:'instant'});
    }
  }
- restore(y);
- requestAnimationFrame(()=>{restore(y);requestAnimationFrame(()=>restore(y));});
 };
-// Preserve enough height while the game remains active; ordinary scrolling
-// stays fully enabled and never triggers a delayed scroll clamp.
-if(root())new MutationObserver(()=>{if(lock&&!game())release();})
- .observe(root(),{subtree:false,childList:true});
 const legacyPanel=window.renderInvestigationTab;
 if(typeof legacyPanel==='function'){
  window.renderInvestigationTab=function(){

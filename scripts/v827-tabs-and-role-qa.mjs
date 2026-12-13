@@ -18,7 +18,21 @@ assert.match(sw,/game-tab-stability-v827\.css/,'CSS cached for PWA');
 assert.match(sw,/game-tab-stability-host-v827\.js/,'JS cached for PWA');
 assert.match(css,/flex-wrap:\s*nowrap/,'tab rail stays one row');
 assert.match(ui,/window\.setTab\s*=\s*function/,'game tab switch overridden');
-assert.match(ui,/restore\(y\)/,'vertical position restored');
+// Exercise the real navigation wrapper, not the name of a removed helper.
+const moves=[];let currentTop=80,renderCount=0;
+const rail={scrollLeft:23,getBoundingClientRect:()=>({top:currentTop,bottom:currentTop+44})};
+const game={querySelector:()=>rail};
+const STATE={tab:'card',sync:{room:{status:'playing',phase:'event_select'},player:{public_role:'enqueteur'}}};
+const window={STATE,scrollY:300,setTab(){throw Error('unexpected fallback')},saveSession(){},
+ renderGame(){renderCount++;currentTop+=45;window.scrollY=255;rail.scrollLeft=0;},
+ scrollTo(options){moves.push(options);window.scrollY=options.top;}};
+new Function('window','document','innerHeight',ui)(window,{getElementById:()=>({querySelector:()=>game})},800);
+window.setTab('cycle');
+assert.equal(STATE.tab,'cycle');assert.equal(renderCount,1);assert.equal(rail.scrollLeft,23);
+assert.deepEqual(moves,[{top:300,left:0,behavior:'instant'}],'Restore the visible navigation position once');
+window.setTab('cycle');assert.equal(renderCount,1,'Selected tab must not rerender');
+assert.equal(moves.length,1,'No delayed viewport correction after the click');
+assert.doesNotMatch(ui,/requestAnimationFrame|\.style\.minHeight/,'No delayed scroll or artificial page height');
 assert.doesNotMatch(ui,/scrollTo\(\s*0\s*,\s*0\s*\)/,'game tab handler never jumps to top');
 assert.match(nav,/switchingGameTab/,'navigation distinguishes tab from route');
 assert.match(nav,/!switchingGameTab\)noSmoothTop/,'global navigation preserves tab scroll');

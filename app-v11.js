@@ -1118,14 +1118,28 @@ function syncSignature(d){
  return JSON.stringify([d.room,d.player,d.players,d.events,d.my_actions,d.pending_requests,d.scenario,d.suspects]);
 }
 function draftScope(){return [STATE.sync?.room?.code,STATE.sync?.room?.state?.match_no,STATE.sync?.player?.id,STATE.view,STATE.tab,STATE.sync?.room?.phase].join(':')}
+// V873: remember disclosure state and the actual iOS reading surface, not just window.scrollY.
+function liveDisclosureEntries(root){
+ const counts=new Map();
+ return [...root.querySelectorAll('details')].map(el=>{
+  const title=el.querySelector(':scope > summary')?.textContent?.replace(/\s+/g,' ').trim()||'';
+  const base=el.id||el.dataset.igr634Group||title||el.className;
+  const n=counts.get(base)||0;counts.set(base,n+1);
+  return {el,key:base+'|'+n};
+ });
+}
 function captureDrafts(){
  const active=document.activeElement;
  const root=byId('app');
- const panels=['.tabs-v11','.message-list','.timeline-v11'].flatMap(selector=>[...root.querySelectorAll(selector)].map((el,index)=>({selector,index,left:el.scrollLeft,top:el.scrollTop})));
- return {scope:draftScope(),lobbyNode:root.querySelector?.('.lobby-v11[data-igr-stable-lobby]'),fields:[...root.querySelectorAll('input[id],textarea[id],select[id]')].filter(e=>e.type!=='file').map(e=>({id:e.id,value:e.value,checked:e.checked})),focus:active?.id,start:active?.selectionStart,end:active?.selectionEnd,scroll:window.scrollY,panels};
+ const panels=['.app','main.game-v11','.page:has(.role-card-v11)','.tabs-v11','.message-list','.timeline-v11','.role-card-v11','.briefing-cinematic','.game-panel-v11'].flatMap(selector=>[...root.querySelectorAll(selector)].map((el,index)=>({selector,index,left:el.scrollLeft,top:el.scrollTop})));
+ return {scope:draftScope(),disclosures:liveDisclosureEntries(root).map(({el,key})=>({key,open:el.open})),lobbyNode:root.querySelector?.('.lobby-v11[data-igr-stable-lobby]'),fields:[...root.querySelectorAll('input[id],textarea[id],select[id]')].filter(e=>e.type!=='file').map(e=>({id:e.id,value:e.value,checked:e.checked})),focus:active?.id,start:active?.selectionStart,end:active?.selectionEnd,scroll:window.scrollY,panels};
 }
 function restoreDrafts(draft){
- if(draft.scope!==draftScope())return;
+ if(!draft||draft.scope!==draftScope())return;
+ const root=byId('app');
+ // Restore open panels before measuring scroll height; native details otherwise collapse on RPC refresh.
+ const disclosures=new Map((draft.disclosures||[]).map(d=>[d.key,d.open]));
+ for(const {el,key} of liveDisclosureEntries(root))if(disclosures.has(key)&&el.open!==disclosures.get(key))el.open=disclosures.get(key);
  for(const f of draft.fields){const el=byId(f.id);if(el){if(el.tagName!=='SELECT'||[...el.options].some(option=>option.value===f.value))el.value=f.value;el.checked=f.checked}}
  const el=byId(draft.focus);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(draft.start,draft.end)}catch{}}
  // Role updates preserve the mobile viewport, avoiding a redundant scroll.
@@ -1135,7 +1149,16 @@ function restoreDrafts(draft){
   catch(_){window.scrollTo(0,draft.scroll)}
  }
  }
- for(const panel of draft.panels||[]){const el=byId('app').querySelectorAll(panel.selector)[panel.index];if(el){el.scrollLeft=panel.left;el.scrollTop=panel.top}}
+ for(const panel of draft.panels||[]){const el=byId('app').querySelectorAll(panel.selector)[panel.index];if(el){if(el.scrollLeft!==panel.left)el.scrollLeft=panel.left;if(el.scrollTop!==panel.top)el.scrollTop=panel.top}}
+}
+function captureSameLiveScreen(selector){
+ const main=byId('app').querySelector(selector);
+ return main?.dataset.igrViewScope===draftScope()?captureDrafts():null;
+}
+function finishSameLiveScreen(selector,draft){
+ const main=byId('app').querySelector(selector);
+ if(main)main.dataset.igrViewScope=draftScope();
+ if(draft)restoreDrafts(draft);
 }
 function connectionStatus(failed){
  let el=byId('connectionStatus');
@@ -1973,10 +1996,12 @@ function privateCardHtml(){
 }
 function renderRole(){
  const d=STATE.sync;if(!d)return;
+ const liveDraft=captureSameLiveScreen('.role-card-v11');
  const me=(d.players||[]).find(x=>x.id===d.player.id),ready=!!me?.ready;
  byId('app').innerHTML=shell(`<main class="page"><section class="role-card role-card-v11">${privateCardHtml()}${ready?`<div class="waiting-pulse">Carte validée. En attente des autres joueurs…</div>`:`<button class="btn primary block" onclick="ackRole()">J’ai compris · verrouiller ma carte</button>`}</section>${liveSessionControls()}</main>`);
  mountLiveSessionControls();
  if(SOUND.enabled)ensureAmbient(currentScenario().sound);
+ finishSameLiveScreen('.role-card-v11',liveDraft);
 }
 async function ackRole(){
  try{await rpc('igr_v4_ack_role',{p_code:STATE.room,p_player_token:STATE.token});STATE.view='game';STATE.tab='cycle';await syncNow(true);startRoomWatcher()}catch(e){console.error(e);toast('Impossible de valider la carte.')}
@@ -1984,9 +2009,8 @@ async function ackRole(){
 function setTab(t){
  const previous=document.querySelector('#app .tabs-v11');
  const left=previous?.scrollLeft||0,top=previous?.scrollTop||0,focused=previous?.contains(document.activeElement);
+ if(STATE.tab===t)return;
  STATE.tab=t;saveSession();renderGame();
- // A new tab always starts at its beginning, including on mobile Safari.
- try{window.scrollTo({top:0,behavior:'instant'})}catch(_){window.scrollTo(0,0)}
  const tabs=document.querySelector('#app .tabs-v11');if(!tabs)return;
  tabs.scrollLeft=left;tabs.scrollTop=top;
  const active=tabs.querySelector('.tab.active');if(!active)return;
@@ -2146,11 +2170,12 @@ function canVideo(role){
 }
 function gameTabs(){const role=STATE.sync?.player?.public_role||STATE.role;return [{id:'card',label:'Ma carte'},{id:'investigation',label:'Enquête'},...(canInvestigationChannel(role)||role==='journaliste'||role==='enqueteur'||role==='suspect'||role==='temoin'||role==='maitre'?[{id:'channel',label:role==='journaliste'?'Messages':'Canal'}]:[]),...(canVideo(role)?[{id:'video',label:'Flux'}]:[]),{id:'timeline',label:'Fil'},{id:'rules',label:'Règles'}]}
 function renderGame(){
- const d=STATE.sync;if(!d)return;const sc=scenario(d.room.scenario_id),role=d.player.public_role||STATE.role;
+ const d=STATE.sync;if(!d)return;const liveDraft=captureSameLiveScreen('main.game-v11');const sc=scenario(d.room.scenario_id),role=d.player.public_role||STATE.role;
  document.documentElement.classList.remove('home-locked');document.body.classList.remove('home-locked');
  byId('app').innerHTML=shell(`<main class="page game-v11"><div class="page-head game-head-v11"><div><div class="kicker">Dossier ${h(sc.id)} · ${d.room.cycle?`cycle ${d.room.cycle}/3`:'préparation'}</div><h1>${h(sc.title)}</h1><div class="game-player-ident">${avatarHtml(d.player.id,d.player.pseudo,'avatar-game')}<div class="game-ident-text"><div class="role-chip">${h(displayRole(role,d.player.pseudo))}</div></div></div></div></div><div class="phase-strip"><div><small>PHASE</small><strong>${h(phaseLabel(d.room.phase))}</strong></div><div class="server-authority">MJ AUTOMATIQUE</div><div class="phase-timer-box"><div class="phase-clock" id="phaseClock">${fmtSeconds(phaseSeconds())}</div><div class="phase-host-actions">${phaseTimerControl()}<button type="button" class="phase-exit-btn" onclick="confirmLeaveGame(event)" aria-label="Quitter la partie">✕ Quitter</button></div></div></div><div class="tabs tabs-v11">${gameTabs().map(x=>`<button class="tab ${STATE.tab===x.id?'active':''}" data-view="${h(x.id)}" onclick="setTab('${x.id}')">${h(x.label)}</button>`).join('')}</div><section class="panel game-panel-v11">${renderGameTab()}</section>${liveSessionControls()}</main>`);
  mountLiveSessionControls();
  if(SOUND.enabled)ensureAmbient(sc.sound);updatePhaseClock();
+ finishSameLiveScreen('main.game-v11',liveDraft);
 }
 function renderGameTab(){
  if(STATE.tab==='card')return renderCardTab();
