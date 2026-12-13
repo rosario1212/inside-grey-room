@@ -304,7 +304,7 @@ body:has(#app main.hplay-hub) .igr-beta-footer{margin:0!important;padding-top:2p
  grid-template-columns:minmax(100px,36%) minmax(0,1fr)!important;min-height:214px!important;background:#1c1515!important;border-color:#745441!important;
 }
 #app main.hplay-hub .hplay-hub-grid>button.casino-entry.hplay-campaign-card>.casino-poster{
- position:relative!important;inset:auto!important;display:block!important;width:86px!important;min-width:0!important;max-width:calc(100% - 10px)!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:var(--poster-width)/1024!important;align-self:center!important;justify-self:center!important;overflow:hidden!important;border-radius:5px!important;margin:6px auto!important;padding:0!important;background:#100b0a!important;
+ position:relative!important;inset:auto!important;display:block!important;width:86px!important;min-width:0!important;max-width:calc(100% - 10px)!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:var(--poster-width)/1024!important;align-self:center!important;justify-self:center!important;overflow:hidden!important;border-radius:5px!important;margin:6px auto!important;padding:0!important;background:#100b0a!important;border:0!important;box-shadow:0 0 0 1px #745441!important;box-sizing:content-box!important;
 }
 #app main.hplay-hub .hplay-hub-grid>button.casino-entry.hplay-campaign-card>.casino-poster>img{
  position:absolute!important;inset:0 auto auto calc(-100% * var(--poster-x) / var(--poster-width))!important;width:calc(100% * 1536 / var(--poster-width))!important;height:100%!important;max-width:none!important;min-width:0!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;object-fit:fill!important;object-position:left top!important;filter:none!important;margin:0!important;padding:0!important;border:0!important;transform:none!important;
@@ -332,3 +332,43 @@ body:has(#app main.hplay-hub) .igr-beta-footer{margin:0!important;padding-top:2p
 #app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.igr-role-more>summary{min-height:44px!important;padding:6px 9px!important;font-size:11px!important}
 #app .lobby-v11 .igr-random-role-cta>span>b{display:flex!important;align-items:center!important;gap:7px!important}
 #app .lobby-v11 .igr-random-role-cta>span>b>.pn-icon{width:18px!important;height:18px!important;min-width:18px!important}
+
+/* Compact viewport: keep all destinations reachable without reducing touch
+   targets or changing the normal-height home art. */
+@media(max-height:780px){
+ #app .home .home-card.home-card-v10-13{padding:8px 10px!important;gap:0!important}
+ #app .home .home-title-spaced{font-size:clamp(29px,5.7dvh,42px)!important;margin:4px auto 6px!important}
+ #app .home .home-subcopy{font-size:11px!important;margin:0 0 12px!important}
+ #app .home .home-actions{gap:6px!important}
+ #app .home .home-actions .home-action,#app .home .home-actions>.igr843-resume{min-height:52px!important;padding:6px 10px!important;grid-template-columns:30px minmax(0,1fr) 10px!important;gap:8px!important}
+ #app .home .home-actions .home-action .icon{width:30px!important;height:30px!important;min-width:30px!important}
+ #app .home .home-actions .home-action .icon svg,#app .home .home-actions .igr843-resume>svg{width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important}
+ #app .home .home-actions .heritage-premium-home-action{grid-template-columns:30px minmax(0,1fr) 60px!important;column-gap:14px!important;min-height:54px!important}
+ #app .home .home-actions .heritage-premium-home-action .heritage-premium-side{width:60px!important;min-width:60px!important;max-width:60px!important}
+ #app .home .home-actions .home-action h3{font-size:14px!important}
+ #app .home .home-actions .home-action p{font-size:11px!important;margin-top:2px!important}
+ #app .home .home-actions .home-action:is([onclick*="goRules"],[onclick*="goProfile"]){grid-column:auto!important;grid-template-columns:24px minmax(0,1fr)!important;min-height:44px!important;padding:6px 8px!important;gap:6px!important}
+ #app .home .home-utility-links{margin-top:4px!important}
+}
+@media(max-height:610px) and (max-width:559px){
+ #app .home .home-title-spaced{font-size:29px!important}
+ #app .home .home-subcopy{margin-bottom:8px!important}
+ #app .home .home-actions .home-action,#app .home .home-actions>.igr843-resume{min-height:44px!important;padding:4px 8px!important}
+ #app .home .home-actions .home-action:not(.heritage-premium-home-action) p{display:none!important}
+ #app .home .home-actions .heritage-premium-home-action{min-height:52px!important}
+}
+@media(max-height:500px) and (min-width:560px){
+ #app .home .home-card.home-card-v10-13{display:grid!important;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)!important;grid-template-rows:auto auto auto!important;gap:3px 14px!important;align-content:center!important;padding:4px 8px!important}
+ #app .home .home-title-spaced{grid-column:1!important;grid-row:1!important;align-self:end!important;font-size:clamp(27px,5vw,42px)!important;margin:0!important}
+ #app .home .home-subcopy{grid-column:1!important;grid-row:2!important;align-self:start!important;margin:0!important}
+ #app .home .home-actions{grid-column:2!important;grid-row:1/3!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+ #app .home .home-actions .home-action,#app .home .home-actions>.igr843-resume{min-height:44px!important;padding:4px 8px!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+ #app .home .home-actions .home-action:is([onclick*="goCreate"],[onclick*="goJoin"],[onclick*="goRules"],[onclick*="goProfile"]){grid-column:auto!important;grid-template-columns:minmax(0,1fr)!important}
+ #app .home .home-actions .home-action .icon,#app .home .home-actions .home-action::after{display:none!important}
+ #app .home .home-actions .home-action p{display:none!important}
+ #app .home .home-actions .heritage-premium-home-action{grid-column:1/-1!important;grid-template-columns:minmax(0,1fr) 60px!important;column-gap:14px!important}
+ #app .home .home-actions .heritage-premium-home-action .heritage-premium-copy{grid-column:1!important}
+ #app .home .home-actions .heritage-premium-home-action .heritage-premium-side{grid-column:2!important}
+ #app .home .home-actions>.igr843-resume{grid-column:1/-1!important;justify-content:center!important}
+ #app .home .home-utility-links{grid-column:1/-1!important;grid-row:3!important;margin:0!important}
+}
