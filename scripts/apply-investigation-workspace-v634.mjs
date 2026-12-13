@@ -255,9 +255,9 @@ console.log(interviewQA.stdout.trim());
 
 
 // Psychological Noir replaces v840 (not an accumulating override).
-const pnVersion='psychological-noir-v841-20261213';
+const pnVersion='clean-interface-v842-20261213';
 const pnAssets=['psychological-noir-v841.css','psychological-noir-v841.js'];
-const pnArt=['room','interview','court','base','omerta','cartel','terror','regime','cendres','kuroi','maitre','casino'].map(x=>'assets/psych-noir-'+x+'-v841.svg');
+const pnArt=[]; // Retire unused decorative scenery; canonical poster assets are unchanged.
 for(const asset of [...pnAssets,...pnArt])await copyFile(path.join(root,asset),path.join(target,asset));
 for(const page of ['index.html','en.html']){
  const file=path.join(target,page);let html=await readFile(file,'utf8');
