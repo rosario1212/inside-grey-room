@@ -8,14 +8,12 @@ const isFr=()=>window.IGR_LOCALE!=='en';
 const currentView=()=>{try{return String(STATE?.view||'')}catch{return''}};
 const app=()=>document.getElementById('app');
 function isHome(){
-  if(currentView()==='home')return true;
   const root=app();if(!root)return false;
   return !!root.querySelector('.home-actions-v10-13,.home-actions,.igr-home-create,.igr-home-join,.heritage-premium-home-action');
 }
 function isProfile(){return currentView()==='profile'||!!document.querySelector('#app .profile-page,#app .profile-v12,#app [data-page="profile"]')}
 function scenarioPage(){
-  return document.querySelector('#app .page-create-v10-13')||
-    (currentView()==='create-list'?document.querySelector('#app main,#app .page'):null);
+  return document.querySelector('#app .page-create-v10-13');
 }
 function dockAllowed(){return !!scenarioPage()||isProfile()}
 function readPositions(){try{return JSON.parse(localStorage.getItem(POS_KEY)||'{}')||{}}catch{return{}}}
@@ -77,7 +75,7 @@ function updateCatalogueScrollState(){
   const catalogue=!!scenarioPage()&&!isHome()&&
     !!document.querySelector('#app .page-create-v10-13');
   document.body.classList.toggle('igr-catalogue-scrolled',
-    catalogue&&document.body.classList.contains('igr-dock-scrolling'));
+    false);
 }
 function goToVisibleCollections(){
   const page=document.querySelector('#app .page-create-v10-13');
@@ -163,6 +161,7 @@ function onScroll(){
     document.body.classList.remove('igr-dock-scrolling','igr-catalogue-scrolled');
     return;
   }
+  if(scenarioPage()){document.body.classList.remove('igr-dock-scrolling','igr-catalogue-scrolled');return;}
   document.body.classList.add('igr-dock-scrolling');
   updateCatalogueScrollState();
   clearTimeout(scrollTimer);
