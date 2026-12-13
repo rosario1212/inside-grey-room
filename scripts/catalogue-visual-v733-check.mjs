@@ -288,7 +288,7 @@ try{
     await page.locator('#igrDockFilters').waitFor({state:'visible'});
     await page.locator('#igrDockHome').waitFor({state:'visible'});
     const dockMetrics=()=>page.locator('#igrDockFilters,#igrDockHome').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height,label:getComputedStyle(n.querySelector('b')).display,visible:getComputedStyle(n).visibility})));
-    const initial=await dockMetrics();
+    const initial=await dockMetrics();const separation=await page.evaluate(()=>{const a=document.querySelector('#igrDockFilters').getBoundingClientRect(),b=document.querySelector('#igrDockHome').getBoundingClientRect();return {gap:b.left-a.right,delta:Math.abs(a.width-b.width),x:a.left,right:b.right,viewport:innerWidth}});assert(separation.gap>=12&&separation.delta<=1&&separation.x>=12&&separation.right<=separation.viewport-12,'V846: visibly separated and equally sized navigation controls '+JSON.stringify(separation));
     assert(initial.every(x=>x.width>=98&&x.height>=44&&x.label!=='none'&&x.visible==='visible'),'V845: permanent labelled navigation');
     await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
     await page.evaluate(()=>window.dispatchEvent(new Event('scroll')));

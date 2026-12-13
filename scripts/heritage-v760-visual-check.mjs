@@ -12,9 +12,7 @@ export async function runHeritageV760VisualChecks({page,css,read,check}){
  ];
  const screen=markup=>'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style></head><body><div id="app">'+markup+'</div></body></html>';
 
- // v824: campaign cover typography appears exactly once. Cendres and Kuroi
- // use the titles printed on the art; Maître retains its editorial heading.
- // The three share one geometry and keep distinct campaign colors; Casino is excluded.
+ // V846: all four names must be visually present with one UI typeface.
  const hubCards=[
   ['cendres','CONTRE-ESPIONNAGE / SERVICE NATIONAL','CENDRES',"Identifiez une compromission interne avant qu'elle ne déforme toute la chaîne de renseignement."],
   ['kuroi','JAPON / DETTES / POLICE','KUROI','Une alliance contre nature. Des dettes qui survivront à chaque dossier.'],
@@ -38,7 +36,7 @@ export async function runHeritageV760VisualChecks({page,css,read,check}){
      artAlignment:getComputedStyle(img).objectPosition,titlePosition:getComputedStyle(title).position,
      shade:getComputedStyle(shade).backgroundImage,shadeDisplay:getComputedStyle(shade).display,
      body:rect(body),title:rect(title),footer:rect(footer),
-     titleFont:parseFloat(getComputedStyle(title).fontSize),
+     titleFont:parseFloat(getComputedStyle(title).fontSize),titleFamily:getComputedStyle(title).fontFamily,titleWeight:getComputedStyle(title).fontWeight,clip:getComputedStyle(title).clip,clipPath:getComputedStyle(title).clipPath,
      color:getComputedStyle(title).color,accent:getComputedStyle(card).getPropertyValue('--igr-poster-accent').trim(),
      overflow:body.scrollWidth>body.clientWidth+1
     };
@@ -54,16 +52,33 @@ export async function runHeritageV760VisualChecks({page,css,read,check}){
     assert(m.image.w>=75&&m.image.w<=m.card.w*.45,'Compact portrait column '+name);
     assert(m.image.h>=120&&m.image.bottom<=m.card.bottom+2,'Artwork inside card '+name);
     assert(m.body.x>=m.image.right-1,'Text beside image '+name);
-    assert(m.titleFont>=17&&m.title.w>50&&m.title.h>=18,'Readable title '+name);
+    assert(m.titleFont>=17&&m.title.w>50&&m.title.h>=18&&m.clip==='auto'&&m.clipPath==='none','Readable unclipped title '+name);
     assert(m.card.h>=140&&m.card.h<=260,'Compact card '+name);
     assert(m.footer.bottom<=m.card.bottom+1,'Bottom navigation must stay inside the campaign card '+name);
     assert(m.body.right<=m.card.right+1&&!m.overflow,'No campaign text clipping '+name);
    }
+   assert.equal(new Set(measured.map(m=>m.titleFamily+'|'+m.titleWeight+'|'+m.titleFont)).size,1,'Uniform campaign title typography');
    assert.equal(new Set(measured.map(m=>m.accent)).size,3,'Each premium campaign keeps a separate art direction accent');
    // Artwork width and portrait height stay aligned even when editorial footers differ.
    assert(Math.max(...measured.map(m=>m.image.h))-Math.min(...measured.map(m=>m.image.h))<2,
     'The three campaign introductions use a uniform poster format');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No sideways scrolling on iPhone');
+  });
+ }
+
+ // The Casino uses one 435x1024 tile in a 1536x1024 sprite.
+ // A fixed-height wrapper with incorrect ratio cuts its printed strip.
+ for(const width of [320,393,430,1180]){
+  await check('heritage-v846-casino-complete-sprite-'+width,async()=>{
+   await page.setViewportSize({width,height:852});
+   const sprite='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024"><rect width="435" height="1024" fill="#ad865f"/><rect y="900" width="435" height="124" fill="#e7d7bf"/><rect x="435" width="1101" height="1024" fill="#888"/></svg>');
+   const cards=hubCards.map(([id,eyebrow,title])=>'<button class="hplay-campaign-card hplay-theme-'+id+(id==='maitre'?' maitre-hub-card':'')+'"><img src="'+poster+'"><span class="hplay-campaign-body"><strong>'+title+'</strong><span class="hplay-campaign-foot"><b>0/5 DOSSIERS</b><i>COMMENCER</i></span></span></button>').join('');
+   await page.setContent(screen('<main class="page hplay hplay-hub"><section class="hplay-hub-grid">'+cards+'<button class="hplay-campaign-card casino-entry"><span class="casino-poster" style="--poster-x:0;--poster-width:435"><img src="'+sprite+'" width="1536" height="1024"></span><span class="hplay-campaign-body"><em>MACAO · YONGHE</em><strong>Casino</strong><small>Poker, enquêtes, alliances et succession.</small><span class="hplay-campaign-foot"><b>3 SCÉNARIOS · 8 PHASES</b><i>EXPLORER</i></span></span></button></section></main>'));
+   const m=await page.evaluate(()=>{const c=document.querySelector('.casino-entry'),p=c.querySelector('.casino-poster'),i=p.querySelector('img');const r=p.getBoundingClientRect(),im=i.getBoundingClientRect(),titles=[...document.querySelectorAll('.hplay-campaign-body>strong')];return {ratio:r.width/r.height,spriteRatio:im.width/im.height,top:im.top-r.top,bottom:im.bottom-r.bottom,left:im.left-r.left,titles:titles.map(t=>({h:t.getBoundingClientRect().height,w:t.getBoundingClientRect().width,font:getComputedStyle(t).font,clip:getComputedStyle(t).clipPath})),overflow:document.documentElement.scrollWidth>innerWidth}});
+   assert(Math.abs(m.ratio-435/1024)<.01,'Casino strip retains full tile ratio '+JSON.stringify(m));
+   assert(Math.abs(m.spriteRatio-1536/1024)<.02&&Math.abs(m.top)<1&&Math.abs(m.bottom)<1&&Math.abs(m.left)<1,'Casino sprite tile is not cropped or stretched '+JSON.stringify(m));
+   assert(m.titles.length===4&&m.titles.every(t=>t.h>=18&&t.w>=50&&t.clip==='none')&&new Set(m.titles.map(t=>t.font)).size===1,'All four visible titles share one font');
+   assert(!m.overflow,'Heritage hub has no horizontal overflow');
   });
  }
 
@@ -103,7 +118,7 @@ export async function runHeritageV760VisualChecks({page,css,read,check}){
    await page.setViewportSize({width,height:852});
    const fixture='<div class="app"><main class="page hplay hplay-hub"><section class="hplay-hub-grid">'+
     '<button class="hplay-campaign-card hplay-theme-cendres"><img src="'+poster+'"><span class="hplay-campaign-shade"></span><span class="hplay-campaign-body"><strong>CENDRES</strong></span></button>'+
-    '<button class="hplay-campaign-card casino-entry"><span class="casino-poster"><img src="'+poster+'"></span><span class="hplay-campaign-body"><strong>CASINO</strong></span></button>'+
+    '<button class="hplay-campaign-card casino-entry"><span class="casino-poster" style="--poster-x:0;--poster-width:435"><img src="'+poster+'"></span><span class="hplay-campaign-body"><strong>CASINO</strong></span></button>'+
     '</section></main></div>';
    await page.setContent(screen(fixture).replace('</body>','<footer class="igr-beta-footer" style="display:flex;justify-content:center;padding:20px"><a href="support.html">Signaler un problème</a></footer></body>'));
    const d=await page.evaluate(()=>{

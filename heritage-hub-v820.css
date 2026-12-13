@@ -628,25 +628,7 @@
   }
 }
 
-/* Cendres and Kuroi posters already have their beautifully typeset titles.
-   Show the title painted on the artwork instead of superimposing a second one.
-   Keep the semantic heading available for assistive technology. */
-#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi)>img{
-  object-position:center top!important;
-}
-#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi) .hplay-campaign-body>strong{
-  position:absolute!important;
-  width:1px!important;
-  height:1px!important;
-  min-width:0!important;
-  max-width:1px!important;
-  padding:0!important;
-  margin:-1px!important;
-  overflow:hidden!important;
-  clip:rect(0,0,0,0)!important;
-  clip-path:inset(50%)!important;
-  white-space:nowrap!important;
-}
+/* V846: the hub uses visible native campaign names, separate from the printed artwork. */
 #app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi) .hplay-campaign-body{
   gap:7px!important;
 }
