@@ -64,7 +64,8 @@ const v40PrivateCard=function(){
     t.innerHTML=html;
     if(pub==='suspect'&&p.secret_role!=='espion'){
       const objective=clean(ps.objective_main);
-      const target=t.content.querySelector('.role-summary span');
+      // Canonical v772 already separates the win condition from optional defence.
+      const target=t.content.querySelector('.igr-v772-card')?null:t.content.querySelector('.role-summary.igr-private-priority span');
       if(objective&&target)target.textContent=objective;
     }
     if(pub==='enqueteur'){
