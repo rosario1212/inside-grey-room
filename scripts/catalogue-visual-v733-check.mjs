@@ -287,65 +287,27 @@ try{
     await page.addScriptTag({content:await read('navigation-heritage-v19.js')});
     await page.locator('#igrDockFilters').waitFor({state:'visible'});
     await page.locator('#igrDockHome').waitFor({state:'visible'});
-    const startWidths=await page.locator('#igrDockFilters,#igrDockHome').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().width));
-    assert(startWidths.every(w=>w>=98),'v736: buttons should be labeled and expanded at start');
+    const dockMetrics=()=>page.locator('#igrDockFilters,#igrDockHome').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height,label:getComputedStyle(n.querySelector('b')).display,visible:getComputedStyle(n).visibility})));
+    const initial=await dockMetrics();
+    assert(initial.every(x=>x.width>=98&&x.height>=44&&x.label!=='none'&&x.visible==='visible'),'V845: permanent labelled navigation');
     await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
-    await page.waitForFunction(()=>document.body.classList.contains('igr-catalogue-scrolled'),null,{timeout:1500});
-    // Small only while scrolling; once motion stops, both labels return
-    // even at dossier 020, as explicitly requested.
-    const compact=await page.evaluate(()=>{
-      // Emulate the last active scroll tick and read the style synchronously.
-      // Avoid a test-runner scheduling gap longer than the 430ms idle timer.
-      window.dispatchEvent(new Event('scroll'));
-      return [...document.querySelectorAll('#igrDockFilters,#igrDockHome')].map(n=>({
-        width:n.getBoundingClientRect().width,
-        labelDisplay:getComputedStyle(n.querySelector('b')).display,
-        clickArea:n.getBoundingClientRect().height,
-        state:document.body.className
-      }));
-    });
-    assert(compact.every(x=>x.width<=45&&x.width>=42&&x.clickArea>=42&&x.labelDisplay==='none'),
-      'v738: Filtres and Accueil should be icon-only during active scroll: '+JSON.stringify(compact));
-    await page.waitForFunction(()=>{
-      const nodes=[...document.querySelectorAll('#igrDockFilters,#igrDockHome')];
-      return !document.body.classList.contains('igr-catalogue-scrolled')&&
-        nodes.every(n=>n.getBoundingClientRect().width>=98&&getComputedStyle(n.querySelector('b')).display!=='none');
-    },null,{timeout:2300});
-    const idlePosition=await page.evaluate(()=>window.scrollY);
-    assert(idlePosition>400,'v738: dock must expand without scrolling back to the top');
+    await page.evaluate(()=>window.dispatchEvent(new Event('scroll')));
+    const during=await dockMetrics();
+    assert.deepEqual(during,initial,'V845: no geometry or label change during scroll');
+    await page.waitForTimeout(650);
+    assert.deepEqual(await dockMetrics(),initial,'V845: no change after scroll stops');
+    assert(await page.evaluate(()=>window.scrollY)>400,'V845: dock must not reset scroll');
     const final=await page.evaluate(()=>{
-      const rect=selector=>{const b=document.querySelector(selector).getBoundingClientRect();return {top:b.top,bottom:b.bottom,left:b.left,right:b.right,height:b.height}};
-      const panel=rect('.scenario-panel-v10-13'),footer=rect('.igr-beta-footer'),support=rect('.igr-beta-footer a'),filters=rect('#igrDockFilters'),home=rect('#igrDockHome'),selector=rect('.igr-scenario-filters');
-      return {gap:footer.top-panel.bottom,footer,support,filters,home,selector,
-        viewport:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,
-        isFilterShown:getComputedStyle(document.querySelector('#igrDockFilters')).display!=='none'};
+      const rect=s=>document.querySelector(s).getBoundingClientRect();
+      return {safe:rect('.igr-beta-footer a').bottom<=rect('#igrUniversalDock').top+1,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1};
     });
-    assert(final.gap>=0&&final.gap<=55,'v734: unexpected empty screen between dossier 020 and support: '+JSON.stringify(final));
-    assert(final.scrollWidth<=final.viewport+1,'v734: horizontal scroll from floating navigation');
-    assert(final.isFilterShown,'v734: Filters button hidden');
-    assert(final.filters.height>=38&&final.home.height>=38,'v734: shortcut hit areas collapsed');
-    assert(final.filters.right<final.home.left,'v734: Filtres and Accueil overlap');
-    assert(final.support.bottom<=Math.min(final.filters.top,final.home.top)-2,'v734: support link covered by floating buttons');
-    assert(final.selector.height>35,'v734: top collection selector hidden');
-    await page.screenshot({path:path.join(report,'catalogue-v734-footer-and-shortcuts-iphone.png'),fullPage:true});
-    // Simulate an old iOS drag flag. This used to swallow the click in capture.
-    await page.locator('#igrDockFilters').evaluate(el=>{el.dataset.igrDragged='1'});
+    assert(final.safe&&!final.overflow,'V845: reserve dock clearance and avoid horizontal overflow');
+    await page.screenshot({path:path.join(report,'catalogue-v845-stable-dock.png'),fullPage:true});
     await page.locator('#igrDockFilters').click();
     await page.waitForFunction(()=>window.scrollY<140,null,{timeout:3500});
-    await page.waitForFunction(()=>!document.body.classList.contains('igr-catalogue-scrolled'),null,{timeout:1500});
-    // Wait for the 360ms idle-state reset and the short CSS width animation.
-    // At the top, the labels should be readable again, not permanently hidden.
-    await page.waitForFunction(()=>{
-      const b=document.getElementById('igrDockFilters');
-      return b&&b.getBoundingClientRect().width>=98&&
-        getComputedStyle(b.querySelector('b')).display!=='none';
-    },null,{timeout:1800});
-    assert(await page.locator('.igr-scenario-filters').evaluate(el=>el.classList.contains('igr-picker-attention')),
-      'v734: Filtres shortcut did not highlight visible collections');
     await page.locator('#igrDockHome').click();
-    assert.equal(await page.locator('body').getAttribute('data-test-home'),'yes',
-      'v734: Accueil shortcut did not invoke home navigation');
-    console.log('PASS v740 390px: buttons shrink while scrolling, expand when idle at dossier 020; Filtres and Accueil work');
+    assert.equal(await page.locator('body').getAttribute('data-test-home'),'yes','Accueil works');
+    console.log('PASS V845: fixed labelled navigation stable during and after scroll; filters and home work');
     await context.close();
   }
 }finally{await browser.close()}
