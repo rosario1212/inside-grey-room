@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v853-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v853-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v853-20261213/);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v854-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v854-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v854-20261213/);
 }
 const family=await read('omerta-polish-v12.js');
 const treeStart=family.indexOf('window.igrOmertaPublicFamilyTree=function('),treeEnd=family.indexOf('// No scenario copy mutation:',treeStart);
@@ -182,3 +182,13 @@ try{
   console.log('PASS approved interface Chromium '+w+'x'+h+' canonical home template and catalogue/room fixtures: '+body.match(/data-pn-coverage="([^"]+)"/)?.[1]);
  }
 }finally{server.close();await rm(work,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(e=>console.warn('Temporary Chrome cleanup:',e.code))}
+
+// V854: retain room-bound draw protection and red settings controls.
+const draw854=await read('omerta-v12-39.js');
+assert.match(draw854,/const drawIsCurrent=\(\)=>STATE\.view==='lobby'&&STATE\.room===visual\.room&&STATE\.token===visual\.token/);
+assert.match(draw854,/await chooseRoleOnServer\(picked, sid\);\s*if\(!drawIsCurrent\(\)\)return;/);
+assert.match(draw854,/finishVisual\(drawCopy\('TIRER','DRAW'\)\)/);
+assert.match(css,/igr-settings-footer>\.btn\.primary\{min-height:48px/);
+
+assert.match(css,/@keyframes igr854DoorLight/);
+assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opacity:1!important;animation:none!important;\s*background:#0b0b0d!important/);

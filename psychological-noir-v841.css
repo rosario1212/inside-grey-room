@@ -733,3 +733,73 @@ body .igr-settings-modal .igr-audio-row input[type=range]::-webkit-slider-thumb{
 body .igr-settings-modal .igr-audio-row input[type=range]::-moz-range-thumb{background:#e0b5bd!important;border-color:#8a3542!important}
 body .igr-settings-modal .igr-settings-switch input:checked+span{background:#8b2838!important}
 #app .home .home-actions .igr-home-join>.icon>svg.pn-icon{display:block!important;flex:none!important}
+
+/* V854 — compact mobile surfaces, native controls and readable public ranks. */
+body .igr-settings-modal .igr-settings-footer>.btn.primary{min-height:48px!important;background:#8f2439!important;color:#fff4f5!important;border:1px solid #bd5264!important;box-shadow:none!important}
+body .igr-settings-modal .igr-locale-segment>button[aria-pressed="true"]{background:#4d202b!important;color:#fff4f5!important;border:1px solid #ad5364!important}
+body .igr-settings-modal .igr-setting-copy>small{color:#bfc2c6!important;line-height:1.45!important}
+body .igr-settings-modal :is(button,input):focus-visible{outline:2px solid #e9a0ad!important;outline-offset:2px!important}
+@media(max-width:999px){
+ #app .lobby-v11[data-igr-lobby-theme] .role-choice-zone :is(.igr-choice-status,.omerta-role-status){min-height:84px!important;padding-block:10px!important}
+ #app .lobby-v11[data-igr-lobby-theme] .igr-random-role-cta{margin-block:8px!important}
+ #app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card:not(.random-role-card){gap:5px 8px!important;padding-block:7px 9px!important;grid-template-rows:40px auto auto!important}
+ #app .lobby-v11[data-igr-lobby-theme] .role-choice-help{color:#c5c6ca!important;line-height:1.45!important}
+}
+body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clamp(9px,2.5vw,22px)!important}
+.igr852-crimson .igr852-node small{color:#d2c3c9;font-size:12px}
+.igr852-crimson .igr852-level{color:#eea3ae;font-size:10px}
+.igr852-crimson .igr852-tier:not(.igr852-tier-branch)>.igr852-node{width:min(68%,270px)}
+.igr852-crimson .igr852-note{color:#d2c3c9;font-size:12px}
+@media(max-width:350px){.igr852-crimson .igr852-node small{font-size:10px}.igr852-crimson .igr852-level{font-size:9px}}
+
+/* V854 — cinematic door crossing, not a loading flash. Match the 650ms runtime
+   handoff; keep the original artwork and sound, animate only opacity/transform. */
+@keyframes igr854DoorCrossing{
+ 0%{transform:scale(1);opacity:1}
+ 45%{transform:scale(1.11);opacity:1}
+ 78%{transform:scale(1.24);opacity:.5}
+ 100%{transform:scale(1.3);opacity:0}
+}
+@keyframes igr854DoorLight{
+ 0%,12%{opacity:0;transform:scale(.3)}
+ 58%{opacity:.66;transform:scale(1.35)}
+ 100%{opacity:0;transform:scale(2.4)}
+}
+#introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20{
+ animation:igr854DoorCrossing .62s cubic-bezier(.25,.65,.25,1) both!important;
+ transform-origin:50% 48%!important;
+}
+#introGate.intro-gate-v18.opening .intro-whiteout{
+ background:radial-gradient(ellipse at 50% 48%,#fff 0%,#e6e7eb 18%,#c2c5cb55 46%,transparent 74%)!important;
+ animation:igr854DoorLight .62s ease-in-out both!important;mix-blend-mode:normal!important;
+}
+#introGate.intro-gate-v18.done{
+ transition:opacity .20s ease-out,visibility 0s linear .20s!important;
+}
+#introGate.intro-gate-v18.done .intro-poster-frame,
+#introGate.intro-gate-v18.done .intro-whiteout{opacity:0!important}
+#introGate.intro-gate-v18.boot-waiting .intro-whiteout{
+ display:block!important;opacity:1!important;animation:none!important;
+ background:#0b0b0d!important;transform:none!important;
+}
+#introGate.intro-gate-v18.boot-waiting::after{
+ content:"OUVERTURE DE LA CELLULE…";position:absolute;z-index:9;inset:0;
+ display:grid;place-items:center;text-align:center;padding:24px;
+ color:#bfc1c6;font:600 12px/1.5 system-ui,sans-serif;letter-spacing:.14em;pointer-events:none;
+}
+html:lang(en) #introGate.intro-gate-v18.boot-waiting::after{content:"OPENING THE ROOM…"}
+@media(prefers-reduced-motion:reduce){
+ #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20,
+ #introGate.intro-gate-v18.opening .intro-whiteout{animation:none!important;opacity:0!important}
+ #introGate.intro-gate-v18.done{transition:none!important}
+}
+
+/* The embedded poster has opacity:1!important for offline first paint.
+   Fade its parent instead, so that the original fallback cannot defeat the handoff. */
+@keyframes igr854PosterFade{0%,45%{opacity:1}78%{opacity:.5}100%{opacity:0}}
+#introGate.intro-gate-v18.opening .intro-poster-frame{
+ animation:igr854PosterFade .62s cubic-bezier(.25,.65,.25,1) both!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #introGate.intro-gate-v18.opening .intro-poster-frame{animation:none!important;opacity:0!important}
+}
