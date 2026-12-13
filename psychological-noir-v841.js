@@ -36,6 +36,11 @@ function patch(){
   if(resume){resume.classList.add('igr843-resume');add(resume,'play')}
   home.classList.toggle('igr843-has-resume',!!resume);
  }
+ const catalog=root.querySelector('.page-create-v10-13');
+ if(catalog&&!catalog.querySelector('.igr844-catalog-nav')){
+  const picker=catalog.querySelector('.igr-family-picker-v731');
+  if(picker){const nav=document.createElement('div');nav.className='igr844-catalog-nav';const btn=document.createElement('button');btn.type='button';btn.textContent=window.IGR_LOCALE==='en'?'Collections':'Collections';add(btn,'folder');btn.addEventListener('click',()=>picker.scrollIntoView({block:'start',behavior:'auto'}));nav.append(btn);catalog.append(nav)}
+ }
  const hub=root.querySelector('main.hplay-hub');
  if(hub)for(const card of hub.querySelectorAll('.hplay-hub-grid>button.hplay-campaign-card:not(.casino-entry)')){
   const body=card.querySelector('.hplay-campaign-body');
