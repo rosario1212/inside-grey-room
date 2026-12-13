@@ -766,17 +766,19 @@ body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clam
  left:39.55%;top:26.56%;width:37.1%;height:39.78%;
 }
 #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20::before{
- content:"";background:linear-gradient(90deg,#b9afa1 0%,#e8dbc7 12%,#faf3e8 42%,#fff9ef 90%);
- box-shadow:0 0 22px 4px #fff2dd55,0 12px 45px 3px #f8e7cf44;
- animation:igr867Aperture .58s ease-out both;
+ /* V868: opaque backing from the first rendered frame. The photograph
+    contains the original handle; never let it show through the opening. */
+ content:"";z-index:1;opacity:1!important;
+ background:linear-gradient(90deg,#c5b9a5 0%,#ede0cd 9%,#faf3e8 30%,#fff8ed 78%,#e3d6c2 100%);
+ box-shadow:0 0 16px 3px #fff2dd44,0 12px 38px 3px #f8e7cf33;
+ animation:none!important;
 }
 #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20::after{
- content:"";background-image:var(--igr867-photo);background-size:269.54% 251.38%;
+ content:"";z-index:2;opacity:1;background-image:var(--igr867-photo);background-size:269.54% 251.38%;
  background-position:62.88% 44.10%;background-repeat:no-repeat;
  transform-origin:right center;backface-visibility:hidden;
  animation:igr867DoorSwing .58s cubic-bezier(.25,.55,.25,1) both;
 }
-@keyframes igr867Aperture{from{opacity:0}to{opacity:1}}
 @keyframes igr867DoorSwing{from{transform:rotateY(0deg)}to{transform:rotateY(76deg)}}
 @keyframes igr867DoorPassage{
  from{transform:translate3d(0,0,0) scale(1)}
@@ -784,17 +786,24 @@ body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clam
 }
 @keyframes igr867DoorFlash{
  0%,15%{opacity:0;transform:scale(.65)}
- 58%{opacity:.67;transform:scale(1.25)}
- 100%{opacity:.22;transform:scale(2.1)}
+ 58%{opacity:.67;transform:scale(1.8)}
+ 76%{opacity:.88;transform:scale(3.6)}
+ 100%{opacity:.45;transform:scale(4)}
 }
-@keyframes igr867DoorReveal{0%,59%{opacity:1}100%{opacity:0}}
+/* First remove the photographic layer under the light, THEN reveal the real
+   menu. They are never visible on top of one another. No extra waiting. */
+@keyframes igr868PosterExit{0%,55%{opacity:1}76%,100%{opacity:0}}
+@keyframes igr868DoorReveal{0%,76%{opacity:1}100%{opacity:0}}
 #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20{
  animation:igr867DoorPassage .58s cubic-bezier(.22,.65,.35,1) both!important;
  transform-origin:46% 46%!important;will-change:transform;
 }
-#introGate.intro-gate-v18.opening .intro-poster-frame{animation:none!important;opacity:1!important}
+#introGate.intro-gate-v18.opening .intro-poster-frame{animation:none!important;opacity:1}
+#introGate.intro-gate-v18.opening.igr865-ready:not(.done) .intro-poster-frame{
+ animation:igr868PosterExit .58s linear both!important;will-change:opacity;
+}
 #introGate.intro-gate-v18.opening.igr865-ready:not(.done){
- animation:igr867DoorReveal .58s linear both!important;transition:none!important;
+ animation:igr868DoorReveal .58s linear both!important;transition:none!important;
 }
 #introGate.intro-gate-v18.opening:not(.boot-waiting) .intro-whiteout{
  display:block!important;position:absolute!important;inset:0!important;
@@ -821,7 +830,8 @@ html:lang(en) #introGate.intro-gate-v18.boot-waiting::after{content:"OPENING THE
  #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20::after{content:none!important;animation:none!important}
  #introGate.intro-gate-v18.opening:not(.boot-waiting) .intro-whiteout{display:none!important;animation:none!important}
  #introGate.intro-gate-v18.done{transition:none!important}
- #introGate.intro-gate-v18.opening.igr865-ready:not(.done){animation:none!important}
+ #introGate.intro-gate-v18.opening.igr865-ready:not(.done),
+ #introGate.intro-gate-v18.opening.igr865-ready:not(.done) .intro-poster-frame{animation:none!important}
 }
 
 /* V855 — Casino is a horizontal editorial card like its three neighbours.
