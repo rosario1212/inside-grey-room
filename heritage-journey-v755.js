@@ -279,7 +279,7 @@ function scrollWithoutAnimation(y){
 function recordViewChange(root){
  const next=routeKey(root);if(!next||next===lastRoute)return;
  const previous=lastRoute;lastRoute=next;
- if(previous&&!(next==='scenarios:list'&&(previous==='scenarios:detail'||previous==='base:lobby'||previous.startsWith('page:localplay'))))scrollWithoutAnimation(0);
+ if(previous&&!window.IGR_GLOBAL_NAV_V766&&!(next==='scenarios:list'&&(previous==='scenarios:detail'||previous==='base:lobby'||previous.startsWith('page:localplay'))))scrollWithoutAnimation(0);
  if(previous==='join'&&next!=='join')joinReturn=null;
 }
 // Public Maître context is also guaranteed after the campaign renderer runs.
