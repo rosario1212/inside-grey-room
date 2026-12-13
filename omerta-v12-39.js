@@ -270,7 +270,7 @@
     if(visual.labels.length && now - visual.last >= 72){
       visual.last = now;
       visual.index = (visual.index + 1) % visual.labels.length;
-      applyVisual(String(roleLabel(visual.labels[visual.index]) || '').toUpperCase());
+      applyVisual(drawCopy('TIRAGE…','DRAWING…'));
     }
     visual.raf = requestAnimationFrame(tick);
   }
@@ -479,6 +479,7 @@
       button.classList.toggle('is-omerta', isOmerta(visibleScenarioId()));
       button.classList.toggle('is-base', !isOmerta(visibleScenarioId()));
       if(drawIsCurrent()&&visual.active)applyVisual(drawCopy('TIRAGE…','DRAWING…'));
+      else if(!visual.active){const target=button.querySelector('em')||button.querySelector('strong');if(target&&target.textContent!==drawCopy('TIRER','DRAW'))target.textContent=drawCopy('TIRER','DRAW');button.classList.remove('is-rolling');button.removeAttribute('aria-busy');button.disabled=false;}
     }
   }
 

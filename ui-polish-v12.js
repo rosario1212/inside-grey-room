@@ -168,7 +168,7 @@
     if(effects)SOUND.effects=+effects.value;
     setPref('igr_v9_sound_enabled',SOUND.enabled);setPref('igr_v9_master',SOUND.master);setPref('igr_v9_ambience',SOUND.ambience);setPref('igr_v9_effects',SOUND.effects);
     updateGains();if(SOUND.enabled)ensureAmbient(activeSoundPreset());else stopAmbient();
-    closeSettings();toast(settingsCopy().saved);
+    closeSettings();
   };
 
   /* Keep role text and legacy modal remnants clean after every dynamic render. */

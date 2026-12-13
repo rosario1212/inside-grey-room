@@ -10,11 +10,21 @@ function family(id,cls=''){
  const n=/^\d{3}$/.test(String(id))?Number(id):0;
  return n>=21&&n<=25?'omerta':n>=26&&n<=28?'terror':n>=29&&n<=31?'cartel':n>=32&&n<=34?'regime':'base';
 }
+function glyphMatches(svg,kind){
+ return !!svg?.matches('.pn-icon[data-pn-icon="'+kind+'"]')&&svg.childElementCount===p[kind]?.length&&[...svg.children].every((path,i)=>path.localName==='path'&&path.getAttribute('d')===p[kind][i]);
+}
 function add(node,kind,replace=false){
- if(!node||!p[kind]||node.firstElementChild?.matches('.pn-icon[data-pn-icon="'+kind+'"]'))return;
+ if(!node||!p[kind])return;
+ const icons=[...node.children].filter(el=>el.matches('svg.pn-icon'));
+ const existing=icons.find(el=>glyphMatches(el,kind));
+ if(existing){
+  if(replace){if(node.childNodes.length!==1||node.firstChild!==existing)node.replaceChildren(existing)}
+  else{for(const icon of icons)if(icon!==existing)icon.remove();if(node.firstChild!==existing)node.prepend(existing)}
+  return;
+ }
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('class','pn-icon');svg.setAttribute('data-pn-icon',kind);svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
  for(const d of p[kind]){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path)}
- if(replace)node.replaceChildren(svg);else{if(node.firstElementChild?.classList.contains('pn-icon'))node.firstElementChild.remove();node.prepend(svg)}
+ if(replace)node.replaceChildren(svg);else{for(const icon of icons)icon.remove();node.prepend(svg)}
 }
 function patch(){
  const root=document.getElementById('app');if(!root)return;
@@ -44,7 +54,7 @@ function patch(){
   const title={cendres:'Cendres',kuroi:'Kuroi',maitre:'Maîtres'}[key]||'';
   if(title){const name=document.createElement('strong');name.className='igr843-campaign-name';name.textContent=title;body.prepend(name)}
  }
- const roles={enqueteur:'search',analyste:'chart',suspect:'fingerprint',juge:'scale',procureur:'landmark',maitre:'briefcase',temoin:'eye',avocat:'briefcase',associato:'people',uomo_d_onore:'shieldcheck',contabile:'chart',caporegime:'shield',consigliere:'book',expert:'microscope',journaliste:'newspaper',inspecteur:'shieldcheck',officier_liaison:'shield',don:'shield'};
+ const roles={enqueteur:'search',analyste:'chart',suspect:'fingerprint',juge:'scale',procureur:'landmark',maitre:'briefcase',temoin:'eye',avocat:'briefcase',associato:'people',uomo_d_onore:'shieldcheck',contabile:'chart',caporegime:'shield',consigliere:'book',expert:'microscope',journaliste:'newspaper',inspecteur:'shieldcheck',officier_liaison:'shield',officier:'shieldcheck',don:'shield'};
  for(const b of root.querySelectorAll('.lobby-v11 .igr-role-option > .role-choice-card[data-role-id]')){
   add(b.querySelector('span>b'),roles[b.dataset.roleId]||'user');
  }
@@ -108,6 +118,6 @@ window.IGR_PSYCHOLOGICAL_NOIR=Object.freeze({family,tabs,patch});
 if(typeof document==='undefined'||typeof window.addEventListener!=='function')return;
 let queued=false;
 function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;patch()})}
-function boot(){const root=document.getElementById('app');if(!root)return;new MutationObserver(changes=>{if(changes.some(m=>{const target=m.target.nodeType===1?m.target:m.target.parentElement;const icon=target?.closest?.('.home-actions .home-action .icon');if(icon&&!icon.querySelector('svg.pn-icon'))return true;return [...m.addedNodes].some(n=>n.nodeType===1&&!n.matches?.('.pn-icon,.pn-icon *, .igr843-portrait')&&(n.matches?.('.home-action,.role-choice-card,.hplay-campaign-card,main,.app,#igr835Spotlight')||n.querySelector?.('.home-action,.role-choice-card,.hplay-campaign-card,main,#igr835Spotlight')))}))queue()}).observe(root,{childList:true,characterData:true,subtree:true});window.addEventListener('igr:sync',queue,{passive:true});window.addEventListener('pageshow',queue,{passive:true});queue()}
+function boot(){const root=document.getElementById('app');if(!root)return;new MutationObserver(changes=>{if(changes.some(m=>{const target=m.target.nodeType===1?m.target:m.target.parentElement;const icon=target?.closest?.('.home-actions .home-action .icon');if(icon){const svg=icon.firstElementChild,kind=svg?.dataset?.pnIcon;if(icon.childNodes.length!==1||!kind||!p[kind]||!glyphMatches(svg,kind))return true;}return [...m.addedNodes].some(n=>n.nodeType===1&&!n.matches?.('.pn-icon,.pn-icon *, .igr843-portrait')&&(n.matches?.('.home-action,.role-choice-card,.hplay-campaign-card,main,.app,#igr835Spotlight')||n.querySelector?.('.home-action,.role-choice-card,.hplay-campaign-card,main,#igr835Spotlight')))}))queue()}).observe(root,{childList:true,characterData:true,subtree:true});window.addEventListener('igr:sync',queue,{passive:true});window.addEventListener('pageshow',queue,{passive:true});queue()}
 if(document.readyState==='complete')boot();else window.addEventListener('load',boot,{once:true});
 })();
