@@ -1319,8 +1319,7 @@ function patchLobbyV844(oldLobby,html){
  const text=(a,b)=>{if(a&&b&&a.textContent!==b.textContent)a.textContent=b.textContent};
  const change=(a,b,attr)=>{if(!a||!b)return;const v=b.getAttribute(attr);if(v===null)a.removeAttribute(attr);else if(a.getAttribute(attr)!==v)a.setAttribute(attr,v)};
  // Keep the actual role card in the viewport when roster height changes.
- const anchor=[...oldGrid.querySelectorAll('.role-choice-card,.igr-role-more')].find(el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight});
- const top=anchor?.getBoundingClientRect().top;
+
  for(const sel of ['.lobby-status strong','.lobby-status span'])text(oldLobby.querySelector(sel),fresh.querySelector(sel));
  const oldList=oldLobby.querySelector('.player-list'),newList=fresh.querySelector('.player-list');
  if(oldList&&newList&&oldList._igr844Markup!==newList.innerHTML){
@@ -1333,6 +1332,8 @@ function patchLobbyV844(oldLobby,html){
  const existing=new Map([...oldGrid.children].map(n=>[key(n),n]).filter(([k])=>k));
  const wanted=new Set();
  const nextNodes=[...newGrid.children];
+ // Existing decorator owns the separate random action; never reinsert its legacy twin.
+ if(oldLobby.querySelector('.igr-random-role-cta')){const i=nextNodes.findIndex(n=>key(n)==='random');if(i>=0)nextNodes.splice(i,1);wanted.add('random')}
  for(const node of nextNodes){
   const id=key(node);if(!id)continue;wanted.add(id);
   const old=existing.get(id);
@@ -1357,11 +1358,9 @@ function patchLobbyV844(oldLobby,html){
  if(launch&&nextLaunch){text(launch,nextLaunch);change(launch,nextLaunch,'disabled')}
  else if(launch)launch.remove();else if(nextLaunch){oldLobby.querySelector(':scope>.waiting-pulse')?.remove();oldLobby.append(nextLaunch)}
  const wait=oldLobby.querySelector(':scope>.waiting-pulse'),nextWait=fresh.querySelector(':scope>.waiting-pulse');
- if(wait&&nextWait)text(wait,nextWait);else if(!wait&&nextWait)oldLobby.append(nextWait);
- if(anchor?.isConnected&&Number.isFinite(top)){
-  const delta=anchor.getBoundingClientRect().top-top;
-  if(Math.abs(delta)>1)window.scrollBy({top:delta,left:0,behavior:'instant'});
- }
+ if(wait&&nextWait)text(wait,nextWait);else if(!wait&&nextWait)oldLobby.append(nextWait);else if(wait&&!nextWait)wait.remove();
+ // Avoid programmatic scrolling on routine selections; stable card geometry and
+ // native anchoring preserve the viewport. Do not compete with intentional scrolling.
  return true;
 }
 
