@@ -101,9 +101,13 @@ function ensureDock(){
     dock.append(filters,home);document.body.appendChild(dock);
   }
   const home=dock.querySelector('#igrDockHome'),filters=dock.querySelector('#igrDockFilters');
-  if(home){setMarkup(home,isFr()?'<span aria-hidden="true">⌂</span><b>Accueil</b>':'<span aria-hidden="true">⌂</span><b>Home</b>');home.setAttribute('aria-label',isFr()?'Revenir à l’accueil':'Return home');home.hidden=false}
+  // Build once per locale; do not overwrite SVG/label nodes on every mutation.
+  const icon=(d)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+  const locale=isFr()?'fr':'en';
+  const label=(node,key,path,fr,en)=>{if(!node)return;const signature=key+':'+locale;if(node.dataset.igr845Label!==signature){node.innerHTML=icon(path)+'<b>'+(isFr()?fr:en)+'</b>';node.dataset.igr845Label=signature}};
+  if(home){label(home,'home','M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z','Accueil','Home');home.setAttribute('aria-label',isFr()?'Revenir à l’accueil':'Return home');home.hidden=false}
   const filterNav=isScenarioBrowser()?document.querySelector('#app .igr-scenario-filters'):null;
-  if(filters){setMarkup(filters,isFr()?'<span aria-hidden="true">☷</span><b>Filtres</b>':'<span aria-hidden="true">☷</span><b>Filters</b>');filters.setAttribute('aria-label',isFr()?'Ouvrir les filtres':'Open filters');filters.hidden=!filterNav}
+  if(filters){label(filters,'filter','M4 6h16M7 12h10M10 18h4','Filtres','Filters');filters.setAttribute('aria-label',isFr()?'Ouvrir les filtres':'Open filters');filters.hidden=!filterNav}
   if(filterNav&&!filterNav.classList.contains('igr-family-picker-v731'))filterNav.classList.add('igr-filter-dock-panel');
   else filterNav?.classList.remove('igr-filter-dock-panel','is-dock-open');
   document.body.classList.add('igr-global-dock-active');
