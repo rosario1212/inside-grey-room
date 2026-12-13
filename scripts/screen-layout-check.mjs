@@ -576,8 +576,16 @@ try{
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(()=>document.activeElement?.id),'introEnterBtn','Entrance must remain keyboard accessible');
       await page.locator('#introGate').evaluate(el=>el.classList.add('opening'));
-      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationName),'igr854DoorLight','Door light must use the soft crossing animation');
-      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationDuration),'1.04s','Door passage must be perceptible and quick');
+      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationName),'igr864DoorPassage','Camera follows the real doorway light');
+      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationDuration),'0.96s','Door passage must be short');
+      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).display),'none','No artificial light panel during passage');
+      const axis=await page.locator(entranceArtSelector).evaluate(el=>{
+        const anim=el.getAnimations().find(a=>a.animationName==='igr864DoorPassage');anim.pause();anim.currentTime=960;
+        const style=getComputedStyle(el),m=new DOMMatrixReadOnly(style.transform),[ox,oy]=style.transformOrigin.split(' ').map(parseFloat);
+        return {x:(ox+m.e)/el.offsetWidth,y:(oy+m.f)/el.offsetHeight,scale:m.a,posterOpacity:getComputedStyle(el.parentElement).opacity};
+      });
+      assert(Math.abs(axis.x-.5)<.015&&Math.abs(axis.y-.5)<.015&&axis.scale>=25,'Camera must land on the light at the viewport center');
+      assert.equal(axis.posterOpacity,'1','Do not fade the photograph to a grey intermediary');
       await page.locator('#introGate').evaluate(el=>{el.classList.remove('opening');el.classList.add('boot-waiting')});
       assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(11, 11, 13)','Slow boot must not hold a white screen');
       await page.locator('#introGate').evaluate(el=>el.classList.remove('boot-waiting'));
