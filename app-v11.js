@@ -1123,7 +1123,7 @@ function liveDisclosureEntries(root){
  const counts=new Map();
  return [...root.querySelectorAll('details')].map(el=>{
   const title=el.querySelector(':scope > summary')?.textContent?.replace(/\s+/g,' ').trim()||'';
-  const base=el.id||el.dataset.igr634Group||el.className+'|'+title;
+  const base=el.id||el.dataset.igr634Group||title||el.className;
   const n=counts.get(base)||0;counts.set(base,n+1);
   return {el,key:base+'|'+n};
  });
@@ -1131,7 +1131,7 @@ function liveDisclosureEntries(root){
 function captureDrafts(){
  const active=document.activeElement;
  const root=byId('app');
- const panels=['.tabs-v11','.message-list','.timeline-v11','.role-card-v11','.briefing-cinematic','.game-panel-v11'].flatMap(selector=>[...root.querySelectorAll(selector)].map((el,index)=>({selector,index,left:el.scrollLeft,top:el.scrollTop})));
+ const panels=['.app','main.game-v11','.page:has(.role-card-v11)','.tabs-v11','.message-list','.timeline-v11','.role-card-v11','.briefing-cinematic','.game-panel-v11'].flatMap(selector=>[...root.querySelectorAll(selector)].map((el,index)=>({selector,index,left:el.scrollLeft,top:el.scrollTop})));
  return {scope:draftScope(),disclosures:liveDisclosureEntries(root).map(({el,key})=>({key,open:el.open})),lobbyNode:root.querySelector?.('.lobby-v11[data-igr-stable-lobby]'),fields:[...root.querySelectorAll('input[id],textarea[id],select[id]')].filter(e=>e.type!=='file').map(e=>({id:e.id,value:e.value,checked:e.checked})),focus:active?.id,start:active?.selectionStart,end:active?.selectionEnd,scroll:window.scrollY,panels};
 }
 function restoreDrafts(draft){
