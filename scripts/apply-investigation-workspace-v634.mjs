@@ -252,3 +252,25 @@ try{
 const interviewQA=spawnSync(process.execPath,['scripts/v830-interview-evidence-check.mjs',target],{encoding:'utf8'});
 if(interviewQA.status!==0)throw new Error(interviewQA.stderr);
 console.log(interviewQA.stdout.trim());
+
+// Noir Premium: final visual layer; original gameplay and theme renderers remain authoritative.
+const noirVersion='noir-premium-v840-20261213';
+const noirAssets=['noir-premium-v840.css','noir-premium-v840.js'];
+for(const asset of noirAssets)await copyFile(path.join(root,asset),path.join(target,asset));
+for(const page of ['index.html','en.html']){
+ const file=path.join(target,page);let html=await readFile(file,'utf8');
+ html=html.replace('</head>','  <link rel="stylesheet" href="'+noirAssets[0]+'?v='+noirVersion+'">\n</head>');
+ html=html.replace('</body>','  <script src="'+noirAssets[1]+'?v='+noirVersion+'"></script>\n</body>');
+ await writeFile(file,html,'utf8');
+}
+try{
+ const file=path.join(target,'service-worker.js');let sw=await readFile(file,'utf8');
+ for(const asset of noirAssets){
+  sw=sw.split('\n').filter(line=>!line.includes('/'+asset+'?v=')).join('\n');
+  sw=sw.replace('const SHELL=[',"const SHELL=[\n  '/"+asset+"?v="+noirVersion+"',");
+ }
+ await writeFile(file,sw,'utf8');
+}catch(error){if(error?.code!=='ENOENT')throw error}
+const noirQA=spawnSync(process.execPath,['scripts/v840-noir-premium-check.mjs',target],{encoding:'utf8'});
+if(noirQA.status!==0)throw new Error(noirQA.stderr);
+console.log(noirQA.stdout.trim());

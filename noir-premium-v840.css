@@ -1,0 +1,86 @@
+/* Noir Premium: visual-only design system. Public campaign accents; no secret-driven styles. */
+#app{
+ --np-bg:#0b1015;--np-panel:#131c24;--np-line:#394955;--np-ink:#f0ece3;--np-muted:#b5c3cd;
+ --np-metal:#dfd9cb;--np-accent:#9db9cc;--np-danger:#ed9a9b;--np-gold:#d6be93;--np-private:#c2b7dd;
+ --np-title:Georgia,"Times New Roman",serif;
+}
+#app [data-noir-campaign="omerta"]{--np-accent:#cbb18a;--np-line:#514333}
+#app [data-noir-campaign="cartel"]{--np-accent:#d6a894;--np-line:#61433d}
+#app [data-noir-campaign="terror"]{--np-accent:#bec4a0;--np-line:#485441}
+#app [data-noir-campaign="regime"]{--np-accent:#c5c5cf;--np-line:#525360}
+#app [data-noir-campaign="cendres"]{--np-accent:#acd1e1;--np-line:#426175}
+#app [data-noir-campaign="kuroi"]{--np-accent:#d8ba80;--np-line:#594728}
+#app [data-noir-campaign="maitre"]{--np-accent:#bdb2db;--np-line:#4e465f}
+#app [data-noir-campaign="casino"]{--np-accent:#d6bc8f;--np-line:#5c4935}
+#app .np-icon{width:19px;height:19px;flex:0 0 auto;vertical-align:middle;display:inline-block;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#app .brand-title{font-family:var(--np-title)!important;letter-spacing:.13em!important;color:var(--np-ink)!important;font-weight:600!important}
+#app .brand-sub{color:var(--np-muted)!important}
+#app .home-title-spaced{font-family:var(--np-title)!important;letter-spacing:.12em!important;font-weight:400!important;color:var(--np-ink)!important}
+#app .home-card,#app .page:not(.hplay)>.panel{border-color:var(--np-line);box-shadow:0 18px 44px #0005}
+#app .home-action:not(.primary){border-color:var(--np-line);background:linear-gradient(145deg,#1b2933,#10181f)}
+#app .home-action.primary{background:linear-gradient(150deg,#f1ece2,#c8c2b5);color:#18222a;border-color:#f1ece2}
+#app .home-action h3{font-family:var(--np-title);font-weight:600;letter-spacing:0}
+#app .page-head h1,#app .briefing-card h1,#app .igr-private-heading h2,#app .hplay-section-head h2{font-family:var(--np-title)!important;font-weight:500!important;letter-spacing:-.015em!important;color:var(--np-ink)}
+#app .page-head .kicker,#app .private-card-v11>.kicker{color:var(--np-accent)!important;letter-spacing:.13em}
+#app .page :is(button,input,select,textarea,a,summary):focus-visible{outline:2px solid #e4cda6!important;outline-offset:3px}
+#app .lobby-v11 .player-line,#app .lobby-v11 .role-choice-card{border-color:var(--np-line);box-shadow:0 4px 12px #0002}
+#app .lobby-v11 .role-choice-card:not(:disabled):focus-visible{outline-offset:2px}
+#app .briefing-card{border-color:var(--np-line);background:linear-gradient(150deg,#1a2833,#0c131a)}
+#app .briefing-card p{line-height:1.65}
+#app main.game-v11>.game-head-v11{border-bottom:1px solid var(--np-line);padding-bottom:9px}
+#app main.game-v11 .game-head-v11 h1{font-size:clamp(22px,5.9vw,36px)!important;line-height:1.17!important;overflow-wrap:anywhere}
+#app main.game-v11 .role-chip{color:var(--np-accent);border-color:var(--np-line)}
+#app .np-cycle-meter{display:inline-flex;gap:4px;align-items:center;margin:7px 0 0;vertical-align:middle}
+#app .np-cycle-meter i{display:block;width:19px;height:3px;background:#44515b;border-radius:2px}
+#app .np-cycle-meter i[data-filled="true"]{background:var(--np-metal)}
+#app main.game-v11>.phase-strip{background:linear-gradient(120deg,#243b4b,#10161c)!important;border-color:var(--np-line)!important;border-left:3px solid var(--np-accent)!important;border-radius:12px!important}
+#app main.game-v11>.phase-strip .phase-clock{color:var(--np-ink)!important;font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700;letter-spacing:.025em}
+#app main.game-v11[data-noir-phase="interrogation"]>.phase-strip,#app main.game-v11[data-noir-phase="event_confrontation"]>.phase-strip{border-left-color:var(--np-danger)!important}
+#app main.game-v11[data-noir-urgent="true"]>.phase-strip .phase-clock{color:var(--np-danger)!important}
+#app main.game-v11>#igr835Spotlight[data-action-type="interrogation"]{background:linear-gradient(110deg,#263e4e 0%,#17232d 45%,#0d151d 100%)!important;border-color:#526b7b!important;border-left-color:var(--np-accent)!important;box-shadow:0 10px 28px #0004!important}
+#app #igr835Spotlight .igr835-focus-names{font-family:var(--np-title)!important;font-weight:500!important;letter-spacing:-.02em!important}
+#app .igr838-spotlight-cta,#app .igr838-now .igr838-spotlight-cta{border-color:#8096a4!important;color:#f0ece3!important;background:linear-gradient(140deg,#344b5b,#20313d)!important}
+#app .game-v11 .tabs-v11 .tab,#app .game-v11 .igr838-more-btn{gap:5px!important}
+#app .game-v11 .tabs-v11 .tab:not(.igr838-extra-tab),#app .game-v11 .igr838-more-btn{min-height:48px}
+#app .game-v11 .tabs-v11 .tab.active,#app .game-v11 .igr838-more-btn.active{color:var(--np-ink)!important;border-color:var(--np-accent)!important;background:linear-gradient(160deg,#304452,#1b2933)!important}
+#app .game-v11 .tabs-v11 .np-icon{color:var(--np-accent)}
+#app .game-v11 .tabs-v11 .tab.active .np-icon{color:var(--np-metal)}
+#app .game-v11 .tabs-v11 .igr838-extra-tab .np-icon{margin-right:7px}
+#app .game-v11 .igr634-group,#app .game-v11 .igr634-interviews,#app .game-v11 .igr634-priority{border-color:var(--np-line)}
+#app .game-v11 .igr634-summary{gap:10px}
+#app .game-v11 .igr634-summary>.np-icon{color:var(--np-accent)}
+#app .game-v11 #igr634-evidence .igr634-summary>.np-icon,#app .game-v11 #igr830InterviewEvidence .np-icon{color:var(--np-gold)}
+#app .game-v11 #igr634-personal .igr634-summary>.np-icon{color:var(--np-private)}
+#app .game-v11 #igr830InterviewEvidence{border:1px solid #8b887b!important;border-radius:13px!important;background:#161f27!important;box-shadow:0 5px 18px #0004}
+#app .game-v11 #igr830InterviewEvidence>summary{min-height:54px!important;font-size:15px;font-weight:750;justify-content:flex-start!important;background:linear-gradient(145deg,#e7e1d5,#bcb6aa);color:#17222a!important;border-radius:11px}
+#app .game-v11 #igr830InterviewEvidence>summary .np-icon{color:#31424c!important}
+#app .game-v11 #igr830InterviewEvidence>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);flex:none}
+#app .game-v11 #igr830InterviewEvidence[open]>summary::after{transform:rotate(225deg)}
+#app .game-v11 #igr830InterviewEvidence select{width:100%;min-height:46px;background:#101820;color:#f0ece3;border:1px solid #657987;border-radius:8px;padding:9px}
+#app .private-card-v11 .igr-private-heading{border-bottom:1px solid var(--np-line);padding-bottom:12px}
+#app .private-card-v11 .igr-private-priority{border-color:#9b8969!important;background:linear-gradient(135deg,#302b22,#1c1d20)!important;color:var(--np-ink)}
+#app .private-card-v11 .igr-private-priority>b{color:#e7ce9f!important}
+#app .private-card-v11 :is(.danger-soft,.secret-alert){border-color:#6c5e82!important;background:linear-gradient(140deg,#2c2536,#1a1a23)!important}
+#app .private-card-v11 :is(.danger-soft,.secret-alert) :is(h4,summary){color:#e1d5f3!important}
+#app .private-card-v11 .np-icon{color:var(--np-accent);margin-right:6px}
+#app .private-card-v11 :is(.danger-soft,.secret-alert) .np-icon{color:var(--np-private)}
+#app .private-card-v11 .igr-private-priority .np-icon{color:var(--np-gold)}
+#app .private-card-v11 .private-block :is(p,li),#app .private-card-v11 .role-summary span{line-height:1.62}
+#app .game-v11 .igr52-card{border-color:var(--np-line)}
+#app .game-v11 .igr52-card.strong{border-color:#9da8b0;background:linear-gradient(130deg,#24333e,#121a21)}
+#app .game-v11 .igr52-page h2,#app .game-v11 .igr52-card h3{font-family:var(--np-title);font-weight:500}
+#app .game-v11 .igr52-card .np-icon{color:#c8d0d5;margin-right:6px}
+#app .game-v11 .igr52-timer{font-variant-numeric:tabular-nums;color:#e9e3d8}
+#app .game-v11 .btn.primary:not(.danger):not(:disabled),#app .role-card-v11 .btn.primary:not(:disabled){background:linear-gradient(150deg,#eee8dc,#c5c1b6);color:#18232c;border-color:#e5ded0}
+#app .game-v11 .btn.danger:not(:disabled){border-color:#965357;color:#f2cccc}
+#app .hplay .hplay-panel{box-shadow:0 12px 30px #0003}
+#app .hplay .hplay-campaign-card:focus-visible,#app .hplay .hplay-case:focus-visible{outline:2px solid var(--np-accent);outline-offset:3px}
+@media(max-width:700px){
+ #app main.game-v11>#igr830InterviewEvidence{order:2!important;margin:0 0 10px!important}
+ #app main.game-v11>.tabs-v11.igr838-ready>.igr838-main-tab,#app main.game-v11>.tabs-v11.igr838-ready>.igr838-more-btn{flex-direction:column!important;min-height:51px!important;padding:6px 2px!important;gap:3px!important}
+ #app main.game-v11>.tabs-v11.igr838-ready .np-icon{width:18px;height:18px}
+ #app main.game-v11 .btn:not(.small),#app .role-card-v11 .btn{min-height:44px}
+ #app main.game-v11 .igr634-summary{min-height:48px}
+ #app .private-card-v11 .igr-private-heading h2{font-size:clamp(23px,6vw,31px)}
+}
+@media(prefers-reduced-motion:reduce){#app .np-icon,#app .np-cycle-meter,#app #igr830InterviewEvidence>summary{transition:none!important}}
