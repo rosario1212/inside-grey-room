@@ -154,7 +154,7 @@
       await freshSync();
       syncRandomVisual();
       roller.result(String(roleLabel(picked)||picked).toUpperCase());
-      toast?.(`${tr('Rôle tiré','Role drawn')} : ${roleLabel(picked)}`);
+      /* Role confirmation is already visible in the selected card: no bottom toast. */
     }catch(e){
       console.error('random role',e);
       roller.result(tr('RÉESSAYER','RETRY'));
