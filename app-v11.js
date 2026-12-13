@@ -1080,14 +1080,14 @@ function captureDrafts(){
  const active=document.activeElement;
  const root=byId('app');
  const panels=['.tabs-v11','.message-list','.timeline-v11'].flatMap(selector=>[...root.querySelectorAll(selector)].map((el,index)=>({selector,index,left:el.scrollLeft,top:el.scrollTop})));
- return {scope:draftScope(),fields:[...root.querySelectorAll('input[id],textarea[id],select[id]')].filter(e=>e.type!=='file').map(e=>({id:e.id,value:e.value,checked:e.checked})),focus:active?.id,start:active?.selectionStart,end:active?.selectionEnd,scroll:window.scrollY,panels};
+ return {scope:draftScope(),lobbyNode:root.querySelector('.lobby-v11[data-igr-stable-lobby]'),fields:[...root.querySelectorAll('input[id],textarea[id],select[id]')].filter(e=>e.type!=='file').map(e=>({id:e.id,value:e.value,checked:e.checked})),focus:active?.id,start:active?.selectionStart,end:active?.selectionEnd,scroll:window.scrollY,panels};
 }
 function restoreDrafts(draft){
  if(draft.scope!==draftScope())return;
  for(const f of draft.fields){const el=byId(f.id);if(el){if(el.tagName!=='SELECT'||[...el.options].some(option=>option.value===f.value))el.value=f.value;el.checked=f.checked}}
  const el=byId(draft.focus);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(draft.start,draft.end)}catch{}}
  // Role updates preserve the mobile viewport, avoiding a redundant scroll.
- if(Number.isFinite(draft.scroll)&&Math.abs(window.scrollY-draft.scroll)>1){
+ if(!(draft.lobbyNode?.isConnected&&draft.lobbyNode===byId('app').querySelector('.lobby-v11'))&&Number.isFinite(draft.scroll)&&Math.abs(window.scrollY-draft.scroll)>1){
   try{window.scrollTo({top:draft.scroll,left:0,behavior:'instant'})}
   catch(_){window.scrollTo(0,draft.scroll)}
  }
@@ -1306,6 +1306,62 @@ function lobbyThemeForScenario(id){
  if(n>=32&&n<=34)return 'regime';
  return 'base';
 }
+/* V844: stable keyed lobby. Only canonical fields change on a server snapshot.
+   Preserve live controls, open details, keyboard focus and extension-owned DOM. */
+function patchLobbyV844(oldLobby,html){
+ const template=document.createElement('template');template.innerHTML=html;
+ const fresh=template.content.querySelector('.lobby-v11');
+ if(!fresh)return false;
+ const oldGrid=oldLobby.querySelector('.role-choice-grid'),newGrid=fresh.querySelector('.role-choice-grid');
+ if(!oldGrid||!newGrid)return false;
+ const text=(a,b)=>{if(a&&b&&a.textContent!==b.textContent)a.textContent=b.textContent};
+ const change=(a,b,attr)=>{if(!a||!b)return;const v=b.getAttribute(attr);if(v===null)a.removeAttribute(attr);else if(a.getAttribute(attr)!==v)a.setAttribute(attr,v)};
+ // Keep the actual role card in the viewport when roster height changes.
+ const anchor=[...oldGrid.querySelectorAll('.role-choice-card,.igr-role-more')].find(el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight});
+ const top=anchor?.getBoundingClientRect().top;
+ for(const sel of ['.lobby-status strong','.lobby-status span'])text(oldLobby.querySelector(sel),fresh.querySelector(sel));
+ const oldList=oldLobby.querySelector('.player-list'),newList=fresh.querySelector('.player-list');
+ if(oldList&&newList&&oldList._igr844Markup!==newList.innerHTML){
+  oldList.innerHTML=newList.innerHTML;oldList._igr844Markup=newList.innerHTML;
+ }
+ const oldNotice=oldLobby.querySelector('.victory-privilege'),newNotice=fresh.querySelector('.victory-privilege');
+ if(oldNotice&&newNotice){change(oldNotice,newNotice,'class');text(oldNotice.querySelector('b'),newNotice.querySelector('b'));text(oldNotice.querySelector('span'),newNotice.querySelector('span'))}
+ else if(oldNotice)oldNotice.remove();else if(newNotice)oldLobby.querySelector('.role-choice-zone')?.prepend(newNotice);
+ const key=node=>node.matches('.random-role-card')?'random':node.querySelector('.role-choice-card[data-role-id]')?.dataset.roleId;
+ const existing=new Map([...oldGrid.children].map(n=>[key(n),n]).filter(([k])=>k));
+ const wanted=new Set();
+ for(const node of [...newGrid.children]){
+  const id=key(node);if(!id)continue;wanted.add(id);
+  const old=existing.get(id);
+  if(!old){oldGrid.append(node);continue}
+  const a=old.matches('button')?old:old.querySelector('.role-choice-card');
+  const b=node.matches('button')?node:node.querySelector('.role-choice-card');
+  if(!a||!b)continue;
+  for(const c of ['selected','full'])a.classList.toggle(c,b.classList.contains(c));
+  for(const attr of ['aria-pressed','disabled','onclick'])change(a,b,attr);
+  // Do not overwrite decorated headings: retain the SVG and text node identity.
+  const title=a.querySelector('span>b'),newTitle=b.querySelector('span>b');
+  if(title&&newTitle&&title.textContent!==newTitle.textContent){
+   const t=[...title.childNodes].find(n=>n.nodeType===3);
+   if(t)t.nodeValue=newTitle.textContent;else title.append(document.createTextNode(newTitle.textContent));
+  }
+  text(a.querySelector('span>small'),b.querySelector('span>small'));
+  text(a.querySelector(':scope>em'),b.querySelector(':scope>em'));
+  text(old.querySelector('.igr-role-more>p'),node.querySelector('.igr-role-more>p'));
+ }
+ for(const [id,node] of existing)if(!wanted.has(id))node.remove();
+ const launch=oldLobby.querySelector(':scope>button[onclick*="startGame"]'),nextLaunch=fresh.querySelector(':scope>button[onclick*="startGame"]');
+ if(launch&&nextLaunch){text(launch,nextLaunch);change(launch,nextLaunch,'disabled')}
+ else if(launch)launch.remove();else if(nextLaunch){oldLobby.querySelector(':scope>.waiting-pulse')?.remove();oldLobby.append(nextLaunch)}
+ const wait=oldLobby.querySelector(':scope>.waiting-pulse'),nextWait=fresh.querySelector(':scope>.waiting-pulse');
+ if(wait&&nextWait)text(wait,nextWait);else if(!wait&&nextWait)oldLobby.append(nextWait);
+ if(anchor?.isConnected&&Number.isFinite(top)){
+  const delta=anchor.getBoundingClientRect().top-top;
+  if(Math.abs(delta)>1)window.scrollBy({top:delta,left:0,behavior:'instant'});
+ }
+ return true;
+}
+
 function renderLobby(prefetched=null){
  const d=prefetched||STATE.sync;if(!d)return;
  const sc=scenario(d.room.scenario_id),count=d.players.length,min=d.room.min_players,max=d.room.max_players,remaining=Math.max(0,min-count);
@@ -1335,7 +1391,10 @@ function renderLobby(prefetched=null){
  const oldLobby=typeof document!=='undefined'&&typeof document.querySelector==='function'?document.querySelector('#app .lobby-v11'):null;
  const focusedRole=oldLobby?document.activeElement?.closest?.('.role-choice-card[data-role-id]'):null;
  const focusedRoleId=focusedRole?.dataset.roleId||null;
- byId('app').innerHTML=shell(`<main class="page"><div class="page-head lobby-head"><div><div class="kicker">Cellule ${h(d.room.code)}</div><h1>${h(sc.title)}</h1><div class="lobby-case-preview"><span>APERÇU PUBLIC · SANS SPOILER</span><p class="lobby-scenario-summary">${h(publicScenarioSummary(sc.id))}</p></div></div><button class="btn ghost small" onclick="leaveRoom()">Quitter</button></div><section class="panel lobby-v11" data-igr-scenario-id="${h(sc.id)}" data-igr-lobby-theme="${lobbyThemeForScenario(sc.id)}"><div class="lobby-code"><span>CODE</span><strong>${h(d.room.code)}</strong></div><div class="lobby-status"><strong>${count} inscrit${count>1?'s':''}</strong><span>Minimum ${min} · Maximum ${max}</span></div><div class="player-list">${d.players.map((p,i)=>`<div class="player-line lobby-player-live"><span class="player-ident">${avatarHtml(p.id,p.pseudo,'avatar-small')}<span class="lobby-player-name"><b>${i+1}. ${h(p.pseudo)}</b>${p.preferred_role?`<span class="lobby-role-picked">${h(publicRoleLabel(p.preferred_role))}</span>`:'<span class="lobby-role-pending">Attribué au lancement</span>'}</span></span>${STATE.hostToken&&!p.is_host?`<button type="button" class="btn ghost small" aria-label="Exclure ${h(p.pseudo)} du lobby" onclick="kickLobbyPlayer('${h(p.id)}')">Exclure</button>`:''}</div>`).join('')}</div><div class="role-choice-zone">${victoryRoleNotice}<div class="section-title"><h2>Choisis ton rôle</h2><span>Premier choix réservé</span></div><p class="role-choice-help">Choisis un rôle si tu as une préférence. Au lancement, chaque joueur sans choix reçoit automatiquement un rôle public disponible au hasard. ${omertaLobby?'Les personnages Santoro sont attribués par le serveur sans révéler la variante.':'Les identités secrètes et l’Espion restent cachés et attribués par le serveur.'}</p><div class="role-choice-grid">${roleButtons}</div></div>${STATE.hostToken?`<button class="btn primary block" ${canStart?'':'disabled'} onclick="startGame()">${launchLabel}</button>`:`<div class="waiting-pulse" role="status">En attente de l’hôte… Le briefing se lancera automatiquement sur ton téléphone.</div>`}</section></main>`);
+ const lobbyHtml=`<main class="page"><div class="page-head lobby-head"><div><div class="kicker">Cellule ${h(d.room.code)}</div><h1>${h(sc.title)}</h1><div class="lobby-case-preview"><span>APERÇU PUBLIC · SANS SPOILER</span><p class="lobby-scenario-summary">${h(publicScenarioSummary(sc.id))}</p></div></div><button class="btn ghost small" onclick="leaveRoom()">Quitter</button></div><section class="panel lobby-v11" data-igr-stable-lobby="true" data-igr-room-code="${h(d.room.code)}" data-igr-scenario-id="${h(sc.id)}" data-igr-lobby-theme="${lobbyThemeForScenario(sc.id)}"><div class="lobby-code"><span>CODE</span><strong>${h(d.room.code)}</strong></div><div class="lobby-status"><strong>${count} inscrit${count>1?'s':''}</strong><span>Minimum ${min} · Maximum ${max}</span></div><div class="player-list">${d.players.map((p,i)=>`<div class="player-line lobby-player-live"><span class="player-ident">${avatarHtml(p.id,p.pseudo,'avatar-small')}<span class="lobby-player-name"><b>${i+1}. ${h(p.pseudo)}</b>${p.preferred_role?`<span class="lobby-role-picked">${h(publicRoleLabel(p.preferred_role))}</span>`:'<span class="lobby-role-pending">Attribué au lancement</span>'}</span></span>${STATE.hostToken&&!p.is_host?`<button type="button" class="btn ghost small" aria-label="Exclure ${h(p.pseudo)} du lobby" onclick="kickLobbyPlayer('${h(p.id)}')">Exclure</button>`:''}</div>`).join('')}</div><div class="role-choice-zone">${victoryRoleNotice}<div class="section-title"><h2>Choisis ton rôle</h2><span>Premier choix réservé</span></div><p class="role-choice-help">Choisis un rôle si tu as une préférence. Au lancement, chaque joueur sans choix reçoit automatiquement un rôle public disponible au hasard. ${omertaLobby?'Les personnages Santoro sont attribués par le serveur sans révéler la variante.':'Les identités secrètes et l’Espion restent cachés et attribués par le serveur.'}</p><div class="role-choice-grid">${roleButtons}</div></div>${STATE.hostToken?`<button class="btn primary block" ${canStart?'':'disabled'} onclick="startGame()">${launchLabel}</button>`:`<div class="waiting-pulse" role="status">En attente de l’hôte… Le briefing se lancera automatiquement sur ton téléphone.</div>`}</section></main>`;
+ if(oldLobby?.dataset.igrStableLobby==='true'&&oldLobby.dataset.igrRoomCode===String(d.room.code)&&oldLobby.dataset.igrScenarioId===String(sc.id)&&oldLobby._igr844Token===STATE.token&&patchLobbyV844(oldLobby,lobbyHtml))return;
+ byId('app').innerHTML=shell(lobbyHtml);
+ const mountedLobby=document.querySelector('#app .lobby-v11');if(mountedLobby){mountedLobby._igr844Token=STATE.token;const list=mountedLobby.querySelector('.player-list');if(list)list._igr844Markup=list.innerHTML}
  if(typeof document!=='undefined'&&typeof document.querySelectorAll==='function')for(const el of document.querySelectorAll('.role-choice-zone .igr-role-more'))if(openedRoleDetails.includes(el.dataset.roleId))el.open=true;
  if(oldLobby){
   const newLobby=document.querySelector('#app .lobby-v11');
@@ -1409,7 +1468,7 @@ async function chooseLobbyRole(role){
  try{
   await rpc('igr_v4_choose_role',{p_code:STATE.room,p_player_token:STATE.token,p_role:role});
   await syncNow(true);
-  toast(`Rôle choisi : ${publicRoleLabel(role)}`);
+  // The selected card and public roster already acknowledge the server-confirmed choice.
  }catch(e){console.error(e);toast('Ce rôle vient d’être pris ou n’est pas disponible.')}
  finally{
   LOBBY_ROLE_SELECTING=false;
