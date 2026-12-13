@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v871-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v871-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v871-20261213/);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v872-20261214/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v872-20261214/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v872-20261214/);
 }
 const family=await read('omerta-polish-v12.js');
 const treeStart=family.indexOf('window.igrOmertaPublicFamilyTree=function('),treeEnd=family.indexOf('// No scenario copy mutation:',treeStart);
@@ -191,7 +191,7 @@ assert.match(draw854,/await chooseRoleOnServer\(picked, sid\);\s*if\(!drawIsCurr
 assert.match(draw854,/finishVisual\(drawCopy\('TIRER','DRAW'\)\)/);
 assert.match(css,/igr-settings-footer>\.btn\.primary\{min-height:48px/);
 
-assert.match(css,/@keyframes igr871DoorPassage/);
+assert.match(css,/@keyframes igr872DoorPassage/);
 assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opacity:1!important;animation:none!important;\s*background:#0b0b0d!important/);
 
  {
@@ -220,12 +220,12 @@ assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opac
 
 }
 
-assert.match(css,/igr871DoorPassage \.84s/);assert.match(css,/opening:not\(\.boot-waiting\) \.intro-whiteout\{\s*display:block!important/);
+assert.match(css,/igr872DoorPassage 1\.15s/);assert.match(css,/opening:not\(\.boot-waiting\) \.intro-whiteout\{\s*display:block!important/);
 
 assert.match(css,/V860 — one painted glyph/);
 assert.match(css,/casino-entry \.hplay-campaign-foot>i\{justify-self:end!important/);
 assert.match(css,/\.igr-join-actions\{display:flex!important;width:auto!important;flex:0 0 auto!important;justify-content:flex-end!important/);
-const app860=await read('app-v11.js');assert.match(app860,/if\(awake&&sequence===INTRO\.sequence&&INTRO\.playing&&performance\.now\(\)-cueStart<140\)playDoorPassageCue\(\)/);assert.match(app860,/reduced\?30:1060\)/);
+const app860=await read('app-v11.js');assert.match(app860,/if\(awake&&sequence===INTRO\.sequence&&INTRO\.playing&&performance\.now\(\)-cueStart<140\)playDoorPassageCue\(\)/);assert.match(app860,/reduced\?30:1370\)/);
 
 assert.match(css,/V861 — restrained monochrome Heritage status/);
 assert.match(css,/\.heritage-premium-badge\{color:#f0f1f3!important/);
@@ -233,11 +233,11 @@ assert.match(css,/\.heritage-premium-badge\{color:#f0f1f3!important/);
 assert.match(css,/V863 — stable home shortcut glyphs/);
 assert.doesNotMatch(css,/\.home-action\[onclick\*="go(?:Rules|Profile)"\]>\.icon:not\(:has/);
 
-assert.match(css,/@keyframes igr871DoorPassage\{\s*0%\{[^}]+\}\s*30%\{[^}]+\}\s*55%\{[^}]+\}\s*71%\{[^}]+\}\s*86%,100%\{[^}]+\}\s*\}/);
-assert.match(app860,/e\.animationName==='igr871DoorPassage'\)finishDoorEntry/);
+assert.match(css,/@keyframes igr872DoorPassage\{\s*0%\{[^}]+\}\s*30%\{[^}]+\}\s*55%\{[^}]+\}\s*71%\{[^}]+\}\s*86%,100%\{[^}]+\}\s*\}/);
+assert.match(app860,/e\.animationName==='igr872DoorPassage'\)finishDoorEntry/);
 const nav865=await read('lobby-ui-fix-v13.js');const navSection865=nav865.slice(nav865.indexOf('function returnToScenarioList()'),nav865.indexOf('function openLobbySettings()'));assert.doesNotMatch(navSection865,/requestAnimationFrame\(\(\)=>requestAnimationFrame/);assert.match(navSection865,/behavior:'instant'/);
 
-assert.match(css,/@keyframes igr871DoorFlash/);
+assert.match(css,/@keyframes igr872DoorFlash/);
 assert.match(css,/scale\(2\.05\)/);
 const dlc866=await read('dlc-suite-v12-37.js');const dlcEntry866=dlc866.slice(dlc866.indexOf('async function enterRoomState('),dlc866.indexOf('async function createDlcRoom('));assert.doesNotMatch(dlcEntry866,/await pushProfile(?:Avatar|Cosmetics)/);assert.match(dlcEntry866,/startRoomWatcher\(\);\s*const fresh=await syncNow/);
 
@@ -246,9 +246,10 @@ const originalDoor=originalPoster.match(/data:image\/webp;base64,[A-Za-z0-9+/=]+
 assert(originalDoor.length>50000,'Original high-resolution photographic asset');
 assert(css.includes(originalDoor),'Use the exact original photographic door');
 assert.doesNotMatch(css,/--igr870-room:|--igr867-photo:/);
-assert.match(css,/@keyframes igr871PosterExit\{0%,64%\{opacity:1\}79%,100%\{opacity:0\}\}/);
-assert.match(css,/@keyframes igr871DoorReveal\{0%,86%\{opacity:1\}100%\{opacity:0\}\}/);
-assert.match(css,/@keyframes igr871ThresholdLight/);
+assert.match(css,/@keyframes igr872PosterExit\{0%,72%\{opacity:1\}82%,100%\{opacity:0\}\}/);
+assert.match(css,/@keyframes igr872DoorReveal\{0%,84%\{opacity:1\}100%\{opacity:0\}\}/);
+assert.match(css,/@keyframes igr872ThresholdLight/);
 
 assert.match(css,/V871 — restore the original monochrome photographic threshold/);
-assert.match(css,/66%\{opacity:\.96;transform:scale\(3\.6,1\.45\)\}/);
+assert.match(css,/@keyframes igr872WhiteFill\{\s*0%,48%\{opacity:0\}\s*64%\{opacity:\.40\}\s*72%,100%\{opacity:1\}\s*\}/);
+assert.match(css,/\.intro-whiteout::after\{\s*content:"";position:absolute;inset:0;background:#fff/);
