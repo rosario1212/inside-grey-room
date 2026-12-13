@@ -505,3 +505,69 @@ body.igr-scenario-browser:has(#app .page-create-v10-13) #igrUniversalDock :is(#i
 #app main.hplay-hub .hplay-hub-grid>button.casino-entry.hplay-campaign-card>.casino-poster{width:66px!important;max-width:calc(100% - 8px)!important;align-self:center!important}
 #app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card .hplay-campaign-foot{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:4px!important}
 #app main.hplay-hub .hplay-top .hplay-back{border:1px solid #45484a!important;background:#131516!important;color:#e7e6e4!important;font-size:13px!important;border-radius:8px!important}
+
+
+/* V850 — distinct public role signatures over a shared cinematic collection palette.
+   No meaning is assigned to private identities. Stable full-width touch targets. */
+#app .lobby-v11[data-igr-lobby-theme="omerta"]{--v849-bg:#100d0e;--v849-panel:#1b1416;--v849-card:#21191b;--v849-line:#51363a;--v849-accent:#e4b4a9}
+#app .lobby-v11[data-igr-lobby-theme="terror"]{--v849-bg:#100e11;--v849-panel:#1c151a;--v849-card:#211b20;--v849-line:#543540;--v849-accent:#e6a0b0;--v849-chip:#35232c}
+#app .lobby-v11[data-igr-lobby-theme="cartel"]{--v849-bg:#14130e;--v849-panel:#201d15;--v849-card:#252016;--v849-line:#665231;--v849-accent:#f1c981}
+#app .lobby-v11[data-igr-lobby-theme="regime"]{--v849-bg:#0e151a;--v849-panel:#17232b;--v849-card:#1a252d;--v849-line:#3b5868;--v849-accent:#9bd0e2}
+#app .lobby-v11[data-igr-lobby-theme] .role-choice-zone{background:transparent!important;border-color:transparent!important;padding:8px 2px 14px!important;box-shadow:none!important}
+#app .lobby-v11[data-igr-lobby-theme] .role-choice-zone .section-title{font-size:21px!important;padding:0 0 10px!important;margin:0 0 12px!important}
+#app .lobby-v11[data-igr-lobby-theme] .role-choice-grid{gap:14px!important;margin-top:14px!important}
+#app .lobby-v11[data-igr-lobby-theme] .role-choice-grid>.igr-role-option{--role-accent:#c4cbd2;--role-wash:#a0a9b414;isolation:isolate;background:linear-gradient(115deg,var(--role-wash),transparent 76%),var(--v849-card)!important;border:1px solid color-mix(in srgb,var(--role-accent) 27%,var(--v849-line))!important;border-left:3px solid var(--role-accent)!important;border-radius:14px!important;min-height:120px!important;box-shadow:0 4px 14px #0003!important;overflow:hidden!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="enqueteur"]){--role-accent:#8cc6df;--role-wash:#6ab5df20}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="analyste"]){--role-accent:#b6a3e8;--role-wash:#a38ce81e}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="juge"]){--role-accent:#e5c28c;--role-wash:#d6a45c20}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="procureur"]){--role-accent:#e4a0a0;--role-wash:#c9676720}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="suspect"]){--role-accent:#e09a87;--role-wash:#c56b5420}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="inspecteur"]){--role-accent:#9cbd92;--role-wash:#83ad6f20}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="expert"]){--role-accent:#83d0c5;--role-wash:#56b5a820}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="maitre"],>[data-role-id="avocat"]){--role-accent:#a5b0ec;--role-wash:#7889d520}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="temoin"],>[data-role-id="informateur"]){--role-accent:#c8c2aa;--role-wash:#b0a47d20}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="officier_liaison"]){--role-accent:#b6c88a;--role-wash:#95a85d20}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="journaliste"]){--role-accent:#e7b682;--role-wash:#dc925820}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="don"],>[data-role-id="caporegime"]){--role-accent:#f0bf77;--role-wash:#c38a3626}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="associato"],>[data-role-id="bras_droit"]){--role-accent:#a2b7c9;--role-wash:#7898b520}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="uomo_d_onore"]){--role-accent:#d6a19a;--role-wash:#b9645920}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="contabile"]){--role-accent:#9cc9a9;--role-wash:#71af8220}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>[data-role-id="consigliere"]){--role-accent:#c4ade3;--role-wash:#a27bc720}
+#app .lobby-v11[data-igr-lobby-theme] .role-choice-grid>.igr-role-option:has(>.role-choice-card.selected){background:linear-gradient(115deg,var(--role-wash),var(--role-wash)),var(--v849-card)!important;border-color:var(--role-accent)!important;box-shadow:inset 0 0 0 1px var(--role-accent),0 4px 16px #0004!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card:not(.random-role-card){grid-template-rows:44px auto auto!important;gap:8px 10px!important;padding:9px 14px 13px!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card>span>b{font:720 16px/1.18 var(--pn-title)!important;grid-template-columns:28px minmax(0,1fr)!important;gap:9px!important;color:#f5f4f3!important;padding-right:62px!important;overflow-wrap:anywhere!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card>span>b>.pn-icon{justify-self:center!important;color:var(--role-accent)!important;outline:6px solid var(--role-wash);border-radius:4px!important;box-shadow:0 0 0 7px var(--role-wash)}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card>span>small{font:400 13px/1.45 var(--pn-title)!important;color:#d1d2d4!important;min-height:38px!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option .igr50-activity{color:var(--role-accent)!important;font-size:10px!important;letter-spacing:.055em!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card>em{border:1px solid color-mix(in srgb,var(--role-accent) 35%,transparent)!important;color:#d8dce0!important;background:#08090b55!important;border-radius:999px!important;padding:4px 8px!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card.selected>em{background:var(--role-accent)!important;color:#151619!important;border-color:var(--role-accent)!important;font-weight:750!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.igr-role-more{top:9px!important;right:10px!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.igr-role-more>summary{border:1px solid #ffffff20!important;border-radius:9px!important;background:#08090b40!important;text-decoration:none!important;color:#e0e0e2!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>.igr-role-more[open])>.igr-role-more{padding:8px 14px 12px!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card:focus-visible,#app .lobby-v11[data-igr-lobby-theme] .igr-role-more>summary:focus-visible{outline:2px solid var(--role-accent)!important;outline-offset:-3px!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(>.role-choice-card.full):not(:has(>.role-choice-card.selected)){border-style:dashed!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-random-role-cta{margin-block:12px!important;border-style:dashed!important}
+/* Heritage: editorial collection, not the lobby card system. Existing cover art preserved. */
+#app main.hplay-hub{padding-inline:clamp(12px,3.5vw,26px)!important;background:radial-gradient(ellipse at 50% 7%,#8b6c3c26,transparent 36%),linear-gradient(180deg,#111315,#090a0b 68%)!important}
+#app main.hplay-hub .hplay-hub-intro{position:relative!important;padding:30px 12px 27px!important;margin:14px auto 22px!important;border-top:1px solid #a990654d!important;border-bottom:1px solid #a990654d!important;background:radial-gradient(ellipse at center,#b59a5f13,transparent 72%)!important}
+#app main.hplay-hub .hplay-hub-intro h1{font:500 clamp(32px,8vw,56px)/1.08 Georgia,serif!important;letter-spacing:.055em!important;color:#f0e6d3!important;text-shadow:0 3px 24px #a88a4f35}
+#app main.hplay-hub .hplay-hub-intro .hplay-eyebrow{color:#c6a978!important;letter-spacing:.19em!important}
+#app main.hplay-hub .hplay-hub-intro p{font-size:14px!important;line-height:1.55!important;color:#d0cbc1!important}
+#app main.hplay-hub .hj-join-entry{background:#151616!important;border-color:#74644c!important;margin-bottom:16px!important}
+#app main.hplay-hub .hplay-hub-grid{gap:20px!important;grid-template-columns:minmax(0,1fr)!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.hplay-theme-cendres{--h847-surface:linear-gradient(115deg,#121d25,#1d3641);--h847-edge:#658390;--h847-accent:#b8e2ef}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.hplay-theme-kuroi{--h847-surface:linear-gradient(115deg,#1e1014,#3b171d);--h847-edge:#9a504d;--h847-accent:#f0b7a4}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.maitre-hub-card{--h847-surface:linear-gradient(115deg,#211c16,#382c1d);--h847-edge:#a08a67;--h847-accent:#efcf9e}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.casino-entry{--h847-surface:linear-gradient(115deg,#211219,#41291b);--h847-edge:#ab8351;--h847-accent:#f5d088}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry){position:relative!important;grid-template-columns:minmax(92px,37%) minmax(0,1fr)!important;min-height:204px!important;gap:0!important;border-radius:16px!important;box-shadow:0 8px 28px #0006,inset 0 1px #ffffff15!important;overflow:hidden!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card)>img{width:100%!important;height:202px!important;min-height:202px!important;max-height:202px!important;object-fit:contain!important;padding:8px!important;box-sizing:border-box!important;filter:none!important}
+#app main.hplay-hub .hplay-hub-grid>button.casino-entry.hplay-campaign-card>.casino-poster{width:92px!important;max-width:calc(100% - 14px)!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry)>.hplay-campaign-body{padding:16px 13px 16px 8px!important;gap:9px!important;align-self:center!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry) .hplay-campaign-body>strong{font-size:clamp(21px,5.5vw,31px)!important;line-height:1.1!important;letter-spacing:.02em!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry) .hplay-campaign-body>small{font:400 13px/1.45 var(--pn-title)!important;color:#e0dcd7!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card .hplay-campaign-foot{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding-top:10px!important;margin-top:3px!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry) .hplay-campaign-foot>i{justify-self:start!important;margin:0!important;border:1px solid var(--h847-edge)!important;border-radius:7px!important;padding:7px 9px!important;background:#08090b44!important;white-space:normal!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:focus-visible{outline:2px solid var(--h847-accent,#e4cfa0)!important;outline-offset:3px!important}
+@media(min-width:760px){#app main.hplay-hub .hplay-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:360px){#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card:not(.random-role-card){padding-inline:10px!important}#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card>span>b{font-size:15px!important;gap:6px!important}#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry){grid-template-columns:minmax(80px,34%) minmax(0,1fr)!important}}
+#app .home .home-actions>.igr843-resume[aria-busy="true"]{opacity:1!important;cursor:progress!important}
