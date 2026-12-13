@@ -576,30 +576,43 @@ try{
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(()=>document.activeElement?.id),'introEnterBtn','Entrance must remain keyboard accessible');
       await page.locator('#introGate').evaluate(el=>el.classList.add('opening'));
-      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationName),'igr871DoorPassage','One short camera motion');
-      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationDuration),'0.84s','Brief continuous threshold passage');
-      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationName),'igr871DoorFlash','Soft localized light');
+      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationName),'igr872DoorPassage','One short camera motion');
+      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationDuration),'1.15s','Measured threshold passage');
+      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationName),'igr872DoorFlash','Soft localized light');
       const motion=await page.locator(entranceArtSelector).evaluate(el=>{
-        const anim=el.getAnimations().find(a=>a.animationName==='igr871DoorPassage');anim.pause();anim.currentTime=462;
+        const anim=el.getAnimations().find(a=>a.animationName==='igr872DoorPassage');anim.pause();anim.currentTime=632.5;
         const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
         return {scale:m.a,posterOpacity:getComputedStyle(el.parentElement).opacity,roomBackground:getComputedStyle(el).backgroundImage,thresholdLight:getComputedStyle(el,'::before').animationName};
       });
       assert(motion.scale>=1.23&&motion.scale<=1.25,'Subtle movement before the brief threshold exposure');
       assert.equal(motion.posterOpacity,'1','No intermediary poster fade');
       assert(motion.roomBackground.includes('data:image/webp;base64')&&motion.roomBackground.length>50000,'Original photographic door, not synthetic office');
-      assert.equal(motion.thresholdLight,'igr871ThresholdLight','Approach the original luminous threshold');
+      assert.equal(motion.thresholdLight,'igr872ThresholdLight','Approach the original luminous threshold');
       const flash=await page.locator('.intro-whiteout').evaluate(el=>{
-        const anim=el.getAnimations().find(a=>a.animationName==='igr871DoorFlash');anim.pause();anim.currentTime=554.4;
+        const anim=el.getAnimations().find(a=>a.animationName==='igr872DoorFlash');anim.pause();anim.currentTime=736;
         const style=getComputedStyle(el);return {opacity:Number(style.opacity),background:style.backgroundImage};
       });
-      assert(flash.opacity>.93&&flash.opacity<=.97&&flash.background.includes('radial-gradient'),'One strong spatially graded exposure at the threshold');
+      assert(flash.opacity>.88&&flash.opacity<=.92&&flash.background.includes('radial-gradient'),'One strong spatially graded exposure at the threshold');
+      const whiteHold=await page.locator('.intro-whiteout').evaluate(el=>{
+        const animations=el.getAnimations({subtree:true});
+        const flash=animations.find(a=>a.animationName==='igr872DoorFlash');
+        const fill=animations.find(a=>a.animationName==='igr872WhiteFill');
+        flash.pause();fill.pause();
+        return [828,897,966].map(t=>{
+          flash.currentTime=t;fill.currentTime=t;
+          const style=getComputedStyle(el),white=getComputedStyle(el,'::after'),r=el.getBoundingClientRect();
+          return {opacity:Number(style.opacity),fill:Number(white.opacity),color:white.backgroundColor,
+            covers:r.left<=0&&r.top<=0&&r.right>=innerWidth&&r.bottom>=innerHeight};
+        });
+      });
+      assert(whiteHold.every(f=>f.opacity>=.999&&f.fill>=.999&&f.color==='rgb(255, 255, 255)'&&f.covers),'Full white exposure covers the viewport for the complete hold before the menu');
       const compositing=await page.locator('#introGate').evaluate(gate=>{
         gate.classList.add('igr865-ready');
         const poster=gate.querySelector('.intro-poster-frame');
-        const ga=gate.getAnimations().find(a=>a.animationName==='igr871DoorReveal');
-        const pa=poster.getAnimations().find(a=>a.animationName==='igr871PosterExit');
+        const ga=gate.getAnimations().find(a=>a.animationName==='igr872DoorReveal');
+        const pa=poster.getAnimations().find(a=>a.animationName==='igr872PosterExit');
         ga.pause();pa.pause();
-        return [0,180,420,537.6,663.6,722.4,780,830].map(t=>{
+        return [0,230,632.5,828,920,966,1060,1130].map(t=>{
           ga.currentTime=t;pa.currentTime=t;
           return {gate:Number(getComputedStyle(gate).opacity),poster:Number(getComputedStyle(poster).opacity)};
         });

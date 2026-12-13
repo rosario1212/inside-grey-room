@@ -772,57 +772,63 @@ body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clam
 #introGate.intro-gate-v18 .intro-poster-frame .intro-door-scene-v20::after{
  content:none;pointer-events:none;
 }
-/* The real slit of light grows with the viewer's forward movement.
-   It is a soft-edged exposure streak, not a solid doorway-shaped panel. */
+/* V872 — preserve the approved monochrome poster; give the threshold
+   time to breathe and complete the exposure before the menu is revealed. */
 #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20::before{
  content:"";position:absolute;inset:0;z-index:1;
  background:radial-gradient(ellipse 10% 40% at 44% 50%,#f1f1eeaa 0%,#d9d9d966 25%,#9d9d9d25 55%,transparent 100%);
  transform-origin:44% 50%;mix-blend-mode:screen;
- animation:igr871ThresholdLight .84s linear both;
+ animation:igr872ThresholdLight 1.15s linear both;
 }
-@keyframes igr871ThresholdLight{
+@keyframes igr872ThresholdLight{
  0%,12%{opacity:0;transform:scaleX(.65)}
  45%{opacity:.68;transform:scaleX(1.25)}
  65%{opacity:.9;transform:scaleX(2.7)}
  80%,100%{opacity:0;transform:scaleX(4)}
 }
-/* Start almost still, then accelerate through the actual gap. The largest
-   scale is reached only behind the exposure, never as a lingering zoom. */
-@keyframes igr871DoorPassage{
+@keyframes igr872DoorPassage{
  0%{transform:translate3d(0,0,0) scale(1)}
  30%{transform:translate3d(0,0,0) scale(1.045)}
  55%{transform:translate3d(1.6%,0,0) scale(1.24)}
  71%{transform:translate3d(5%,0,0) scale(1.72)}
  86%,100%{transform:translate3d(7%,0,0) scale(2.05)}
 }
-/* A single localized, neutral-silver exposure bloom at the threshold.
-   It expands across the camera, then collapses to black; never hold white. */
-@keyframes igr871DoorFlash{
- 0%,27%{opacity:0;transform:scale(.72,1)}
- 50%{opacity:.35;transform:scale(1.05,1.05)}
- 66%{opacity:.96;transform:scale(3.6,1.45)}
- 74%{opacity:.82;transform:scale(4.5,1.6)}
- 86%,100%{opacity:0;transform:scale(4.8,1.7)}
+/* One continuous bloom. It becomes an opaque white viewport at 72%,
+   holds through 84% and then dissolves directly into the ready menu. */
+@keyframes igr872DoorFlash{
+ 0%,24%{opacity:0;transform:scale(.72,1)}
+ 48%{opacity:.30;transform:scale(1.05,1.05)}
+ 64%{opacity:.90;transform:scale(3.6,1.45)}
+ 72%,100%{opacity:1;transform:scale(4.8,1.7)}
 }
-@keyframes igr871PosterExit{0%,64%{opacity:1}79%,100%{opacity:0}}
-@keyframes igr871DoorReveal{0%,86%{opacity:1}100%{opacity:0}}
+@keyframes igr872WhiteFill{
+ 0%,48%{opacity:0}
+ 64%{opacity:.40}
+ 72%,100%{opacity:1}
+}
+@keyframes igr872PosterExit{0%,72%{opacity:1}82%,100%{opacity:0}}
+@keyframes igr872DoorReveal{0%,84%{opacity:1}100%{opacity:0}}
 #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20{
- animation:igr871DoorPassage .84s linear both!important;
+ animation:igr872DoorPassage 1.15s linear both!important;
  transform-origin:44% 49%!important;will-change:transform;
 }
 #introGate.intro-gate-v18.opening .intro-poster-frame{animation:none!important;opacity:1}
 #introGate.intro-gate-v18.opening.igr865-ready:not(.done) .intro-poster-frame{
- animation:igr871PosterExit .84s linear both!important;will-change:opacity;
+ animation:igr872PosterExit 1.15s linear both!important;will-change:opacity;
 }
 #introGate.intro-gate-v18.opening.igr865-ready:not(.done){
- animation:igr871DoorReveal .84s linear both!important;transition:none!important;background:#000!important;
+ animation:igr872DoorReveal 1.15s linear both!important;transition:none!important;background:#000!important;
 }
 #introGate.intro-gate-v18.opening:not(.boot-waiting) .intro-whiteout{
  display:block!important;position:absolute!important;inset:0!important;
- background:radial-gradient(ellipse 34% 76% at 44% 49%,#ededeb 0%,#d7d7d5e8 19%,#a7a7a7b8 43%,#53535352 74%,transparent 100%)!important;
+ background:radial-gradient(ellipse 34% 76% at 44% 49%,#fff 0%,#eeeeeee8 19%,#b9b9b9b8 43%,#53535352 74%,transparent 100%)!important;
  transform-origin:44% 49%!important;mix-blend-mode:normal!important;
- animation:igr871DoorFlash .84s linear both!important;
+ animation:igr872DoorFlash 1.15s linear both!important;
  will-change:transform,opacity;pointer-events:none!important;
+}
+#introGate.intro-gate-v18.opening:not(.boot-waiting) .intro-whiteout::after{
+ content:"";position:absolute;inset:0;background:#fff;pointer-events:none;
+ animation:igr872WhiteFill 1.15s linear both;
 }
 #introGate.intro-gate-v18.done{animation:none!important;transition:opacity .12s ease-out,visibility 0s linear .12s!important}
 #introGate.intro-gate-v18.done.igr865-ready{transition:none!important}
