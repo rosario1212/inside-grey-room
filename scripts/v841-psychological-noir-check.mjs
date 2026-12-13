@@ -134,6 +134,17 @@ window.addEventListener('load',()=>{
   check(duplicateCard.querySelectorAll('details').length===1&&duplicateCard.textContent.includes('Une consigne différente.'),'V873 duplicate defence removed, distinct guidance kept');
   check(duplicateCard.querySelector('button'),'V873 interactive section kept');
   output.push('V873 exact defence deduplication');
+  if(typeof captureDrafts==='function'&&typeof restoreDrafts==='function'){
+   STATE.view='role';
+   root.innerHTML='<div class="app"><main class="page"><section class="role-card-v11" style="height:160px;overflow:auto"><details id="v873Reading"><summary>Lecture</summary><p style="height:650px">Texte privé autorisé</p></details></section></main></div>';
+   const initial=root.querySelector('.role-card-v11');root.querySelector('#v873Reading').open=true;initial.scrollTop=210;
+   const saved=captureDrafts(),actual=initial.scrollTop;
+   check(actual>100,'V873 scroll fixture must really scroll');
+   initial.innerHTML='<details id="v873Reading"><summary>Lecture</summary><p style="height:650px">Texte privé autorisé</p></details>';
+   restoreDrafts(saved);
+   check(root.querySelector('#v873Reading').open&&Math.abs(initial.scrollTop-actual)<=2,'V873 same-view refresh preserves opened sections and real nested scroll');
+   output.push('V873 reading position and disclosure state');
+  }
   STATE.view='role';root.innerHTML='<main class="page"><section class="role-card-v11"><div class="private-card-v11"><header class="igr-private-heading"><h2>Enquêteur</h2></header><div class="private-block danger-soft"><h4>Secret</h4><p>Texte de test autorisé</p></div><div class="igr-private-priority"><b>Objectif</b></div></div></section></main>';
   patch();check(root.querySelector('.danger-soft .pn-icon'),'private icon');check(fits(root.querySelector('.private-card-v11')),'private card width');output.push('private fixture');console.info('PN TEST private fixture');
   STATE.view='game';STATE.sync.room.phase='interrogation';STATE.sync.room.state={current_target:'target'};STATE.sync.players=[{id:'target',pseudo:'Suspect B'},{id:'other',pseudo:'Autre'}];
