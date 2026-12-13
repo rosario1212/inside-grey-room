@@ -8,7 +8,7 @@ const app=read('app-v11.js');
 assert(app.includes("short:'Arbitre les procédures et préside le tribunal.'"));
 assert(app.includes('<small>${h(x.info.short||x.info.body)}</small>'));
 assert(app.includes('info:roleInfo(id)'));
-assert(app.includes('<summary>Lire la fiche complète</summary><p>${h(x.info.body)}</p>'));
+assert(app.includes('<summary aria-label="Lire la fiche complète : ${h(x.info.label)}">Fiche</summary><p>${h(x.info.body)}</p>'),'Compact accessible role sheet retains full public text');
 
 const polish=read('omerta-polish-v12.js');
 const omerta=read('omerta-v12-39.js');
