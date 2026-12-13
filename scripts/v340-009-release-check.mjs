@@ -26,7 +26,7 @@ assert.match(client,/LE SUJET 17/,'009 sealed survey context missing');
 assert.doesNotMatch(client,/answer_keys|canonical_truth|private_variant|prior_alignment|score_by_variant|v330_verdict|source_ids/i,
  'Correct answers or variant truth must never be bundled');
 assert.match(sw,/investigation-009-v340\.js\?v=nine-cases-v347-20261113/,'009 PWA precache missing');
-assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-"+release+"'"),'Current PWA cache missing');
+assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-"+release+"-v853-20261213'"),'Current PWA cache missing');
 assert(worker.includes('index-latest-release.txt'),'Worker must serve active release alias');
 assert.match(client,/Tes hypothèses sur ORPHÉE ont été scellées/,'009 closure must never name another dossier');
 assert.doesNotMatch(client,/D-14/,'009 must not leak a different scenario label');
