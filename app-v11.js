@@ -608,7 +608,7 @@ function renderHome(){
     <section class="home-card home-card-v10-13">
       <div class="home-title-spaced">INSIDE<br>GREY ROOM</div>
       <div class="home-subcopy">Thriller psychologique</div>
-      <div class="home-actions home-actions-v10-13 ${STORAGE.getItem(sessionKey())?'igr843-has-resume':''}">${STORAGE.getItem(sessionKey())?`<button class="btn primary block igr843-resume" onclick="resumeSession()"><svg class="pn-icon" data-pn-icon="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 4 12 8-12 8z"/></svg>Reprendre ma cellule</button>`:''}
+      <div class="home-actions home-actions-v10-13 ${STORAGE.getItem(sessionKey())?'igr843-has-resume':''}">${STORAGE.getItem(sessionKey())?`<button class="btn block igr843-resume" onclick="resumeSession()"><svg class="pn-icon" data-pn-icon="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 4 12 8-12 8z"/></svg>Reprendre ma cellule</button>`:''}
         <div class="home-action primary" role="button" tabindex="0" onclick="goCreate()"><div class="icon"><svg class="pn-icon" data-pn-icon="plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></div><div><h3>Créer une partie</h3><p>Choisir un scénario.</p></div></div>
         <div class="home-action" role="button" tabindex="0" onclick="goJoin()"><div class="icon"><svg class="pn-icon" data-pn-icon="people" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div><div><h3>Rejoindre une partie</h3><p>Entrer un code de cellule.</p></div></div>
         <div class="home-action" role="button" tabindex="0" onclick="goRules()"><div class="icon"><svg class="pn-icon" data-pn-icon="book" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5q-4-3-9-1v15q5-2 9 1 4-3 9-1V4q-5-2-9 1z"/><path d="M12 5v15"/></svg></div><div><h3>Règles du jeu</h3><p>Flux, rôles et fin de partie.</p></div></div>
@@ -1401,7 +1401,7 @@ function renderLobby(prefetched=null){
     &&x.id==='suspect'&&x.taken===2&&x.cap===2;
   const full=x.taken>=x.cap&&!mine&&!switchToClassic;
   const stateLabel=mine?'TON RÔLE':full?'COMPLET':switchToClassic?'PASSER EN CLASSIQUE':`${x.taken}/${x.cap}`;
-  return `<div class="igr-role-option"><button type="button" class="role-choice-card ${mine?'selected':''} ${full?'full':''}" data-role-id="${h(x.id)}" aria-pressed="${mine}" ${full?'disabled':''} onclick="chooseLobbyRole('${x.id}')"><span><b>${h(x.info.label)}</b><small>${h(x.info.short||x.info.body)}</small></span><em>${stateLabel}</em></button><details class="igr-role-more" data-role-id="${h(x.id)}"><summary>Lire la fiche complète</summary><p>${h(x.info.body)}</p></details></div>`;
+  return `<div class="igr-role-option"><button type="button" class="role-choice-card ${mine?'selected':''} ${full?'full':''}" data-role-id="${h(x.id)}" aria-pressed="${mine}" ${full?'disabled':''} onclick="chooseLobbyRole('${x.id}')"><span><b>${h(x.info.label)}</b><small>${h(x.info.short||x.info.body)}</small></span><em>${stateLabel}</em></button><details class="igr-role-more" data-role-id="${h(x.id)}"><summary aria-label="Lire la fiche complète : ${h(x.info.label)}">Fiche</summary><p>${h(x.info.body)}</p></details></div>`;
  }).join('');
  const reservations=d.room.state?.victory_reservations||[];
  const myReservation=reservations.find(x=>String(x.player_id)===String(me.id));
