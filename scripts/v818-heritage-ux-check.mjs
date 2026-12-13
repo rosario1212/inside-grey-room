@@ -69,8 +69,8 @@ assert(hubCss.includes('grid-template-columns:minmax(0,1fr)!important'),'Casino 
 assert(hubCss.includes('clip-path:none!important'),'Casino description must remain readable');
 assert(hubCss.includes('object-fit:contain!important'),'Campaign art must not crop');
 assert(hubCss.includes('v824 PREMIUM HERITAGE'),'Latest premium format explicitly scopes to first three campaigns');
-assert(hubCss.includes('object-position:center top!important'),'Cendres and Kuroi headings must remain in frame');
-assert(hubCss.includes('clip:rect(0,0,0,0)!important'),'Printed headings must not be duplicated');
+assert(!hubCss.includes('clip:rect(0,0,0,0)!important'),'V846: never hide the campaign name in a one-pixel clipping region');
+assert(read('psychological-noir-v841.css').includes('clip-path:none!important'),'V846: visible campaign headings; browser checks verify geometry and complete artwork');
 assert(hubCss.includes('opacity:.76!important'),'Locked chapters must be readable');
 assert(!hubCss.slice(hubCss.indexOf('/* v824')).includes('casino-entry'),'Preserve Casino styling');
 assert(hubCss.includes('hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card)'),'Single responsive contract must cover three campaign cards');
