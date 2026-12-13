@@ -227,8 +227,34 @@
   }
 
   async function freshSync(){
-    await syncNow(true);
-    return STATE.sync;
+    const fresh=await syncNow(true,true);
+    if(!drawIsCurrent())return null;
+    return fresh?.room?.status==='lobby'&&String(fresh.room.code||'').toUpperCase()===String(visual.room||'').toUpperCase()?fresh:null;
+  }
+
+  function ownPreference(data){
+    const own=data?.player;
+    const id=own?.id||STATE.playerId;
+    return own?.preferred_role ?? data?.players?.find(p=>String(p.id)===String(id))?.preferred_role ?? null;
+  }
+
+  // An explicit successful reservation response is already authoritative.
+  // Apply it immediately even if the next read is delayed; never invent a role
+  // from the rolling labels and never retry a write whose success is known.
+  function applyServerReceipt(picked){
+    if(!drawIsCurrent())return false;
+    const data=STATE.sync;
+    if(!data||data.room?.status!=='lobby'||String(data.room.code||'').toUpperCase()!==String(visual.room||'').toUpperCase())return false;
+    const id=data.player?.id||STATE.playerId;
+    if(!id)return false;
+    if(data.player)data.player.preferred_role=picked;
+    const me=data.players?.find(p=>String(p.id)===String(id));
+    if(me)me.preferred_role=picked;
+    drawReceipt={room:visual.room,token:visual.token,role:picked};
+    // Force the existing keyed renderer, not a second navigation.
+    try{renderLobby(data)}catch(e){console.warn('role receipt render',e)}
+    ensureChoiceStatusCard();
+    return true;
   }
 
   async function chooseRoleOnServer(role, sid){
@@ -300,7 +326,7 @@
       startVisual(initial ? availableRoleTypes(initial) : []);
       let data = await freshSync();
       if(!drawIsCurrent())return;
-      if(!data) throw new Error('no_sync');
+      if(!data)throw new Error('no_sync');
       let available = availableRoleTypes(data);
       visual.labels = available;
       for(let attempt = 0; attempt < 4; attempt++){
@@ -316,13 +342,21 @@
         const picked = available[secureIndex(available.length)];
         const sid = String(data.room?.scenario_id || visibleScenarioId());
         try {
-          await chooseRoleOnServer(picked, sid);
+          const receipt=await chooseRoleOnServer(picked, sid);
           if(!drawIsCurrent())return;
-          const confirmed=await freshSync();
-          const own=confirmed?.player?.preferred_role ?? confirmed?.players?.find(p=>String(p.id)===String(confirmed?.player?.id))?.preferred_role;
+          if(receipt?.ok!==true||receipt.role!==picked)throw new Error('draw_not_confirmed');
+          applyServerReceipt(picked);
+          // A delayed or unavailable read is not a reason to reserve a second role.
+          // If a new authoritative read arrives, respect it rather than overwrite it.
+          const confirmed=await freshSync().catch(()=>null);
           if(!drawIsCurrent())return;
-          if(own!==picked)throw new Error('draw_not_confirmed');
-          drawReceipt={room:drawRoom,token:drawToken,role:picked};
+          if(confirmed&&ownPreference(confirmed)!==picked){
+            drawReceipt=null;ensureChoiceStatusCard();
+            finishVisual(drawCopy('TIRER','DRAW'));
+            toast(drawCopy('Le choix a changé. Vérifie ton rôle.','Your choice changed. Check your role.'));
+            return;
+          }
+          if(confirmed){drawReceipt={room:drawRoom,token:drawToken,role:picked};ensureChoiceStatusCard();}
           const wait = Math.max(0, DRAW_MIN_MS - (performance.now() - started));
           if(wait) await new Promise(r => setTimeout(r, wait));
           if(!drawIsCurrent())return;
@@ -334,6 +368,7 @@
           if(!concurrencyError(error) || attempt === 3) throw error;
           data = await freshSync();
           if(!drawIsCurrent())return;
+          if(!data)throw new Error('no_sync');
           available = availableRoleTypes(data);
           visual.labels = available;
         }
@@ -367,8 +402,9 @@
     return candidates.find(el => !el.classList?.contains('igr-remove-role-cta') && !el.classList?.contains('igr-choice-status-button') && /retirer mon choix|remove my choice/i.test(el.textContent || '')) || null;
   }
 
-  function selectedRoleLabel(zone){
-    const selected = zone?.querySelector('.role-choice-card.selected,.role-choice-card[aria-pressed="true"],.role-choice-card.is-selected');
+  function selectedRoleLabel(zone,role){
+    const selected = role ? [...(zone?.querySelectorAll('.role-choice-card[data-role-id]')||[])].find(el=>el.dataset.roleId===role)
+      : zone?.querySelector('.role-choice-card.selected,.role-choice-card[aria-pressed="true"],.role-choice-card.is-selected');
     if(!selected) return '';
     const labelNode = selected.querySelector('b,strong,h3,h4,.role-name');
     const raw = String(labelNode?.textContent || selected.getAttribute('aria-label') || selected.textContent || '').trim();
@@ -406,7 +442,7 @@
     }
     const lowerControl = removeChoiceControl();
     const clearRole = typeof window.igrClearLobbyRole === 'function' ? window.igrClearLobbyRole : null;
-    const chosen = selectedRoleLabel(zone);
+    const chosen = role ? (selectedRoleLabel(zone,role)||roleLabel(role)) : '';
     const removable = !!chosen && (!!clearRole || (!!lowerControl && !lowerControl.matches('[disabled],[aria-disabled="true"]')));
     card.classList.toggle('has-choice', !!chosen);
     const title = card.querySelector('.igr-choice-status-title');
@@ -482,6 +518,9 @@
     )) queueRefreshOmertaUi();
   });
   observer.observe(document.documentElement, {childList:true, subtree:true, attributes:true, attributeFilter:['src']});
+  // One owner for the draw UI. The older artwork controller must not reset it.
+  window.IGR_ROLE_DRAW_V855=true;
+  window.addEventListener('igr:sync',queueRefreshOmertaUi);
   document.addEventListener('DOMContentLoaded', refreshOmertaUi, {once:true});
   window.addEventListener('pageshow', refreshOmertaUi, {passive:true});
   setTimeout(refreshOmertaUi, 0);

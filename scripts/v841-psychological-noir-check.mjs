@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v854-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v854-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v854-20261213/);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v855-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v855-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v855-20261213/);
 }
 const family=await read('omerta-polish-v12.js');
 const treeStart=family.indexOf('window.igrOmertaPublicFamilyTree=function('),treeEnd=family.indexOf('// No scenario copy mutation:',treeStart);
@@ -186,9 +186,39 @@ try{
 // V854: retain room-bound draw protection and red settings controls.
 const draw854=await read('omerta-v12-39.js');
 assert.match(draw854,/const drawIsCurrent=\(\)=>STATE\.view==='lobby'&&STATE\.room===visual\.room&&STATE\.token===visual\.token/);
-assert.match(draw854,/await chooseRoleOnServer\(picked, sid\);\s*if\(!drawIsCurrent\(\)\)return;/);
+assert.match(draw854,/const receipt=await chooseRoleOnServer\(picked, sid\);\s*if\(!drawIsCurrent\(\)\)return;/);
 assert.match(draw854,/finishVisual\(drawCopy\('TIRER','DRAW'\)\)/);
 assert.match(css,/igr-settings-footer>\.btn\.primary\{min-height:48px/);
 
 assert.match(css,/@keyframes igr854DoorLight/);
 assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opacity:1!important;animation:none!important;\s*background:#0b0b0d!important/);
+
+/* V855: execute the production draw controller against deterministic room
+   snapshots, not merely a regex or manual-role simulation. */
+const drawSource=await read('omerta-v12-39.js');
+const drawStart=drawSource.indexOf('  function secureIndex('),drawEnd=drawSource.indexOf('  const beforeManualChoice=',drawStart);
+assert(drawStart>=0&&drawEnd>drawStart);
+async function exerciseDraw(sid,{noRead=false,deny=false}={}){
+ const d={room:{code:'DRAW1',scenario_id:sid,status:'lobby'},player:{id:'me',preferred_role:null},players:[{id:'me',preferred_role:null}]};
+ let syncCalls=0,writeCalls=0,renderCalls=0;const notices=[];
+ const state={view:'lobby',room:'DRAW1',token:'test-token',playerId:'me',sync:d};
+ const scope={window:{IGR_LOCALE:'fr'},STATE:state,document:{querySelector:()=>null},performance:{now:()=>1000},DRAW_MIN_MS:0,DRAW_RESULT_MS:0,
+  chooseRandomLobbyRole:null,clearTimeout(){},setTimeout(){return 0},requestAnimationFrame(){return 1},cancelAnimationFrame(){},queueMicrotask(){},
+  crypto:{getRandomValues(a){a[0]=0;return a}},scenario:id=>({id}),visibleScenarioId:()=>sid,isOmerta:id=>Number(id)>=21&&Number(id)<=25,
+  roleChoiceSummary:()=>[{id:'enqueteur',cap:1,taken:0},{id:'suspect',cap:3,taken:0}],publicRoleLabel:id=>id,
+  syncNow:async()=>{syncCalls++;return noRead&&syncCalls>1?null:d},rpc:async(name,p)=>{writeCalls++;assert.equal(name,Number(sid)>=21&&Number(sid)<=25?'igr_omerta_choose_role':'igr_v4_choose_role');assert.equal(p.p_role,'enqueteur');return deny?{ok:false}:{ok:true,role:p.p_role}},
+  renderLobby:()=>{renderCalls++},ensureChoiceStatusCard(){},refreshOmertaUi(){},toast:s=>notices.push(s),console:{error(){},warn(){}}};
+ runInNewContext(drawSource.slice(drawStart,drawEnd),scope);
+ await scope.chooseRandomLobbyRole();
+ assert.equal(writeCalls,1,sid+' one write per acknowledged draw');
+ assert.equal(d.player.preferred_role,deny?null:'enqueteur',sid+' player receipt');
+ assert.equal(d.players[0].preferred_role,deny?null:'enqueteur',sid+' roster receipt');
+ assert.equal(renderCalls,deny?0:1,sid+' explicit render');
+ if(deny)assert(notices.length>0);
+}
+for(let n=1;n<=34;n++)await exerciseDraw(String(n).padStart(3,'0'));
+await exerciseDraw('029',{noRead:true});
+await exerciseDraw('029',{deny:true});
+assert.match(await read('omerta-v12-30.js'),/if\(window\.IGR_ROLE_DRAW_V855\)return;/);
+assert.match(css,/casino-entry \.hplay-campaign-foot>i\{\s*justify-self:end!important/);
+console.log('PASS V855 draw controller: 34 scenario routes, confirmed receipt, delayed read, rejected write, legacy visual ownership');

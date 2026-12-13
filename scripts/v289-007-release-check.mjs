@@ -27,7 +27,7 @@ assert.doesNotMatch(seven,/answer_keys|canonical_truth|private_variant|prior_ali
  'Answer keys and private variant data must never ship to browsers');
 assert.match(sw,/investigation-007-v289\.js\?v=nine-cases-v347-20261113/,
  '007 client must be in PWA shell');
-assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-"+tag+"-v854-20261213'"),'Current PWA cache missing');
+assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-"+tag+"-v855-20261213'"),'Current PWA cache missing');
 assert(worker.includes('index-latest-release.txt'),'Worker must serve active release alias');
 assert.match(seven,/Que permet d.identifier le document utilisé lors du dernier rendez-vous/,'007 non-spoiler questionnaire required');
 assert.doesNotMatch(seven,/Une autre pièce familiale \(lettre ou filiation\)|Le dossier d’une dette/,'007 must not advertise alternate variants');
