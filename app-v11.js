@@ -290,7 +290,7 @@ function canonicalBriefingText(id){
 
 const STATE={view:'home',selectedScenario:'001',scenarioId:'001',room:null,token:null,hostToken:null,playerId:null,playerPseudo:'',role:'suspect',players:[],cycle:0,tab:'card',createListScrollY:0,sync:null,syncSig:'',syncBusy:false,watcher:null,lastEventId:0,lastRoleNoticeKey:'',syncPromise:null,serverOffset:0};
 const VIDEO={pcs:new Map(),localStream:null,remoteStream:null,lastSignalId:0,poller:null,starting:false,lastViewerReadyAt:0};
-const INTRO={active:true,playing:false,done:false,lastActivation:0,waitingForBoot:false};
+const INTRO={active:true,playing:false,done:false,lastActivation:0,waitingForBoot:false,keyboardEntry:false};
 const BOOT={ready:false};
 const AVATARS={map:new Map(),sig:''};
 const SAFETY={blocked:new Set(),loaded:false};
@@ -399,7 +399,8 @@ function setupIntro(){
    const now=performance.now();
    if(now-INTRO.lastActivation<350)return;
    INTRO.lastActivation=now;
-   const audioWake=wakeAudioFromGesture();
+   INTRO.keyboardEntry=e?.type==='click'&&e.detail===0;
+   const audioWake=wakeAudioFromGesture(true);
    startIntroSequence(audioWake);
  };
  // iOS Home Screen: launch on press, not release, so the door feels immediate
@@ -416,7 +417,7 @@ function showIntroGate(message='TOUCHEZ POUR OUVRIR LA PORTE'){
  // Kill any stale scheduler before the next user gesture. This is important on iOS
  // after the PWA has been backgrounded or reopened from the Home Screen.
  if(SOUND.started)stopAmbient();
- INTRO.active=true;INTRO.playing=false;INTRO.done=false;INTRO.waitingForBoot=false;
+ INTRO.active=true;INTRO.playing=false;INTRO.done=false;INTRO.waitingForBoot=false;INTRO.keyboardEntry=false;
  gate.classList.remove('done','opening','audio-error','boot-waiting');
  gate.setAttribute('aria-hidden','false');
  if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}
@@ -430,7 +431,9 @@ function completeIntroEntry(){
  INTRO.active=false;INTRO.done=true;INTRO.playing=false;INTRO.waitingForBoot=false;
  byId('app').inert=false;
  if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}
- byId('app').querySelector('button,[tabindex]')?.focus({preventScroll:true});
+ if(INTRO.keyboardEntry)byId('app').querySelector('button,[tabindex]')?.focus({preventScroll:true});
+ else btn?.blur();
+ INTRO.keyboardEntry=false;
  if(SOUND.enabled){
    ensureLiveAudio();
    setTimeout(()=>{if(SOUND.ctx?.state==='running')ensureAmbient(activeSoundPreset())},220);
@@ -455,7 +458,7 @@ function disposeAudioEngine(){
  SOUND.started=false;SOUND.starting=false;SOUND.schedulerTimer=null;SOUND.nextPhraseTime=0;
  SOUND.lastPhraseAt=0;SOUND.expectedLoopMs=0;SOUND.scheduleAnchor=null;SOUND.currentTarget=null;
 }
-async function wakeAudioFromGesture(){
+async function wakeAudioFromGesture(deferAmbient=false){
  if(!SOUND.enabled)return true;
  let ctx;
  try{
@@ -465,7 +468,7 @@ async function wakeAudioFromGesture(){
    if(ctx.state!=='running')throw new Error('AudioContext not running');
    primeAudioOutput();
    updateGains();
-   startAmbient(activeSoundPreset());
+   if(!deferAmbient)startAmbient(activeSoundPreset());
    return SOUND.ctx?.state==='running';
  }catch(err){
    console.warn('Audio wake retry',err);
@@ -476,7 +479,7 @@ async function wakeAudioFromGesture(){
      if(!ctx)return false;
      if(ctx.state!=='running')await ctx.resume();
      if(ctx.state!=='running')return false;
-     primeAudioOutput();updateGains();startAmbient(activeSoundPreset());
+     primeAudioOutput();updateGains();if(!deferAmbient)startAmbient(activeSoundPreset());
      return true;
    }catch(err2){console.warn('Audio wake failed',err2);return false}
  }
@@ -510,16 +513,25 @@ function playDoorOpenFx(){
 }
 function playDoorPassageCue(){
  if(!SOUND.enabled||SOUND.ctx?.state!=='running'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
- const ctx=SOUND.ctx,target=SOUND.fxGain||SOUND.masterGain;
- if(!target)return;
+ const ctx=SOUND.ctx,target=SOUND.fxGain||SOUND.masterGain;if(!target)return;
  const t=ctx.currentTime+.01;
- // A short, quiet original tonal swell; no downloads or autoplay.
- for(const [from,to,level] of [[110,164.81,.045],[164.81,246.94,.028],[220,329.63,.017]]){
+ // A short air movement and a soft low harmonic, not a separate music intro.
+ try{
+   if(SOUND.noise){
+     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+     src.buffer=SOUND.noise;filter.type='bandpass';filter.Q.value=.65;
+     filter.frequency.setValueAtTime(320,t);filter.frequency.exponentialRampToValueAtTime(1050,t+.57);
+     gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.18,t+.48);gain.gain.exponentialRampToValueAtTime(.0001,t+.82);
+     src.connect(filter);filter.connect(gain);gain.connect(target);trackSource(src);src.start(t);src.stop(t+.84);
+     src.addEventListener('ended',()=>{try{src.disconnect();filter.disconnect();gain.disconnect()}catch{}},{once:true});
+   }
+ }catch{}
+ for(const [from,to,level] of [[82.41,110,.075],[123.47,164.81,.026]]){
    try{
-     const osc=ctx.createOscillator(),gain=ctx.createGain();
-     osc.type='sine';osc.frequency.setValueAtTime(from,t);osc.frequency.exponentialRampToValueAtTime(to,t+.85);
-     gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(level,t+.30);gain.gain.exponentialRampToValueAtTime(.0001,t+1.00);
-     osc.connect(gain);gain.connect(target);trackSource(osc);osc.start(t);osc.stop(t+1.04);
+     const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';
+     osc.frequency.setValueAtTime(from,t);osc.frequency.exponentialRampToValueAtTime(to,t+.62);
+     gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(level,t+.40);gain.gain.exponentialRampToValueAtTime(.0001,t+.82);
+     osc.connect(gain);gain.connect(target);trackSource(osc);osc.start(t);osc.stop(t+.84);
      osc.addEventListener('ended',()=>{try{osc.disconnect();gain.disconnect()}catch{}},{once:true});
    }catch{}
  }
@@ -532,9 +544,10 @@ function startIntroSequence(audioWake){
  setIntroHint('ENTRÉE…');
  gate.classList.remove('audio-error','boot-waiting');
  requestAnimationFrame(()=>gate.classList.add('opening'));
- void Promise.resolve(audioWake ?? wakeAudioFromGesture()).then(awake=>{
+ const cueStart=performance.now();
+ void Promise.resolve(audioWake ?? wakeAudioFromGesture(true)).then(awake=>{
    if(!awake)return;
-   if(INTRO.playing)playDoorPassageCue();
+   if(INTRO.playing&&performance.now()-cueStart<140)playDoorPassageCue();
    setTimeout(()=>{if(!INTRO.active&&SOUND.enabled)ensureAmbient(activeSoundPreset())},720);
  }).catch(()=>{});
  const finishDoorEntry=()=>{
@@ -547,7 +560,7 @@ function startIntroSequence(audioWake){
    }
    completeIntroEntry();
  };
- setTimeout(finishDoorEntry,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?30:1080);
+ setTimeout(finishDoorEntry,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?30:900);
 }
 
 
@@ -3563,6 +3576,7 @@ setInterval(()=>{
 
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter' && INTRO.active && !e.defaultPrevented){
+   INTRO.keyboardEntry=true;
    startIntroSequence();
  }
 });

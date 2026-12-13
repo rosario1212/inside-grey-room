@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v863-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v863-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v863-20261213/);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v864-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v864-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v864-20261213/);
 }
 const family=await read('omerta-polish-v12.js');
 const treeStart=family.indexOf('window.igrOmertaPublicFamilyTree=function('),treeEnd=family.indexOf('// No scenario copy mutation:',treeStart);
@@ -191,7 +191,7 @@ assert.match(draw854,/await chooseRoleOnServer\(picked, sid\);\s*if\(!drawIsCurr
 assert.match(draw854,/finishVisual\(drawCopy\('TIRER','DRAW'\)\)/);
 assert.match(css,/igr-settings-footer>\.btn\.primary\{min-height:48px/);
 
-assert.match(css,/@keyframes igr854DoorLight/);
+assert.match(css,/@keyframes igr864DoorPassage/);
 assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opacity:1!important;animation:none!important;\s*background:#0b0b0d!important/);
 
  {
@@ -220,12 +220,12 @@ assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opac
 
 }
 
-assert.match(css,/igr854DoorCrossing 1\.04s/);assert.match(css,/igr854PosterFade 1\.04s/);
+assert.match(css,/igr864DoorPassage \.96s/);assert.match(css,/opening:not\(\.boot-waiting\) \.intro-whiteout\{\s*display:none!important/);
 
 assert.match(css,/V860 — one painted glyph/);
 assert.match(css,/casino-entry \.hplay-campaign-foot>i\{justify-self:end!important/);
 assert.match(css,/\.igr-join-actions\{display:flex!important;width:auto!important;flex:0 0 auto!important;justify-content:flex-end!important/);
-const app860=await read('app-v11.js');assert.match(app860,/if\(INTRO\.playing\)playDoorPassageCue\(\)/);assert.match(app860,/matches\?30:1080\)/);
+const app860=await read('app-v11.js');assert.match(app860,/if\(INTRO\.playing&&performance\.now\(\)-cueStart<140\)playDoorPassageCue\(\)/);assert.match(app860,/matches\?30:900\)/);
 
 assert.match(css,/V861 — restrained monochrome Heritage status/);
 assert.match(css,/\.heritage-premium-badge\{color:#f0f1f3!important/);
