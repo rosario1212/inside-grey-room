@@ -165,3 +165,8 @@
 #app main.game-v11>#igr835Spotlight:has(>.igr843-portrait)>:is(p,button){grid-column:1/-1!important}
 #app main.game-v11>#igr835Spotlight:has(>.igr843-portrait) .igr835-focus-names{font-size:clamp(22px,5.5vw,34px)!important}
 @media(max-width:355px){#app .lobby-v11[data-igr-lobby-theme] .role-choice-grid{grid-template-columns:minmax(0,1fr)!important}#app .home .home-title-spaced{font-size:36px!important}}
+
+#app .home .home-actions .home-action.primary p{color:#ddd2d3!important}
+#app .home .home-actions.igr843-has-resume .home-action.primary p{color:#c0c3c7!important}
+#app .home .home-actions .home-action:not(.primary) .icon{color:inherit!important}
+#app .home .home-actions>.igr843-resume{position:relative!important;outline-offset:2px!important}
