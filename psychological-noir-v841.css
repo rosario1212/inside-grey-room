@@ -110,7 +110,7 @@
 #app .home .home-actions .home-action h3{font:650 16px/1.22 var(--pn-title)!important;letter-spacing:-.015em!important}
 #app .home .home-actions .home-action p{font:400 13px/1.38 var(--pn-title)!important;color:#c0c3c7!important}
 #app .home .home-actions .home-action.primary{background:linear-gradient(115deg,#702127,#46161b)!important;border-color:#87363d!important;color:#fff!important;box-shadow:none!important}
-#app .home .home-actions .igr843-has-resume .home-action.primary,#app .home .home-actions.igr843-has-resume .home-action.primary{background:#171a1d!important;border-color:#33373c!important;color:#f0f1f3!important}
+
 #app .home .home-actions>.igr843-resume{display:flex!important;align-items:center!important;gap:12px!important;font:650 16px/1.25 var(--pn-title)!important;letter-spacing:0!important;text-transform:none!important;min-height:67px!important}
 #app .home .home-actions>.igr843-resume>svg{margin:0 5px!important}
 #app .home .home-actions>.igr843-resume:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
