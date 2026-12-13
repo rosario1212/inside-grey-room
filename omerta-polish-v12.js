@@ -69,7 +69,7 @@
         patchLocalRole(out.role||null);
         renderLobby(STATE.sync);
       }
-      toast(out?.role?`Rôle choisi : ${publicRoleLabel(out.role)}`:'Choix retiré.');
+      // The persistent selection summary and selected row acknowledge success.
     }catch(e){console.error('OMERTA role choice',e);toast(/taken/i.test(e?.message||'')?'Ce rôle vient d’être pris.':'Ce rôle n’est pas disponible.');}
   };
 
