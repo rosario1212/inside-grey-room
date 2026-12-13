@@ -624,6 +624,35 @@ try{
     });
   }
 
+  // V852: execute the real public tree renderer, without backend or hidden facts.
+  const crimsonSource=await read('omerta-polish-v12.js');
+  const publicStart=crimsonSource.indexOf('window.igrOmertaPublicFamilyTree=function('),publicEnd=crimsonSource.indexOf('// No scenario copy mutation:',publicStart);
+  const drawStart=crimsonSource.indexOf('function crimsonPublicTree('),drawEnd=crimsonSource.indexOf('function familyTreeHtml(',drawStart);
+  const modalStart=crimsonSource.indexOf('window.igrOmertaOpenFamilyTree=function('),modalEnd=crimsonSource.indexOf('function markLegacyRandom(',modalStart);
+  assert(publicStart>=0&&publicEnd>publicStart&&drawStart>=0&&drawEnd>drawStart&&modalStart>=0&&modalEnd>modalStart);
+  for(const [width,height] of [[320,568],[390,844],[430,932],[844,390],[1440,900]]){
+    await check('v852-crimson-tree-'+width,async()=>{
+      await page.setViewportSize({width,height});
+      await page.setContent(`<!doctype html><html><head><style>${css}</style></head><body><button id="opener">Ouvrir</button></body></html>`);
+      await page.addScriptTag({content:`var isOmerta=id=>/^02[1-5]$/.test(id),currentScenario=()=> '022',campaignState=()=>({dossiers:{'021':true}}),h=s=>String(s),dossierProgress=()=>'',statusLabel=()=>'',familyNode=()=>'';${crimsonSource.slice(publicStart,publicEnd)}${crimsonSource.slice(drawStart,modalEnd)};document.querySelector('#opener').focus();window.igrOmertaOpenFamilyTree();`});
+      assert.equal(await page.locator('.igr852-node').count(),7);
+      assert.equal(await page.locator('.igr852-index [aria-current]').innerText(),'022');
+      assert.equal(await page.locator('.igr852-index .igr852-completed').innerText(),'021');
+      const result=await page.evaluate(()=>{
+        const map=document.querySelector('.igr852-map'),r=map.getBoundingClientRect(),box=document.querySelector('.igr852-dossier'),b=box.getBoundingClientRect();
+        const nodes=[...map.querySelectorAll('.igr852-node')].map(el=>{const n=el.getBoundingClientRect();return{x:n.x,right:n.right,scroll:el.scrollWidth,client:el.clientWidth,rank:el.dataset.rank,parent:el.dataset.parent}});
+        return {left:r.left,right:r.right,nodes,boxLeft:b.left,boxRight:b.right,viewport:innerWidth};
+      });
+      assert(result.boxLeft>=0&&result.boxRight<=width+1,'Dossier fits the viewport');
+      assert(result.nodes.every(n=>n.x>=result.left&&n.right<=result.right&&n.scroll<=n.client+1),'All seven ranks fit without clipping');
+      assert(result.nodes.filter(n=>n.parent==='famiglia').length===3,'Don retains three direct branches');
+      assert.equal(await page.locator('.igr852-close').count(),1);
+      if(width===390)await page.screenshot({path:path.join(report,'crimson-bureau.png')});
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('.igr852-crimson').count(),0,'Escape closes the dossier');
+      assert.equal(await page.locator('#opener').evaluate(el=>el===document.activeElement),true,'Restore opener focus');
+    });
+  }
   // V851: use real lobby surface selectors, including duration and roster metadata.
   for(const width of [320,375,390,430]){
     await check('v851-lobby-containment-'+width,async()=>{
