@@ -267,3 +267,30 @@ body:has(#app .page-create-v10-13)>.igr-beta-footer{padding-bottom:calc(82px + e
 #app main.hplay.hplay-campaign .hplay-case-copy>:is(b,em){font-size:11px!important}
 @media(max-width:700px){#app main.hplay.hplay-campaign .hplay-campaign-layout{grid-template-columns:minmax(0,1fr)!important}#app main.hplay.hplay-campaign .hplay-side{min-width:0!important}#app main.hplay.hplay-campaign .hj-progress{margin:0 0 12px!important;max-width:100%!important} }
 @media(max-width:355px){#app .home .home-actions .heritage-premium-home-action{grid-template-columns:36px minmax(0,1fr) 60px!important}#app .home .home-actions .home-action .icon{width:36px!important;min-width:36px!important}}
+
+/* V845 video findings: fixed-size choices and no motion-driven geometry. */
+#app .home .home-actions>.igr843-resume{order:0!important;background:#702127!important;color:#fff!important;border-color:#87363d!important}
+#app .home .home-actions.igr843-has-resume .home-action.primary{background:#171a1d!important;color:#f0f1f3!important;border-color:#33373c!important}
+#app .home .home-actions .home-action .icon{font-size:29px!important;line-height:1!important}
+#app .home .home-actions .home-action:is([onclick*="goRules"],[onclick*="goProfile"]) .icon{font-size:24px!important}
+#app .home .home-actions .heritage-premium-home-action .heritage-premium-side{width:76px!important;min-width:76px!important;max-width:76px!important}
+#app .lobby-v11 .role-choice-zone :is(.igr-choice-status,.omerta-role-status){box-sizing:border-box!important;min-height:78px!important;align-content:center!important}
+#app .lobby-v11 .role-choice-grid>.igr-role-option{grid-column:auto!important;min-width:0!important;max-width:100%!important}
+#app .lobby-v11 .role-choice-grid>.igr-role-option:last-child:nth-child(even){grid-column:auto!important}
+#app .lobby-v11 .role-choice-card:not(.random-role-card){transform:none!important;transition:none!important;animation:none!important}
+#app .lobby-v11 .player-line.lobby-player-live{min-height:72px!important;box-sizing:border-box!important;animation:none!important;transition:none!important}
+#app .lobby-v11 .lobby-player-name{min-width:0!important;overflow-wrap:break-word!important}
+#app .lobby-v11 .lobby-player-name :is(.lobby-role-picked,.lobby-role-pending){min-height:19px!important;line-height:1.35!important}
+#app main.hnet .hnet-role-grid,#app main.casino-live .casino-role-choice-group{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr!important;align-items:stretch!important;gap:9px!important}
+#app main.hnet .hnet-role-grid>.hnet-role-card,#app main.casino-live .casino-role-choice-group>.casino-role-choice-card{grid-column:auto!important;min-width:0!important;width:100%!important;height:100%!important;box-sizing:border-box!important;animation:none!important;transition:none!important}
+#app main.hnet .hnet-role-grid>.hnet-role-card{min-height:74px!important;padding:10px!important}
+#app main.hnet .hnet-role-card .hnet-role-top{min-width:0!important;overflow-wrap:break-word!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry){display:grid!important;grid-template-columns:minmax(88px,32%) minmax(0,1fr)!important;grid-auto-rows:1fr!important;min-height:145px!important;height:auto!important;padding:0!important;gap:0!important;align-items:stretch!important;border-radius:12px!important;overflow:hidden!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry)>img,#app main.hplay-hub .hplay-hub-grid>button.casino-entry .casino-poster{width:100%!important;max-width:100%!important;height:100%!important;min-height:145px!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover!important;object-position:center!important;position:static!important;margin:0!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry)>.hplay-campaign-body{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;min-width:0!important;gap:8px!important;padding:12px!important;box-sizing:border-box!important;background:#171a1d!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry)>.hplay-campaign-body>strong{display:block!important;position:static!important;clip:auto!important;clip-path:none!important;opacity:1!important;visibility:visible!important;font:700 19px/1.25 var(--pn-title)!important;color:#f1f2f4!important;text-transform:none!important;letter-spacing:-.02em!important;max-width:100%!important;height:auto!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card .hplay-campaign-foot{width:100%!important;box-sizing:border-box!important;padding:8px 0 0!important;margin:0!important;display:flex!important;gap:6px!important;flex-wrap:wrap!important;justify-content:space-between!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card .hplay-campaign-foot :is(b,i){font:600 11px/1.3 var(--pn-title)!important;letter-spacing:0!important}
+#app main.hplay-hub .hplay-hub-grid{grid-auto-rows:1fr!important;align-items:stretch!important}
+body:has(#app .page-create-v10-13) #igrUniversalDock :is(#igrDockHome,#igrDockFilters) svg{width:22px;height:22px;min-width:22px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:355px){#app .home .home-actions .heritage-premium-home-action .heritage-premium-side{width:60px!important;min-width:60px!important;max-width:60px!important}}
