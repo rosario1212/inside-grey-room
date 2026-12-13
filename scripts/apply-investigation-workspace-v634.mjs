@@ -304,3 +304,21 @@ try{
  }
  await writeFile(filename,sw,'utf8');
 }catch(error){if(error?.code!=='ENOENT')throw error}
+
+
+// V874 final freshness seal for the three live-information paths and core.
+const v874Version='v874-live-information-20261214';
+const v874Assets=['app-v11.js','notifications-v12.js','interview-evidence-v830.js','public-broadcasts-v49.js'];
+const v874Url=source=>source.replace(/(app-v11\.js|notifications-v12\.js|interview-evidence-v830\.js|public-broadcasts-v49\.js)\?v=[A-Za-z0-9._-]+/g,(_,asset)=>asset+'?v='+v874Version);
+for(const page of ['index.html','en.html']){
+ const filename=path.join(target,page);
+ await writeFile(filename,v874Url(await readFile(filename,'utf8')),'utf8');
+}
+try{
+ const filename=path.join(target,'service-worker.js');
+ let sw=v874Url(await readFile(filename,'utf8'));
+ for(const asset of v874Assets)if(!sw.includes('/'+asset+'?v='+v874Version)){
+  sw=sw.replace('const SHELL=[',"const SHELL=[\n  '/"+asset+"?v="+v874Version+"',");
+ }
+ await writeFile(filename,sw,'utf8');
+}catch(error){if(error?.code!=='ENOENT')throw error}
