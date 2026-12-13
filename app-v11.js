@@ -425,7 +425,7 @@ function showIntroGate(message='TOUCHEZ POUR OUVRIR LA PORTE'){
 }
 function completeIntroEntry(){
  const gate=byId('introGate'),btn=byId('introEnterBtn');if(!gate)return;
- gate.classList.remove('opening','boot-waiting');
+ gate.classList.remove('boot-waiting');
  gate.classList.add('done');gate.setAttribute('aria-hidden','true');gate.removeAttribute('aria-busy');
  INTRO.active=false;INTRO.done=true;INTRO.playing=false;INTRO.waitingForBoot=false;
  byId('app').inert=false;
@@ -531,7 +531,7 @@ function startIntroSequence(audioWake){
    }
    completeIntroEntry();
  };
- setTimeout(finishDoorEntry,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?30:1160);
+ setTimeout(finishDoorEntry,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?30:1400);
 }
 
 
