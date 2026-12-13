@@ -752,34 +752,35 @@ body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clam
 .igr852-crimson .igr852-note{color:#d2c3c9;font-size:12px}
 @media(max-width:350px){.igr852-crimson .igr852-node small{font-size:10px}.igr852-crimson .igr852-level{font-size:9px}}
 
-/* V854 — cinematic door crossing, not a loading flash. Match the 1080ms runtime
-   handoff; keep the original artwork and sound, animate only opacity/transform. */
-@keyframes igr854DoorCrossing{
- 0%{transform:translateX(0) scale(1);opacity:1}
- 26%{transform:translateX(1%) scale(1.12);opacity:1}
- 60%{transform:translateX(4%) scale(2.8);opacity:1}
- 84%{transform:translateX(7%) scale(7.5);opacity:1}
- 100%{transform:translateX(7%) scale(16);opacity:1}
+/* V864 — enter the actual illuminated aperture, not the dark door leaf.
+   The photograph remains the only scene: no artificial white plane or intermediate gray fade.
+   Portrait artwork is enlarged 112%, hence its aperture is at x=40%; other frames use 41%. */
+#introGate.intro-gate-v18 .intro-poster-frame .intro-door-scene-v20{
+ --igr864-target-x:41%;--igr864-target-y:46%;--igr864-dx:9%;--igr864-dy:4%;
 }
-@keyframes igr854DoorLight{
- 0%,48%{opacity:0;transform:scale(.8)}
- 78%{opacity:.12;transform:scale(1.15)}
- 94%{opacity:.65;transform:scale(2.4)}
- 100%{opacity:.86;transform:scale(4)}
+@media(max-width:700px) and (orientation:portrait){
+ #introGate.intro-gate-v18 .intro-poster-frame .intro-door-scene-v20{--igr864-target-x:40%;--igr864-dx:10%}
+}
+@keyframes igr864DoorPassage{
+ 0%{transform:translate(0,0) scale(1)}
+ 20%{transform:translate(calc(var(--igr864-dx)*.20),calc(var(--igr864-dy)*.20)) scale(1.15)}
+ 45%{transform:translate(calc(var(--igr864-dx)*.58),calc(var(--igr864-dy)*.58)) scale(2.1)}
+ 68%{transform:translate(calc(var(--igr864-dx)*.86),calc(var(--igr864-dy)*.86)) scale(5.2)}
+ 86%{transform:translate(var(--igr864-dx),var(--igr864-dy)) scale(12)}
+ 100%{transform:translate(var(--igr864-dx),var(--igr864-dy)) scale(26)}
 }
 #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20{
- animation:igr854DoorCrossing 1.04s cubic-bezier(.35,.05,.5,1) both!important;
- transform-origin:42.5% 50%!important;
+ animation:igr864DoorPassage .96s linear both!important;
+ transform-origin:var(--igr864-target-x) var(--igr864-target-y)!important;
+ will-change:transform;
 }
-#introGate.intro-gate-v18.opening .intro-whiteout{
- background:radial-gradient(ellipse 29% 55% at 44% 50%,#c6c8ca 0%,#a9aeb377 45%,transparent 100%)!important;
- animation:igr854DoorLight 1.04s ease-in-out both!important;mix-blend-mode:normal!important;
+#introGate.intro-gate-v18.opening .intro-poster-frame{animation:none!important;opacity:1!important}
+#introGate.intro-gate-v18.opening:not(.boot-waiting) .intro-whiteout{
+ display:none!important;opacity:0!important;animation:none!important;
 }
 #introGate.intro-gate-v18.done{
- transition:opacity .18s ease-out,visibility 0s linear .18s!important;
+ transition:opacity .16s ease-out,visibility 0s linear .16s!important;
 }
-#introGate.intro-gate-v18.done:not(.opening) .intro-poster-frame,
-#introGate.intro-gate-v18.done .intro-whiteout{opacity:0!important}
 #introGate.intro-gate-v18.boot-waiting .intro-whiteout{
  display:block!important;opacity:1!important;animation:none!important;
  background:#0b0b0d!important;transform:none!important;
@@ -791,19 +792,8 @@ body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clam
 }
 html:lang(en) #introGate.intro-gate-v18.boot-waiting::after{content:"OPENING THE ROOM…"}
 @media(prefers-reduced-motion:reduce){
- #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20,
- #introGate.intro-gate-v18.opening .intro-whiteout{animation:none!important;opacity:0!important}
+ #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20{animation:none!important;transform:none!important}
  #introGate.intro-gate-v18.done{transition:none!important}
-}
-
-/* The embedded poster has opacity:1!important for offline first paint.
-   Fade its parent instead, so that the original fallback cannot defeat the handoff. */
-@keyframes igr854PosterFade{0%,75%{opacity:1}100%{opacity:.05}}
-#introGate.intro-gate-v18.opening .intro-poster-frame{
- animation:igr854PosterFade 1.04s cubic-bezier(.25,.65,.25,1) both!important;
-}
-@media(prefers-reduced-motion:reduce){
- #introGate.intro-gate-v18.opening .intro-poster-frame{animation:none!important;opacity:0!important}
 }
 
 /* V855 — Casino is a horizontal editorial card like its three neighbours.
@@ -844,7 +834,7 @@ body:has(#app :is(.home,.page-create-v10-13,.lobby-v11)) #audioWakePrompt{displa
 
 /* The doorway is one scene; the home crossfade must not replay the still poster. */
 @media(prefers-reduced-motion:no-preference){
- #introGate.intro-gate-v18.opening .intro-poster-frame .intro-title,#introGate.intro-gate-v18.opening .intro-poster-frame #introEnterBtn,#introGate.intro-gate-v18.opening .intro-poster-justice{opacity:0!important;transition:opacity .23s ease-out!important}
+ #introGate.intro-gate-v18.opening .intro-poster-frame .intro-title,#introGate.intro-gate-v18.opening .intro-poster-frame #introEnterBtn,#introGate.intro-gate-v18.opening .intro-poster-justice{opacity:0!important;transition:opacity .12s ease-out!important}
 }
 @media(min-width:1000px) and (max-height:850px){#app .home .home-actions .home-action>.icon{display:none!important}}
 
