@@ -227,8 +227,14 @@
   }
 
   async function freshSync(){
-    await syncNow(true);
-    return STATE.sync;
+    const before=STATE.sync;
+    const snapshot=await syncNow(true,true);
+    return snapshot?.room&&snapshot?.player ? snapshot : STATE.sync!==before&&STATE.sync?.room&&STATE.sync?.player ? STATE.sync : null;
+  }
+  function confirmedRole(data){
+    const id=String(data?.player?.id||STATE.playerId||'');
+    const row=data?.players?.find(p=>String(p.id)===id);
+    return row&&Object.prototype.hasOwnProperty.call(row,'preferred_role')?row.preferred_role:data?.player?.preferred_role;
   }
 
   async function chooseRoleOnServer(role, sid){
@@ -237,7 +243,7 @@
   }
 
   function concurrencyError(error){
-    return /taken|pris|unavailable|indisponible|already|composition|capacity|capacit|concurrent|conflict|full|complet/i.test(String(error?.message || error || ''));
+    return /taken|pris|unavailable|indisponible|already|composition|capacity|capacit|concurrent|conflict|full|complet|role_not_allowed|invalid_role|role not allowed/i.test(String(error?.message || error || ''));
   }
 
   const visual = {active:false, labels:[], raf:0, last:0, index:0, reset:0, room:null, token:null};
@@ -288,6 +294,7 @@
   // V851: a successful draw belongs to the current public role and room only.
   let drawReceipt = null;
   let randomBusy = false;
+  window.IGR_ROLE_DRAW_V855=true;
   chooseRandomLobbyRole = async function(){
     if(randomBusy||STATE.view!=='lobby'||!STATE.room||!STATE.token) return;
     randomBusy = true;
@@ -303,7 +310,8 @@
       if(!data) throw new Error('no_sync');
       let available = availableRoleTypes(data);
       visual.labels = available;
-      for(let attempt = 0; attempt < 4; attempt++){
+      const rejected=new Set();
+      for(let attempt = 0; attempt < 16; attempt++){
         if(!drawIsCurrent())return;
         if(!available.length){
           const wait = Math.max(0, DRAW_MIN_MS - (performance.now() - started));
@@ -316,25 +324,31 @@
         const picked = available[secureIndex(available.length)];
         const sid = String(data.room?.scenario_id || visibleScenarioId());
         try {
-          await chooseRoleOnServer(picked, sid);
+          const outcome=await chooseRoleOnServer(picked, sid);
           if(!drawIsCurrent())return;
-          const confirmed=await freshSync();
-          const own=confirmed?.player?.preferred_role ?? confirmed?.players?.find(p=>String(p.id)===String(confirmed?.player?.id))?.preferred_role;
-          if(!drawIsCurrent())return;
-          if(own!==picked)throw new Error('draw_not_confirmed');
+          if(outcome?.ok===false)throw new Error(outcome.error||outcome.message||'role_not_allowed');
+          let confirmed=null;
+          for(let read=0;read<3;read++){
+            confirmed=await freshSync();
+            if(!drawIsCurrent())return;
+            if(confirmed&&confirmedRole(confirmed)===picked)break;
+          }
+          if(!confirmed||confirmedRole(confirmed)!==picked)throw new Error('draw_not_confirmed');
           drawReceipt={room:drawRoom,token:drawToken,role:picked};
           const wait = Math.max(0, DRAW_MIN_MS - (performance.now() - started));
           if(wait) await new Promise(r => setTimeout(r, wait));
           if(!drawIsCurrent())return;
           finishVisual(drawCopy('TIRER','DRAW'));
-          if(STATE.room===drawRoom&&STATE.token===drawToken) ensureChoiceStatusCard();
+          if(STATE.room===drawRoom&&STATE.token===drawToken){ensureChoiceStatusCard();toast(drawCopy('Rôle tiré : ','Role drawn: ')+roleLabel(picked));}
           return;
         } catch(error){
           if(!drawIsCurrent())return;
-          if(!concurrencyError(error) || attempt === 3) throw error;
+          if(!concurrencyError(error) || attempt === 15) throw error;
+          rejected.add(picked);
           data = await freshSync();
           if(!drawIsCurrent())return;
-          available = availableRoleTypes(data);
+          if(!data)throw new Error('no_sync');
+          available = availableRoleTypes(data).filter(id=>!rejected.has(id));
           visual.labels = available;
         }
       }
@@ -381,7 +395,7 @@
     if(!button || !zone) return;
     zone.querySelectorAll('.igr-remove-role-cta').forEach(el => el.remove());
     const own=STATE.sync?.player;
-    const role=own?.preferred_role ?? STATE.sync?.players?.find(p=>String(p.id)===String(own?.id))?.preferred_role;
+    const role=confirmedRole(STATE.sync);
     if(drawReceipt&&(drawReceipt.room!==STATE.room||drawReceipt.token!==STATE.token||drawReceipt.role!==role))drawReceipt=null;
     const drawn=!!drawReceipt;
     const english = window.IGR_LOCALE === 'en';
@@ -464,6 +478,7 @@
     if(button){
       button.classList.toggle('is-omerta', isOmerta(visibleScenarioId()));
       button.classList.toggle('is-base', !isOmerta(visibleScenarioId()));
+      if(drawIsCurrent()&&visual.active)applyVisual(drawCopy('TIRAGE…','DRAWING…'));
     }
   }
 

@@ -803,3 +803,15 @@ html:lang(en) #introGate.intro-gate-v18.boot-waiting::after{content:"OPENING THE
 @media(prefers-reduced-motion:reduce){
  #introGate.intro-gate-v18.opening .intro-poster-frame{animation:none!important;opacity:0!important}
 }
+
+/* V855 — Casino is a horizontal editorial card like its three neighbours.
+   Keep the CTA within the copy column, left aligned, never centred under the poster. */
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.casino-entry>.hplay-campaign-body{
+ display:grid!important;width:100%!important;min-width:0!important;justify-items:start!important;text-align:left!important;align-content:center!important;
+}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.casino-entry .hplay-campaign-foot{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;justify-items:start!important;text-align:left!important;gap:8px!important;
+}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.casino-entry .hplay-campaign-foot>i{
+ position:static!important;justify-self:start!important;align-self:start!important;margin:0!important;white-space:nowrap!important;max-width:100%!important;box-sizing:border-box!important;
+}

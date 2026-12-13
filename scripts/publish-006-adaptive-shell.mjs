@@ -9,7 +9,7 @@ const tag='terror-live-v694-20261115';
 const crisisCssPath='/terror-crisis-v696.css?v=terror-carbon-v697-20261115';
 const crisisHtmlStyle=/terror-crisis-v696\.css\?v=[^"'<>\s]+/g;
 const appName='app-v11-'+tag+'.js';
-const uiRevision='v854-20261213';
+const uiRevision='v855-20261213';
 const appSource=await readFile(path.join(dest,'app-v11.js'),'utf8');
 assert(appSource.includes('investigation_006_adaptive'),'Scenario 006 adaptive UI missing');
 assert(appSource.includes('igr_v650_case_quiz_get') && appSource.includes('igr_v650_case_quiz_submit'),
