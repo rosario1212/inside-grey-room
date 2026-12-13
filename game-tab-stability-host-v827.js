@@ -15,7 +15,8 @@ if(typeof legacySetTab==='function')window.setTab=function(tab){
    return legacySetTab.apply(this,arguments);
  if(S()?.tab===tab)return;
  const navBefore=game()?.querySelector('.tabs-v11'),x=navBefore?.scrollLeft||0;
- const before=navBefore?.getBoundingClientRect();
+ const before=navBefore?.getBoundingClientRect(),railTop=navBefore?.scrollTop||0;
+ const focused=navBefore?.contains?.(document.activeElement);
  // A real tab change may shorten the page; do not add a phantom minimum
  // height or launch delayed scroll corrections that override the next tap.
  S().tab=tab;
@@ -23,7 +24,16 @@ if(typeof legacySetTab==='function')window.setTab=function(tab){
  window.renderGame();
  const nav=game()?.querySelector('.tabs-v11');
  if(nav){
-   nav.scrollLeft=x;
+   nav.scrollLeft=x;nav.scrollTop=railTop;
+   const active=nav.querySelector?.('.tab.active');
+   if(active){
+     const bounds=nav.getBoundingClientRect(),item=active.getBoundingClientRect();
+     if(item.left<bounds.left)nav.scrollLeft-=bounds.left-item.left;
+     else if(item.right>bounds.right)nav.scrollLeft+=item.right-bounds.right;
+     if(item.top<bounds.top)nav.scrollTop-=bounds.top-item.top;
+     else if(item.bottom>bounds.bottom)nav.scrollTop+=item.bottom-bounds.bottom;
+     if(focused)active.focus({preventScroll:true});
+   }
    // Keep the navigation in view without centring or focusing an unrelated action.
    if(before&&before.bottom>0&&before.top<innerHeight){
      const after=nav.getBoundingClientRect();
