@@ -517,9 +517,9 @@ function playDoorPassageCue(){
  for(const [from,to,level] of [[110,164.81,.045],[164.81,246.94,.028],[220,329.63,.017]]){
    try{
      const osc=ctx.createOscillator(),gain=ctx.createGain();
-     osc.type='sine';osc.frequency.setValueAtTime(from,t);osc.frequency.exponentialRampToValueAtTime(to,t+.72);
-     gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(level,t+.30);gain.gain.exponentialRampToValueAtTime(.0001,t+.89);
-     osc.connect(gain);gain.connect(target);trackSource(osc);osc.start(t);osc.stop(t+.92);
+     osc.type='sine';osc.frequency.setValueAtTime(from,t);osc.frequency.exponentialRampToValueAtTime(to,t+.85);
+     gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(level,t+.30);gain.gain.exponentialRampToValueAtTime(.0001,t+1.00);
+     osc.connect(gain);gain.connect(target);trackSource(osc);osc.start(t);osc.stop(t+1.04);
      osc.addEventListener('ended',()=>{try{osc.disconnect();gain.disconnect()}catch{}},{once:true});
    }catch{}
  }
@@ -547,7 +547,7 @@ function startIntroSequence(audioWake){
    }
    completeIntroEntry();
  };
- setTimeout(finishDoorEntry,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?30:920);
+ setTimeout(finishDoorEntry,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?30:1080);
 }
 
 

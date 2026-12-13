@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v861-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v861-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v861-20261213/);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v862-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v862-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v862-20261213/);
 }
 const family=await read('omerta-polish-v12.js');
 const treeStart=family.indexOf('window.igrOmertaPublicFamilyTree=function('),treeEnd=family.indexOf('// No scenario copy mutation:',treeStart);
@@ -77,7 +77,7 @@ window.addEventListener('load',()=>{
   if(typeof SOUND!=='undefined')SOUND.enabled=false;
   const patch=()=>window.IGR_PSYCHOLOGICAL_NOIR.patch();
   const fits=(e)=>e&&e.getBoundingClientRect().width>0&&e.scrollWidth<=e.clientWidth+5;
-  STATE.view='home';renderHome();const initialJoin=document.querySelector('[onclick*="goJoin"] .icon svg');const initialHeritage=document.querySelector('.heritage-premium-home-action');check(initialJoin?.dataset.pnIcon==='join'&&initialHeritage,'first paint contains final join glyph and Heritage slot');check(document.querySelector('[onclick*="goProfile"] .icon svg')?.dataset.pnIcon==='user','profile has the human silhouette glyph');check(initialHeritage.querySelector('.icon svg')?.getAttribute('data-pn-icon')==='heritage'&&initialHeritage.querySelector('.icon svg path')?.getAttribute('d')==='M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z','Heritage uses the archive shield');check(document.querySelector('[onclick*="goProfile"]')?.hasAttribute('onkeydown'),'profile action supports keyboard activation');await pause();patch();check(initialJoin===document.querySelector('[onclick*="goJoin"] .icon svg'),'join glyph is not replaced after loading');const legacyProfile=document.querySelector('[onclick*="goProfile"] .icon');legacyProfile.textContent='◉';await pause();check(legacyProfile.querySelector('svg')?.dataset.pnIcon==='user','legacy icon replacement is automatically repaired');const canonicalProfile=legacyProfile.querySelector('svg');legacyProfile.append(canonicalProfile.cloneNode(true));await pause();check(legacyProfile.childNodes.length===1&&legacyProfile.firstChild===canonicalProfile,'duplicate profile SVG is removed without replacing the good icon');check(getComputedStyle(legacyProfile,'::before').content==='none','legacy pseudo icon must never overlap the SVG');
+  STATE.view='home';renderHome();const initialJoin=document.querySelector('[onclick*="goJoin"] .icon svg');const initialHeritage=document.querySelector('.heritage-premium-home-action');check(initialJoin?.dataset.pnIcon==='join'&&initialHeritage,'first paint contains final join glyph and Heritage slot');check(document.querySelector('[onclick*="goProfile"] .icon svg')?.dataset.pnIcon==='user','profile has the human silhouette glyph');check(initialHeritage.querySelector('.icon svg')?.getAttribute('data-pn-icon')==='heritage'&&initialHeritage.querySelector('.icon svg path')?.getAttribute('d')==='M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z','Heritage uses the archive shield');check(document.querySelector('[onclick*="goProfile"]')?.hasAttribute('onkeydown'),'profile action supports keyboard activation');await pause();patch();check(initialJoin===document.querySelector('[onclick*="goJoin"] .icon svg'),'join glyph is not replaced after loading');const legacyProfile=document.querySelector('[onclick*="goProfile"] .icon');legacyProfile.textContent='◉';await pause();check(legacyProfile.querySelector('svg')?.dataset.pnIcon==='user','legacy icon replacement is automatically repaired');const canonicalProfile=legacyProfile.querySelector('svg');legacyProfile.append(canonicalProfile.cloneNode(true));await pause();check(legacyProfile.childNodes.length===1&&legacyProfile.firstChild===canonicalProfile,'duplicate profile SVG is removed without replacing the good icon');check(getComputedStyle(legacyProfile,'::before').content==='none','legacy pseudo icon must never overlap the SVG');for(const selector of ['[onclick*="goRules"]','[onclick*="goProfile"]']){const action=document.querySelector(selector),icon=action.querySelector('.icon'),svg=icon.querySelector('svg');check(icon.childNodes.length===1&&getComputedStyle(icon).backgroundImage==='none','single SVG with no icon background');check(getComputedStyle(svg).visibility==='visible'&&getComputedStyle(svg).opacity==='1','canonical icon visible');check(getComputedStyle(action,'::before').content==='none'&&getComputedStyle(action,'::after').content==='none','no action pseudo glyph');}
   const home=document.querySelector('.home-card-v10-13'),create=home?.querySelector('[onclick*="goCreate"]');
   check(home&&create&&fits(home),'home layout');
   check(getComputedStyle(home).backgroundImage==='none','no forced home scenery');check(parseFloat(getComputedStyle(home.querySelector('.home-title-spaced')).fontSize)>=36,'readable home title');check(getComputedStyle(home.querySelector('.home-title-spaced')).textAlign==='center','centered home title');check(parseFloat(getComputedStyle(create.querySelector('h3')).fontSize)>=16,'readable home action');check(create.getBoundingClientRect().width>=home.clientWidth*.8,'full-width primary action');
@@ -220,12 +220,15 @@ assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opac
 
 }
 
-assert.match(css,/igr854DoorCrossing \.88s/);assert.match(css,/igr854PosterFade \.88s/);
+assert.match(css,/igr854DoorCrossing 1\.04s/);assert.match(css,/igr854PosterFade 1\.04s/);
 
 assert.match(css,/V860 — one painted glyph/);
 assert.match(css,/casino-entry \.hplay-campaign-foot>i\{justify-self:end!important/);
 assert.match(css,/\.igr-join-actions\{display:flex!important;width:auto!important;flex:0 0 auto!important;justify-content:flex-end!important/);
-const app860=await read('app-v11.js');assert.match(app860,/if\(INTRO\.playing\)playDoorPassageCue\(\)/);assert.match(app860,/matches\?30:920\)/);
+const app860=await read('app-v11.js');assert.match(app860,/if\(INTRO\.playing\)playDoorPassageCue\(\)/);assert.match(app860,/matches\?30:1080\)/);
 
 assert.match(css,/V861 — restrained monochrome Heritage status/);
 assert.match(css,/\.heritage-premium-badge\{color:#f0f1f3!important/);
+
+assert.match(css,/V862: a single canonical SVG/);
+assert.doesNotMatch(css,/\.home-action\[onclick\*="go(?:Rules|Profile)"\]>\.icon:not\(:has/);
