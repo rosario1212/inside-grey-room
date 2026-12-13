@@ -34,7 +34,7 @@ for(const page of ['index.html','en.html']){
 }
 if(existsSync(path.join(root,'service-worker.js'))){
  const sw=read(path.join(root,'service-worker.js'));
- assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-terror-live-v694-20261115';"),
+ assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-terror-live-v694-20261115-v853-20261213';"),
   'The immutable PWA release cache must remain compatible');
  assert(sw.includes('live-cell-v12-44.js?v=v701-network-resilience-20261115'),
   'Service-worker asset list points to an old live sync client');
