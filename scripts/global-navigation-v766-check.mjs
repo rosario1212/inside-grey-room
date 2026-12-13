@@ -94,12 +94,12 @@ main=screen(['page','localplay','local-setup']);
 assert.equal(nav.currentRoute(),'local:local-setup');
 
 
-// v769: Join has one context-specific Retour and an independent Accueil.
+// V849: Join has one context-specific Retour; no redundant Accueil.
 const joinFragment=standard.slice(standard.indexOf('function renderJoin(){'),standard.indexOf('const PROFILE_TITLES',standard.indexOf('function renderJoin(){')));
-assert.equal((joinFragment.match(/class="btn ghost small igr-join-pill/g)||[]).length,2,'Exactly two navigation pills are required');
+assert.equal((joinFragment.match(/class="btn ghost small igr-join-pill/g)||[]).length,1,'Exactly one contextual navigation pill is required');
 assert(joinFragment.includes('data-igr-global-back="1"'),'Retour must follow contextual navigation');
-assert(joinFragment.includes('onclick="goHome()"'),'Accueil must always return to home');
-assert(joinFragment.includes('igr-join-actions')&&joinFragment.includes('<svg viewBox="0 0 24 24"'),'Both buttons need vector icons');
+assert(!joinFragment.includes('onclick="goHome()"'),'Join must not duplicate the contextual return');
+assert(joinFragment.includes('igr-join-actions')&&joinFragment.includes('<svg viewBox="0 0 24 24"'),'Return needs a vector icon');
 const journey=read('heritage-journey-v755.js');
 assert(journey.includes("back.removeAttribute('data-igr-global-back');back.dataset.hjReturn='1'"),'Héritage must only retarget Retour');
 assert(!journey.includes("home.textContent='← Retour'"),'Héritage cannot rewrite the Accueil action');
