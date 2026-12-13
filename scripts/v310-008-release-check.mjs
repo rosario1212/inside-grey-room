@@ -24,7 +24,7 @@ assert.match(client,/Impossible à établir actuellement/,'uncertainty must be p
 assert.doesNotMatch(client,/answer_keys|canonical_truth|private_variant|prior_alignment|score_by_variant|v300_verdict|source_ids/i,
  'Correct answers or variant truth must never be bundled');
 assert.match(sw,/investigation-008-v310\.js\?v=nine-cases-v347-20261113/,'008 PWA precache missing');
-assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-"+release+"'"),'Current PWA cache missing');
+assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-"+release+"-v853-20261213'"),'Current PWA cache missing');
 assert(worker.includes('index-latest-release.txt'),'Worker must serve active release alias');
 assert.match(client,/Comparer les registres, les accès et les contrôles indépendants/,'008 neutral factual question required');
 assert.match(client,/Distinguer les actes matériellement établis/,'008 principal-responsibility distinction required');
