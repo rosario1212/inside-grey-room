@@ -339,7 +339,7 @@
           if(wait) await new Promise(r => setTimeout(r, wait));
           if(!drawIsCurrent())return;
           finishVisual(drawCopy('TIRER','DRAW'));
-          if(STATE.room===drawRoom&&STATE.token===drawToken){ensureChoiceStatusCard();toast(drawCopy('Rôle tiré : ','Role drawn: ')+roleLabel(picked));}
+          if(STATE.room===drawRoom&&STATE.token===drawToken)ensureChoiceStatusCard(); // The selected role already confirms the draw.
           return;
         } catch(error){
           if(!drawIsCurrent())return;
