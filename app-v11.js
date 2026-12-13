@@ -1080,7 +1080,7 @@ function captureDrafts(){
  const active=document.activeElement;
  const root=byId('app');
  const panels=['.tabs-v11','.message-list','.timeline-v11'].flatMap(selector=>[...root.querySelectorAll(selector)].map((el,index)=>({selector,index,left:el.scrollLeft,top:el.scrollTop})));
- return {scope:draftScope(),lobbyNode:root.querySelector('.lobby-v11[data-igr-stable-lobby]'),fields:[...root.querySelectorAll('input[id],textarea[id],select[id]')].filter(e=>e.type!=='file').map(e=>({id:e.id,value:e.value,checked:e.checked})),focus:active?.id,start:active?.selectionStart,end:active?.selectionEnd,scroll:window.scrollY,panels};
+ return {scope:draftScope(),lobbyNode:root.querySelector?.('.lobby-v11[data-igr-stable-lobby]'),fields:[...root.querySelectorAll('input[id],textarea[id],select[id]')].filter(e=>e.type!=='file').map(e=>({id:e.id,value:e.value,checked:e.checked})),focus:active?.id,start:active?.selectionStart,end:active?.selectionEnd,scroll:window.scrollY,panels};
 }
 function restoreDrafts(draft){
  if(draft.scope!==draftScope())return;
@@ -1327,13 +1327,14 @@ function patchLobbyV844(oldLobby,html){
  const oldNotice=oldLobby.querySelector('.victory-privilege'),newNotice=fresh.querySelector('.victory-privilege');
  if(oldNotice&&newNotice){change(oldNotice,newNotice,'class');text(oldNotice.querySelector('b'),newNotice.querySelector('b'));text(oldNotice.querySelector('span'),newNotice.querySelector('span'))}
  else if(oldNotice)oldNotice.remove();else if(newNotice)oldLobby.querySelector('.role-choice-zone')?.prepend(newNotice);
- const key=node=>node.matches('.random-role-card')?'random':node.querySelector('.role-choice-card[data-role-id]')?.dataset.roleId;
+ const key=node=>node.matches('.random-role-card,.igr-random-role-cta')?'random':node.querySelector('.role-choice-card[data-role-id]')?.dataset.roleId;
  const existing=new Map([...oldGrid.children].map(n=>[key(n),n]).filter(([k])=>k));
  const wanted=new Set();
- for(const node of [...newGrid.children]){
+ const nextNodes=[...newGrid.children];
+ for(const node of nextNodes){
   const id=key(node);if(!id)continue;wanted.add(id);
   const old=existing.get(id);
-  if(!old){oldGrid.append(node);continue}
+  if(!old){const next=nextNodes.slice(nextNodes.indexOf(node)+1).map(key).map(k=>existing.get(k)).find(n=>n?.parentElement===oldGrid);oldGrid.insertBefore(node,next||null);continue}
   const a=old.matches('button')?old:old.querySelector('.role-choice-card');
   const b=node.matches('button')?node:node.querySelector('.role-choice-card');
   if(!a||!b)continue;
