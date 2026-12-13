@@ -40,8 +40,8 @@ export async function runNotificationChecks({page,read,check,css}){
    assert.equal(await enq.locator('.tabs-v11 .tab[onclick="setTab(\'channel\')"]').getAttribute('data-unread'),'2','The exact unread total remains available as structured metadata');
    assert.equal(await enq.locator('[onclick="setTab(\'investigation\')"] .igr-tab-unread').count(),0,'An investigation event without a guaranteed visible finding must not create a false unread dot');
    assert.equal(await enq.locator('.tabs-v11 .tab[onclick="setTab(\'investigation\')"]').getAttribute('data-unread'),null,'Do not attach unread metadata when no new investigation content is guaranteed visible');
-   await enq.waitForTimeout(1400);assert.equal(await enq.locator('.igr-event-alert').count(),1,'A banner is still visible after the former 1.1-second removal');
-   await enq.locator('.igr-alert-close').click();assert.equal(await enq.evaluate(()=>STATE.tab),'card','Dismiss must not navigate');
+   await enq.waitForTimeout(1400);assert.equal(await enq.locator('.igr-event-alert, #igrLiveNews').count(),0,'Ordinary messages never cover the active game');
+   assert.equal(await enq.evaluate(()=>STATE.tab),'card','Ordinary notifications must not navigate');
   });
   await check('notifications-selective-read-and-exact-navigation',async()=>{
    await enq.locator('#igrNotifyBell').click();assert.equal(await enq.locator('.igr-notification-row[aria-pressed="false"]').count(),3);
@@ -53,12 +53,19 @@ export async function runNotificationChecks({page,read,check,css}){
    assert.equal(await enq.locator('.igr-notify-count').textContent(),'');
    await enq.evaluate(()=>setTab('card'));assert.equal(await enq.locator('#privateNote').inputValue(),'Note conservée pendant la lecture des nouveautés');
    await enq.evaluate(()=>{setTab('card');for(let i=4;i<=10;i++)addEvent(i,'message')});await enq.waitForTimeout(1000);
-   await enq.locator('.igr-alert-open').filter({hasText:'Nouveaux messages · 7'}).waitFor();
+   await enq.waitForFunction(()=>document.querySelector('.igr-notify-count')?.textContent==='7');assert.equal(await enq.locator('.igr-event-alert, #igrLiveNews').count(),0,'A message burst remains nonblocking');
   });
   await check('notifications-public-dossier-and-player-isolation',async()=>{
    await suspect.evaluate(()=>IGR_COMMON_DOSSIER_V106.syncPublic(true));
    await suspect.evaluate(async()=>{publicEvents.push({id:20,event_type:'breaking_news',cycle:2,title:'Publication publique fictive',text:'Information accessible à tous.'});await IGR_COMMON_DOSSIER_V106.syncPublic(true)});
    await suspect.waitForFunction(()=>document.querySelector('.igr-notify-count')?.textContent==='1');
+   await suspect.locator('#igrLiveNews[open]').waitFor();
+   assert.equal(await suspect.locator('#igrLiveNews h2').textContent(),'Publication publique fictive');
+   assert.equal(await suspect.locator('#igrLiveNews p').textContent(),'Information accessible à tous.');
+   assert.equal(await suspect.evaluate(()=>STATE.tab),'card','News is visible without changing the current tab');
+   await suspect.locator('#igrLiveNews .igr-news-close').click();
+   await suspect.waitForFunction(()=>!document.querySelector('#igrLiveNews'));
+   assert.equal(await suspect.evaluate(()=>STATE.tab),'card','Dismissing news returns to the same game screen');
    await suspect.locator('#igrNotifyBell').click();await suspect.locator('.igr-notification-row').filter({hasText:'Publication publique fictive'}).click();
    await suspect.locator('[data-igr-event-id="20"].igr-notification-target').waitFor();
    assert.equal(await suspect.locator('[onclick="setTab(\'investigation\')"]').count(),0,'Suspects never gain the private investigation tab');
