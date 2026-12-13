@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=stable-interface-v847-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=stable-interface-v847-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=stable-interface-v848-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=stable-interface-v848-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);
 }
 console.log('PASS clean interface public-only styling, campaign mapping and versioned packaging.');
 const chrome=[process.env.CHROME_BIN,'google-chrome','chromium','chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).find(bin=>spawnSync(bin,['--version'],{encoding:'utf8',timeout:5000}).status===0);
@@ -79,7 +79,7 @@ window.addEventListener('load',()=>{
   const root=document.getElementById('app');
   STATE.view='lobby';STATE.sync={room:{scenario_id:'029',phase:'lobby'}};
   root.innerHTML='<main class="page"><div class="page-head lobby-head"><h1>Salon test</h1></div><section class="panel lobby-v11" data-igr-lobby-theme="cartel"><div class="lobby-code">QATEST</div><div class="player-line">Joueur test</div><div class="role-choice-grid"><div class="igr-role-option"><button class="role-choice-card selected" data-role-id="enqueteur" aria-pressed="true" onclick="window.qaRole=true"><span><b>Enquêteur</b><small>Interroge les suspects.</small><span class="igr50-activity">ACTIVITÉ · ★★★★☆</span></span><em>TON RÔLE</em></button><details class="igr-role-more"><summary>Lire la fiche complète</summary><p>Fiche de test</p></details></div><div class="igr-role-option"><button class="role-choice-card" data-role-id="suspect"><span><b>Suspect</b><small>Défends ta version.</small></span><em>1/3</em></button></div></div><button class="btn primary" onclick="window.qaClick=true">Lancer</button></section></main>';
-  patch();check(root.querySelector('main').dataset.pnFamily==='cartel','lobby campaign');check(fits(root.querySelector('.lobby-v11')),'lobby width');const rb=root.querySelector('.role-choice-card');check(rb.querySelector('svg.pn-icon'),'role icon');rb.click();check(window.qaRole,'role choice handler');root.querySelector('.igr-role-more summary').click();check(root.querySelector('.igr-role-more').open,'independent role details');
+  patch();check(root.querySelector('main').dataset.pnFamily==='cartel','lobby campaign');check(fits(root.querySelector('.lobby-v11')),'lobby width');const rb=root.querySelector('.role-choice-card');check(rb.querySelector('svg.pn-icon'),'role icon');rb.click();check(window.qaRole,'role choice handler');const summary=root.querySelector('.igr-role-more summary'),beforeSheet=rb.getBoundingClientRect().top;summary.click();const sheet=document.querySelector('#igr848RoleSheet[open]');check(sheet&&sheet.querySelector('.igr848-sheet-body').textContent==='Fiche de test','public role sheet opens separately');check(!root.querySelector('.igr-role-more').open&&Math.abs(rb.getBoundingClientRect().top-beforeSheet)<1,'sheet does not expand role grid');sheet.querySelector('button').click();await pause();check(!document.querySelector('#igr848RoleSheet'),'sheet closes');
   root.querySelector('.btn').click();check(window.qaClick,'original control remains usable');output.push('lobby fixture');console.info('PN TEST lobby fixture');
   if(!document.querySelector('.app')&&typeof patchLobbyV844==='function'){
    STATE.room='QA844';STATE.token='token844';STATE.hostToken='host';
@@ -131,14 +131,19 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 try{
  for(const [w,h] of [[390,844],[1366,900]]){
   // DevTools rather than --dump-dom: virtual time and app intervals can prevent the latter from exiting.
-  const profile=path.join(work,'p'+w);
-  const browser=spawn(chrome,['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--remote-debugging-port=0','--window-size='+w+','+h,'--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
-  let ws,body='';
+  let browser,port,ws,body='',startupLog='';
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  // Retry only process startup, never a failed assertion or browser interaction.
   try{
-   let port;
-   for(let i=0;i<100&&!port;i++){try{port=Number((await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0])}catch{}if(!port)await sleep(100)}
-   assert.ok(port,'Chrome debugging port unavailable');
+   for(let attempt=0;attempt<3&&!port;attempt++){
+    const profile=path.join(work,'p'+w+'-'+attempt);
+    browser=spawn(chrome,['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--remote-debugging-port=0','--window-size='+w+','+h,'--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+    browser.stderr?.on('data',buf=>{startupLog=(startupLog+buf.toString()).slice(-2500)});
+    browser.on('error',err=>{startupLog=(startupLog+String(err)).slice(-2500)});
+    for(let i=0;i<200&&!port;i++){try{port=Number((await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0])}catch{}if(!port){if(browser.exitCode!==null)break;await sleep(100)}}
+    if(!port){browser.kill('SIGKILL');await sleep(300)}
+   }
+   assert.ok(port,'Chrome debugging port unavailable after startup retries: '+startupLog);
    const pages=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
    ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
    await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
@@ -156,9 +161,7 @@ try{
    body=body.match(/<body\b[^>]*>/)?.[0]||body;
   }finally{
    if(ws)ws.close();
-   browser.kill('SIGTERM');
-   await Promise.race([new Promise(r=>browser.once('exit',r)),sleep(1500)]);
-   if(browser.exitCode===null)browser.kill('SIGKILL');
+   if(browser&&browser.exitCode===null){browser.kill('SIGTERM');await Promise.race([new Promise(r=>browser.once('exit',r)),sleep(1500)]);if(browser.exitCode===null)browser.kill('SIGKILL')}
   }
   assert.match(body,/data-pn-test="PASS"/,w+'x'+h+' '+body.slice(0,1000));
   console.log('PASS approved interface Chromium '+w+'x'+h+' canonical home template and catalogue/room fixtures: '+body.match(/data-pn-coverage="([^"]+)"/)?.[1]);

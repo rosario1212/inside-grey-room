@@ -201,22 +201,26 @@ body:has(#app .page-create-v10-13) #app::after{display:none!important}
 }
 /* The selector is monochrome until an actual collection is selected. */
 #app .page-create-v10-13 .igr-collection-choice[data-family="omerta"].is-active{
-  background:linear-gradient(115deg,#2b1218,#130e11)!important;
+  background-color:#2b1218!important;
+  background-image:linear-gradient(90deg,#2b1218f5 0%,#2b1218c9 46%,#2b121850 100%),url("assets/omerta-021-l-enveloppe.webp")!important;
   border-color:rgba(190,58,68,.72)!important;
   box-shadow:inset 3px 0 0 #c4474e!important
 }
 #app .page-create-v10-13 .igr-collection-choice[data-family="terror"].is-active{
-  background:linear-gradient(115deg,#242729,#111315)!important;
+  background-color:#242729!important;
+  background-image:linear-gradient(90deg,#242729f5 0%,#242729c9 46%,#24272950 100%),url("assets/terror-026-la-ville-tombe-v750.webp")!important;
   border-color:rgba(179,184,187,.65)!important;
   box-shadow:inset 3px 0 0 #aab0b5!important
 }
 #app .page-create-v10-13 .igr-collection-choice[data-family="cartel"].is-active{
-  background:linear-gradient(115deg,#302516,#14110c)!important;
+  background-color:#302516!important;
+  background-image:linear-gradient(90deg,#302516f5 0%,#302516c9 46%,#30251650 100%),url("assets/cartel-029-poster-v2.svg")!important;
   border-color:rgba(216,173,92,.75)!important;
   box-shadow:inset 3px 0 0 #d5af60!important
 }
 #app .page-create-v10-13 .igr-collection-choice[data-family="regime"].is-active{
-  background:linear-gradient(115deg,#1c2b37,#10151a)!important;
+  background-color:#1c2b37!important;
+  background-image:linear-gradient(90deg,#1c2b37f5 0%,#1c2b37c9 46%,#1c2b3750 100%),url("assets/regime-032-les-archives-du-palais.webp")!important;
   border-color:rgba(157,187,207,.65)!important;
   box-shadow:inset 3px 0 0 #a6bdcb!important
 }

@@ -85,6 +85,25 @@ function patch(){
  }
  for(const n of root.querySelectorAll('.private-card-v11 .private-block>h4,.private-card-v11 .private-block>summary,.private-card-v11 .igr-private-priority>b'))add(n,n.closest('.igr-private-priority')?'target':n.closest('.danger-soft,.secret-alert')?'lock':'note');
 }
+/* V848: public role details in a native dialog; the lobby grid never expands. */
+function showRoleSheet(summary){
+ const details=summary.closest('.igr-role-more'),row=details?.closest('.igr-role-option');
+ const source=details?.querySelector('p'),heading=row?.querySelector('.role-choice-card span>b');
+ if(!source||!heading||typeof HTMLDialogElement==='undefined')return false;
+ const old=document.getElementById('igr848RoleSheet');if(old){old.close();old.remove()}
+ const dialog=document.createElement('dialog');dialog.id='igr848RoleSheet';dialog.setAttribute('aria-labelledby','igr848RoleTitle');
+ const kicker=document.createElement('div');kicker.className='igr848-sheet-kicker';kicker.textContent='FICHE PUBLIQUE · RÔLE';
+ const title=document.createElement('h2');title.id='igr848RoleTitle';title.textContent=heading.textContent.trim();
+ const activity=row.querySelector('.igr50-activity');const meta=document.createElement('p');meta.className='igr848-sheet-meta';meta.textContent=activity?.textContent||'';
+ const body=document.createElement('p');body.className='igr848-sheet-body';body.textContent=source.textContent;
+ const close=document.createElement('button');close.type='button';close.textContent='Fermer';close.className='igr848-sheet-close';close.autofocus=true;
+ dialog.append(kicker,title);if(meta.textContent)dialog.append(meta);dialog.append(body,close);
+ const y=window.scrollY;document.body.append(dialog);
+ close.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
+ dialog.addEventListener('close',()=>{dialog.remove();if(summary.isConnected){summary.focus({preventScroll:true});if(Math.abs(window.scrollY-y)>1)window.scrollTo({top:y,left:0,behavior:'instant'})}},{once:true});
+ try{dialog.showModal();return true}catch(_){dialog.remove();return false}
+}
+if(typeof document!=='undefined')document.addEventListener('click',e=>{const summary=e.target.closest?.('.lobby-v11 .igr-role-more>summary');if(summary&&showRoleSheet(summary)){e.preventDefault();e.stopPropagation()}});
 window.IGR_PSYCHOLOGICAL_NOIR=Object.freeze({family,tabs,patch});
 if(typeof document==='undefined'||typeof window.addEventListener!=='function')return;
 let queued=false;

@@ -34,7 +34,7 @@
 #app .page-create-v10-13 .igr-collection-choices{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
 #app .page-create-v10-13 .igr-collection-choice{min-height:60px!important;grid-column:auto!important;overflow:hidden!important;border:1px solid #3a3d43!important;border-radius:10px!important;background:#1b1d21!important;box-shadow:none!important;padding:11px 13px!important}
 #app .page-create-v10-13 .igr-collection-choice[data-family="base"]{grid-column:1/-1!important}
-#app .page-create-v10-13 .igr-collection-choice.is-active{border-color:var(--pn-accent)!important;background:#30343b!important;box-shadow:none!important}
+#app .page-create-v10-13 .igr-collection-choice.is-active{border-color:var(--pn-accent)!important;box-shadow:none!important}
 #app .page-create-v10-13 .igr-family-name{font:650 15px/1.25 var(--pn-title)!important;letter-spacing:0!important;color:#f0f1f3!important;text-shadow:none!important}
 #app .page-create-v10-13 .igr-family-range{color:#bdc0c6!important;font-size:12px!important;letter-spacing:0!important}
 #app .page-create-v10-13 .scenario-panel-v10-13{border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important}
@@ -421,3 +421,45 @@ body:has(#app main.hplay-hub) .igr-beta-footer{margin:0!important;padding-top:2p
 #app .lobby-v11 .role-choice-zone :is(.igr-choice-status,.omerta-role-status){min-height:88px!important;box-sizing:border-box!important;align-content:center!important}
 #app .lobby-v11 .role-choice-zone :is(.igr-choice-status,.omerta-role-status) :is(strong,.igr-choice-status-title){line-height:1.35!important}
 @media(min-width:1000px) and (max-height:850px){#app .home .home-subcopy{margin-bottom:15px!important}#app .home .home-utility-links{margin-top:5px!important}}
+
+/* V848 — catalogue chrome belongs to the same near-black surface as dossiers. */
+body.igr-scenario-browser:has(#app .page-create-v10-13) #igrUniversalDock{width:min(100%,460px)!important;background:linear-gradient(0deg,#08090a 85%,#08090ae8)!important;border-top:1px solid #24272a!important;gap:12px!important;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))!important}
+body.igr-scenario-browser:has(#app .page-create-v10-13) #igrUniversalDock :is(#igrDockFilters,#igrDockHome){background:#111315!important;border-color:#36393b!important;color:#e5e6e7!important;border-radius:9px!important;height:44px!important;min-height:44px!important;max-height:44px!important}
+#app .page-create-v10-13 .igr-collection-choice[data-family="omerta"]{--v848-tint:#2b1218;--v848-edge:#b94d56;--v848-art:url("assets/omerta-021-l-enveloppe.webp")}
+#app .page-create-v10-13 .igr-collection-choice[data-family="terror"]{--v848-tint:#242729;--v848-edge:#aab0b5;--v848-art:url("assets/terror-026-la-ville-tombe-v750.webp")}
+#app .page-create-v10-13 .igr-collection-choice[data-family="cartel"]{--v848-tint:#302516;--v848-edge:#d5af60;--v848-art:url("assets/cartel-029-poster-v2.svg")}
+#app .page-create-v10-13 .igr-collection-choice[data-family="regime"]{--v848-tint:#1c2b37;--v848-edge:#a6bdcb;--v848-art:url("assets/regime-032-les-archives-du-palais.webp")}
+#app .page-create-v10-13 .igr-collection-choice:is([data-family="omerta"],[data-family="terror"],[data-family="cartel"],[data-family="regime"]):is(.is-active,[aria-pressed="true"]){background-color:var(--v848-tint)!important;background-image:linear-gradient(90deg,var(--v848-tint),color-mix(in srgb,var(--v848-tint) 65%,transparent) 55%,color-mix(in srgb,var(--v848-tint) 25%,transparent)),var(--v848-art)!important;background-size:cover!important;background-position:center 45%!important;border-color:var(--v848-edge)!important;box-shadow:inset 3px 0 var(--v848-edge)!important}
+#app main:has(#joinCode) .igr-join-actions{justify-content:flex-start!important}
+#app main:has(#joinCode) .igr-join-return{min-height:44px!important;border-radius:9px!important;letter-spacing:0!important;text-transform:none!important;font-weight:600!important}
+#app main:has(#joinCode) .igr-join-home{display:none!important}
+/* One compact row; the complete description opens outside the document flow. */
+#app .lobby-v11[data-igr-lobby-theme] .role-choice-grid>.igr-role-option{grid-template-columns:minmax(0,1fr) 78px!important;min-height:98px!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.igr-role-more{border-left:0!important;align-items:center!important;justify-content:center!important;padding:5px!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.igr-role-more>summary{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-height:44px!important;border:1px solid #414449!important;border-radius:8px!important;font-size:11px!important;padding:6px!important;color:#dedee2!important;gap:4px!important;line-height:1.25!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.igr-role-more>summary::after{display:none!important}
+#app .lobby-v11 .role-choice-zone :is(.igr-choice-status,.omerta-role-status){min-height:88px!important;height:88px!important;max-height:88px!important;overflow:hidden!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-content:center!important;gap:6px!important}
+#igr848RoleSheet{box-sizing:border-box;width:min(calc(100% - 32px),440px);max-height:80dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:24px;border:1px solid #62656b;border-radius:16px;background:#141619;color:#f0f1f2;font:400 15px/1.6 system-ui,sans-serif;box-shadow:0 16px 80px #000a}
+#igr848RoleSheet::backdrop{background:#000b;backdrop-filter:blur(3px)}
+#igr848RoleSheet .igr848-sheet-kicker{font-size:10px;letter-spacing:.13em;color:#aeb4bd;font-weight:650}
+#igr848RoleSheet h2{font:650 25px/1.2 system-ui,sans-serif;margin:9px 0 8px;color:#f3f4f5}
+#igr848RoleSheet .igr848-sheet-meta{font-size:12px;color:#d8c5a5;margin:0 0 14px}
+#igr848RoleSheet .igr848-sheet-body{font-size:15px;line-height:1.65;white-space:pre-wrap;margin:0 0 18px;color:#dddfe2}
+#igr848RoleSheet .igr848-sheet-close{width:100%;min-height:44px;border:1px solid #42464b;border-radius:9px;background:#24272b;color:white;font:600 14px system-ui;cursor:pointer}
+/* Heritage: restrained, cinematic ink rather than saturated flat cards. */
+#app main.hplay-hub .hplay-top .hplay-back{background:#121416!important;border-color:#34383c!important;border-radius:9px!important;color:#e5e6e7!important;font:600 14px/1.2 var(--pn-title)!important;padding:9px 12px!important}
+#app main.hplay-hub .hplay-hub-intro h1{font:600 clamp(30px,7vw,48px)/1.1 Georgia,serif!important;letter-spacing:.01em!important}
+#app main.hplay-hub .hplay-hub-intro p{font:400 14px/1.5 var(--pn-title)!important;color:#afb2b6!important}
+#app main.hplay-hub .hj-join-entry{width:100%!important;max-width:none!important;background:#131517!important;border-color:#3d4044!important;border-radius:9px!important;font:600 15px/1.25 var(--pn-title)!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.hplay-theme-cendres{--h847-surface:linear-gradient(100deg,#101820,#10171d 65%,#17252e);--h847-edge:#465c67;--h847-accent:#b5cedb}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.hplay-theme-kuroi{--h847-surface:linear-gradient(100deg,#160e0f,#181011 65%,#271417);--h847-edge:#633a39;--h847-accent:#dcb0a4}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.maitre-hub-card{--h847-surface:linear-gradient(100deg,#1b1814,#1b1916 65%,#282218);--h847-edge:#6e6050;--h847-accent:#d9c2a4}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card.casino-entry{--h847-surface:linear-gradient(100deg,#1b0e0f,#1c1110 65%,#2c1712);--h847-edge:#805c40;--h847-accent:#edc68a}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry){min-height:158px!important;border-radius:12px!important;grid-template-columns:minmax(84px,30%) minmax(0,1fr)!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card)>img{padding:0!important;height:156px!important;min-height:156px!important;max-height:156px!important;border-radius:10px 0 0 10px!important;object-fit:contain!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry)>.hplay-campaign-body{padding:10px 11px!important;gap:5px!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry) .hplay-campaign-body>small{font:400 12px/1.35 var(--pn-title)!important;color:#c4c4c5!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry) .hplay-campaign-foot>i{border:0!important;padding:4px 0!important;background:none!important}
+#app main.hplay-hub .igr847-progress{display:none!important}
+#app main.hplay-hub .hplay-hub-grid>button.casino-entry.hplay-campaign-card>.casino-poster{width:66px!important;max-width:calc(100% - 8px)!important;margin:4px auto!important}
+#app main.hplay-hub .hplay-hub-grid>button.casino-entry.hplay-campaign-card{min-height:158px!important}
