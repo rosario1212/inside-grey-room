@@ -30,7 +30,7 @@ window.addEventListener('load',()=>{
  setTimeout(async()=>{
  const output=[];
  const check=(x,m)=>{if(!x)throw Error(m)};
- const pause=()=>new Promise(r=>setTimeout(r,180));
+ const pause=()=>new Promise(r=>setTimeout(r,220));
  try{
   if(typeof hideIntroImmediately==='function')hideIntroImmediately();
   if(typeof SOUND!=='undefined')SOUND.enabled=false;
@@ -78,12 +78,37 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 try{
  for(const [w,h] of [[390,844],[1366,900]]){
-  const out=await new Promise((resolve,reject)=>{
-   const p=spawn(chrome,['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--window-size='+w+','+h,'--dump-dom','--virtual-time-budget=4500','--user-data-dir='+path.join(work,'p'+w),'http://127.0.0.1:'+server.address().port+'/__pn_test']);
-   let text='',err='';p.stdout.on('data',b=>text+=b);p.stderr.on('data',b=>err+=b);const timer=setTimeout(()=>{p.kill();reject(Error('Chrome timeout'))},35000);p.on('error',reject);p.on('close',code=>{clearTimeout(timer);if(code)reject(Error(err.slice(-1000)));else resolve(text)});
-  });
-  const body=out.match(/<body\b[^>]*>/)?.[0]||'';
+  // DevTools rather than --dump-dom: virtual time and app intervals can prevent the latter from exiting.
+  const profile=path.join(work,'p'+w);
+  const browser=spawn(chrome,['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--remote-debugging-port=0','--window-size='+w+','+h,'--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+  let ws,body='';
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  try{
+   let port;
+   for(let i=0;i<100&&!port;i++){try{port=Number((await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0])}catch{}if(!port)await sleep(100)}
+   assert.ok(port,'Chrome debugging port unavailable');
+   const pages=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+   ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
+   await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
+   let seq=0;const pending=new Map();
+   ws.addEventListener('message',e=>{const r=JSON.parse(e.data);const fn=pending.get(r.id);if(fn){pending.delete(r.id);fn(r)}});
+   const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method))},6000);pending.set(id,r=>{clearTimeout(timer);if(r.error)reject(Error(r.error.message));else resolve(r.result)});ws.send(JSON.stringify({id,method,params}))});
+   await call('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<700});
+   await call('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/__pn_test'});
+   for(let i=0;i<100;i++){
+    const r=await call('Runtime.evaluate',{expression:'document.body ? document.body.outerHTML.slice(0,1600) : ""',returnByValue:true});
+    body=r.result?.value||'';
+    if(/data-pn-test="(?:PASS|FAIL)"/.test(body))break;
+    await sleep(200);
+   }
+   body=body.match(/<body\b[^>]*>/)?.[0]||body;
+  }finally{
+   if(ws)ws.close();
+   browser.kill('SIGTERM');
+   await Promise.race([new Promise(r=>browser.once('exit',r)),sleep(1500)]);
+   if(browser.exitCode===null)browser.kill('SIGKILL');
+  }
   assert.match(body,/data-pn-test="PASS"/,w+'x'+h+' '+body.slice(0,1000));
   console.log('PASS Psychological Noir Chromium '+w+'x'+h+' real home/catalogue + room view fixtures: '+body.match(/data-pn-coverage="([^"]+)"/)?.[1]);
  }
-}finally{server.close();await rm(work,{recursive:true,force:true})}
+}finally{server.close();await rm(work,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(e=>console.warn('Temporary Chrome cleanup:',e.code))}
