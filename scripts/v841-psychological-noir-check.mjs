@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import {readFile,stat,mkdtemp,writeFile,rm} from 'node:fs/promises';
+import {runInNewContext} from 'node:vm';
+import {spawnSync,spawn} from 'node:child_process';
+import {createServer} from 'node:http';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+const dir=path.resolve(process.argv[2]||'dist'),read=n=>readFile(path.join(dir,n),'utf8');
+const js=await read('psychological-noir-v841.js'),css=await read('psychological-noir-v841.css');
+const window={};runInNewContext(js,{window},{timeout:2000});
+const a=window.IGR_PSYCHOLOGICAL_NOIR;
+for(const [id,f] of [['001','base'],['020','base'],['021','omerta'],['025','omerta'],['026','terror'],['028','terror'],['029','cartel'],['031','cartel'],['032','regime'],['034','regime']])assert.equal(a.family(id),f);
+for(const f of ['cendres','kuroi','maitre','casino'])assert.equal(a.family('','hplay hplay-theme-'+f),f);
+assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|private_state|setTab|innerHTML|outerHTML)\b/);
+assert.match(css,/prefers-reduced-motion/);
+for(const f of ['room','interview','court','base','omerta','cartel','terror','regime','cendres','kuroi','maitre','casino'])assert.match(await read('assets/psych-noir-'+f+'-v841.svg'),/^<svg /);
+for(const page of ['index.html','en.html']){
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=psychological-noir-v841-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=psychological-noir-v841-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);
+}
+console.log('PASS Psychological Noir public-only design, 12 original assets, campaign mapping and replacement packaging.');
+const chrome=[process.env.CHROME_BIN,'google-chrome','chromium','chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).find(bin=>spawnSync(bin,['--version'],{encoding:'utf8',timeout:5000}).status===0);
+if(!chrome){console.log('SKIP real-browser visual test: Chromium unavailable');process.exit(0)}
+const work=await mkdtemp(path.join(tmpdir(),'igr-pn-'));
+const index=await read('index.html');
+// Exercise the real, fully layered application HTML and local production assets.
+// No external network or live room changes: mock only transport in this isolated browser.
+const bootstrap='<script>window.fetch=async()=>new Response("{}",{status:503});try{Object.defineProperty(navigator,"serviceWorker",{value:undefined})}catch(_){}</script>';
+const testScript=String.raw`<script>
+window.addEventListener('load',()=>{
+ setTimeout(async()=>{
+ const output=[];
+ const check=(x,m)=>{if(!x)throw Error(m)};
+ const pause=()=>new Promise(r=>setTimeout(r,180));
+ try{
+  if(typeof hideIntroImmediately==='function')hideIntroImmediately();
+  if(typeof SOUND!=='undefined')SOUND.enabled=false;
+  const patch=()=>window.IGR_PSYCHOLOGICAL_NOIR.patch();
+  const fits=(e)=>e&&e.getBoundingClientRect().width>0&&e.scrollWidth<=e.clientWidth+5;
+  STATE.view='home';renderHome();await pause();patch();
+  const home=document.querySelector('.home-card-v10-13'),create=home?.querySelector('[onclick*="goCreate"]');
+  check(home&&create&&fits(home),'real home layout');
+  check(getComputedStyle(home).backgroundImage.includes('psych-noir-room-v841.svg'),'home artwork actually applied');
+  check(create.querySelector('svg.pn-icon'),'home action icon');
+  check(create.getBoundingClientRect().height>=42,'home touch target');
+  output.push('home');
+  create.click();await pause();patch();
+  const cat=document.querySelector('.page-create-v10-13');
+  check(cat&&fits(cat),'real catalogue');
+  check(cat.querySelector('.igr-collection-choice[data-family="base"]'),'collection navigation');
+  check(getComputedStyle(cat.querySelector('.igr-collection-choice[data-family="base"]')).backgroundImage.includes('psych-noir-base'),'catalog art');
+  output.push('catalogue');
+  // Isolated, representative authorized DOM for room-dependent views; original markup and handlers remain unchanged.
+  const root=document.getElementById('app');
+  STATE.view='lobby';STATE.sync={room:{scenario_id:'029',phase:'lobby'}};
+  root.innerHTML='<main class="page"><div class="page-head lobby-head"><h1>Salon test</h1></div><section class="panel lobby-v11"><div class="lobby-code">QATEST</div><div class="player-line">Joueur test</div><button class="btn primary" onclick="window.qaClick=true">Lancer</button></section></main>';
+  patch();check(root.querySelector('main').dataset.pnFamily==='cartel','lobby campaign');check(fits(root.querySelector('.lobby-v11')),'lobby width');
+  root.querySelector('.btn').click();check(window.qaClick,'original control remains usable');output.push('lobby fixture');
+  STATE.view='role';root.innerHTML='<main class="page"><section class="role-card-v11"><div class="private-card-v11"><header class="igr-private-heading"><h2>Enquêteur</h2></header><div class="private-block danger-soft"><h4>Secret</h4><p>Texte de test autorisé</p></div><div class="igr-private-priority"><b>Objectif</b></div></div></section></main>';
+  patch();check(root.querySelector('.danger-soft .pn-icon'),'private icon');check(fits(root.querySelector('.private-card-v11')),'private card width');output.push('private fixture');
+  STATE.view='game';STATE.sync.room.phase='interrogation';
+  root.innerHTML='<main class="page game-v11"><div class="game-head-v11"><h1>Dossier test</h1></div><div class="phase-strip"><span class="phase-clock">00:29</span></div><div id="igr835Spotlight"><div class="igr835-eyebrow">Interrogatoire</div><strong class="igr835-focus-names">Suspect B</strong></div><details id="igr830InterviewEvidence"><summary>Présenter une preuve · 1/2</summary></details><div class="tabs-v11 igr838-ready igr838-nav" style="--igr838-count:4"><button data-view="card" class="tab igr838-main-tab">Ma fiche</button><button data-view="cycle" class="tab igr838-main-tab">Actions</button><button data-view="investigation" class="tab igr838-main-tab">Preuves</button><button class="igr838-more-btn">Plus</button></div></main>';
+  patch();patch();check(root.querySelector('main').dataset.pnUrgent==='true','urgent clock');check(root.querySelectorAll('[data-view=card] svg').length===1,'idempotent icons');check(fits(root.querySelector('.tabs-v11')),'navigation overflow');check(root.querySelector('#igr830InterviewEvidence summary svg'),'evidence control');output.push('interview fixture');
+  STATE.sync.room.phase='final_suspect_defenses';root.innerHTML='<main class="page game-v11"><section class="igr52-page"><div class="igr52-flow"><span class="on">Tribunal</span><span>Vote secret</span></div><article class="igr52-card"><h3>Dernier mot</h3><button>Confirmer</button></article></section></main>';
+  patch();check(getComputedStyle(root.querySelector('.igr52-page')).backgroundImage.includes('psych-noir-court'),'court art');check(fits(root.querySelector('.igr52-page')),'court width');output.push('court fixture');
+  document.body.setAttribute('data-pn-test','PASS');document.body.setAttribute('data-pn-coverage',output.join(','));
+ }catch(e){document.body.setAttribute('data-pn-test','FAIL');document.body.setAttribute('data-pn-error',String(e));document.body.setAttribute('data-pn-coverage',output.join(','))}
+ },300);
+});
+</script>`;
+const html=index.replace('<head>','<head>'+bootstrap).replace('</body>',testScript+'</body>');
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.json':'application/json'};
+const server=createServer(async(req,res)=>{
+ try{const n=new URL(req.url,'http://localhost').pathname;if(n==='/__pn_test'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html)}
+ const f=path.resolve(dir,'.'+n);if(!f.startsWith(dir+path.sep)){res.statusCode=404;return res.end()}
+ const buf=await readFile(f);res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');res.end(buf)
+ }catch{res.statusCode=404;res.end()}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+try{
+ for(const [w,h] of [[390,844],[1366,900]]){
+  const out=await new Promise((resolve,reject)=>{
+   const p=spawn(chrome,['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--window-size='+w+','+h,'--dump-dom','--virtual-time-budget=4500','--user-data-dir='+path.join(work,'p'+w),'http://127.0.0.1:'+server.address().port+'/__pn_test']);
+   let text='',err='';p.stdout.on('data',b=>text+=b);p.stderr.on('data',b=>err+=b);const timer=setTimeout(()=>{p.kill();reject(Error('Chrome timeout'))},35000);p.on('error',reject);p.on('close',code=>{clearTimeout(timer);if(code)reject(Error(err.slice(-1000)));else resolve(text)});
+  });
+  const body=out.match(/<body\b[^>]*>/)?.[0]||'';
+  assert.match(body,/data-pn-test="PASS"/,w+'x'+h+' '+body.slice(0,1000));
+  console.log('PASS Psychological Noir Chromium '+w+'x'+h+' real home/catalogue + room view fixtures: '+body.match(/data-pn-coverage="([^"]+)"/)?.[1]);
+ }
+}finally{server.close();await rm(work,{recursive:true,force:true})}
