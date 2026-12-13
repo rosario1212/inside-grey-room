@@ -253,24 +253,29 @@ const interviewQA=spawnSync(process.execPath,['scripts/v830-interview-evidence-c
 if(interviewQA.status!==0)throw new Error(interviewQA.stderr);
 console.log(interviewQA.stdout.trim());
 
-// Noir Premium: final visual layer; original gameplay and theme renderers remain authoritative.
-const noirVersion='noir-premium-v840-20261213';
-const noirAssets=['noir-premium-v840.css','noir-premium-v840.js'];
-for(const asset of noirAssets)await copyFile(path.join(root,asset),path.join(target,asset));
+
+// Psychological Noir replaces v840 (not an accumulating override).
+const pnVersion='psychological-noir-v841-20261213';
+const pnAssets=['psychological-noir-v841.css','psychological-noir-v841.js'];
+const pnArt=['room','interview','court','base','omerta','cartel','terror','regime','cendres','kuroi','maitre','casino'].map(x=>'assets/psych-noir-'+x+'-v841.svg');
+for(const asset of [...pnAssets,...pnArt])await copyFile(path.join(root,asset),path.join(target,asset));
 for(const page of ['index.html','en.html']){
  const file=path.join(target,page);let html=await readFile(file,'utf8');
- html=html.replace('</head>','  <link rel="stylesheet" href="'+noirAssets[0]+'?v='+noirVersion+'">\n</head>');
- html=html.replace('</body>','  <script src="'+noirAssets[1]+'?v='+noirVersion+'"></script>\n</body>');
+ html=html.replace(/<link[^>]*href="noir-premium-v840\.css[^"]*"[^>]*>/g,'').replace(/<script[^>]*src="noir-premium-v840\.js[^"]*"[^>]*><\/script>/g,'');
+ html=html.replace('</head>','  <link rel="stylesheet" href="'+pnAssets[0]+'?v='+pnVersion+'">\n</head>');
+ html=html.replace('</body>','  <script src="'+pnAssets[1]+'?v='+pnVersion+'"></script>\n</body>');
  await writeFile(file,html,'utf8');
 }
 try{
  const file=path.join(target,'service-worker.js');let sw=await readFile(file,'utf8');
- for(const asset of noirAssets){
-  sw=sw.split('\n').filter(line=>!line.includes('/'+asset+'?v=')).join('\n');
-  sw=sw.replace('const SHELL=[',"const SHELL=[\n  '/"+asset+"?v="+noirVersion+"',");
+ sw=sw.split('\n').filter(line=>!line.includes('/noir-premium-v840.')).join('\n');
+ for(const asset of [...pnAssets,...pnArt]){
+  sw=sw.split('\n').filter(line=>!line.includes('/'+asset)).join('\n');
+  const url='/'+asset+(asset.startsWith('assets/')?'':'?v='+pnVersion);
+  sw=sw.replace('const SHELL=[',"const SHELL=[\n  '"+url+"',");
  }
  await writeFile(file,sw,'utf8');
 }catch(error){if(error?.code!=='ENOENT')throw error}
-const noirQA=spawnSync(process.execPath,['scripts/v840-noir-premium-check.mjs',target],{encoding:'utf8'});
-if(noirQA.status!==0)throw new Error(noirQA.stderr);
-console.log(noirQA.stdout.trim());
+const pnQA=spawnSync(process.execPath,['scripts/v841-psychological-noir-check.mjs',target],{encoding:'utf8'});
+if(pnQA.status!==0)throw new Error(pnQA.stderr);
+console.log(pnQA.stdout.trim());
