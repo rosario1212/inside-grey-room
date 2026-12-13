@@ -589,10 +589,8 @@ try{
       await page.addScriptTag({content:`(()=>{
         const copy=()=>({title:'MODE HÉRITAGE',subtitle:'Campagnes persistantes · accès premium',premium:'PREMIUM',tester:'TESTEURS'});
         ${premiumCardRenderer}
-        const card=document.createElement('div');
-        card.className='home-action heritage-premium-home-action';card.setAttribute('role','button');card.tabIndex=0;
+        const card=document.querySelector('.heritage-premium-home-action');
         renderCard(card,{active:true,level:'tester'});
-        document.querySelector('.home-actions .primary').insertAdjacentElement('afterend',card);
       })();`});
       if(width>900&&height>500){
         await page.locator('.hero-image-home picture img').evaluate(img=>img.decode());
@@ -624,6 +622,24 @@ try{
     });
   }
 
+  // V853: the home destinations and their position must survive asynchronous decoration.
+  for(const locale of ['fr','en'])for(const resume of [false,true]){
+    await check('v853-home-first-paint-'+locale+'-'+resume,async()=>{
+      await page.setViewportSize({width:390,height:844});
+      await page.setContent(`<!doctype html><html><head><style>${css}</style></head><body><div id="app">${homeHtml(resume)}</div></body></html>`);
+      const before=await page.evaluate(()=>{const j=document.querySelector('[onclick*="goJoin"]');const r=j.getBoundingClientRect();window.originalJoin=j;window.originalIcon=j.querySelector('svg');return {x:r.x,y:r.y,width:r.width,height:r.height}});
+      await page.addScriptTag({content:`var STATE={view:'home',sync:null};window.IGR_LOCALE='${locale}';`});
+      await page.addScriptTag({content:polishController});
+      await page.addScriptTag({content:await read('locale-runtime-v12-23.js')});
+      await page.addScriptTag({content:await read('psychological-noir-v841.js')});
+      await page.evaluate(()=>window.IGR_PSYCHOLOGICAL_NOIR.patch());
+      const after=await page.evaluate(()=>{const j=document.querySelector('[onclick*="goJoin"]');const r=j.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,same:j===window.originalJoin&&j.querySelector('svg')===window.originalIcon,kind:j.querySelector('svg').dataset.pnIcon,label:j.querySelector('h3').textContent,heritage:document.querySelectorAll('.heritage-premium-home-action').length}});
+      assert(after.same&&after.kind==='join','Join stays the same DOM node and icon');
+      assert.equal(after.label,locale==='en'?'Join a game':'Rejoindre une partie');
+      assert.equal(after.heritage,1);
+      assert(Math.abs(after.y-before.y)<2&&Math.abs(after.x-before.x)<2,'Join must not jump after startup decoration');
+    });
+  }
   // V852: execute the real public tree renderer, without backend or hidden facts.
   const crimsonSource=await read('omerta-polish-v12.js');
   const publicStart=crimsonSource.indexOf('window.igrOmertaPublicFamilyTree=function('),publicEnd=crimsonSource.indexOf('// No scenario copy mutation:',publicStart);
@@ -634,8 +650,14 @@ try{
     await check('v852-crimson-tree-'+width,async()=>{
       await page.setViewportSize({width,height});
       await page.setContent(`<!doctype html><html><head><style>${css}</style></head><body><button id="opener">Ouvrir</button></body></html>`);
-      await page.addScriptTag({content:`var isOmerta=id=>/^02[1-5]$/.test(id),currentScenario=()=> '022',campaignState=()=>({dossiers:{'021':true}}),h=s=>String(s),dossierProgress=()=>'',statusLabel=()=>'',familyNode=()=>'';${crimsonSource.slice(publicStart,publicEnd)}${crimsonSource.slice(drawStart,modalEnd)};document.querySelector('#opener').focus();window.igrOmertaOpenFamilyTree();`});
+      await page.addScriptTag({content:`var STATE={view:'lobby',sync:{room:{scenario_id:'022'}}},isOmerta=id=>/^02[1-5]$/.test(id),currentScenario=()=> '022',campaignState=()=>({dossiers:{'021':true}}),h=s=>String(s),dossierProgress=()=>'',statusLabel=()=>'',familyNode=()=>'';${crimsonSource.slice(publicStart,publicEnd)}${crimsonSource.slice(drawStart,modalEnd)};document.querySelector('#opener').focus();`});
+      // Execute the actual legacy hotfix after the canonical renderer, as in production.
+      await page.addScriptTag({content:await read('omerta-hotfix-v12.js')});
+      await page.addScriptTag({content:await read('role-tree-polish-v12-29.js')});
+      await page.addScriptTag({content:await read('omerta-v12-30.js')});
+      await page.evaluate(()=>window.igrOmertaOpenFamilyTree());
       assert.equal(await page.locator('.igr852-node').count(),7);
+      assert.equal(await page.locator('.omerta-family-node').count(),0,'Legacy renderer must not replace Crimson Bureau');
       assert.equal(await page.locator('.igr852-index [aria-current]').innerText(),'022');
       assert.equal(await page.locator('.igr852-index .igr852-completed').innerText(),'021');
       const result=await page.evaluate(()=>{

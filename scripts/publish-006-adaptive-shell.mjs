@@ -9,6 +9,7 @@ const tag='terror-live-v694-20261115';
 const crisisCssPath='/terror-crisis-v696.css?v=terror-carbon-v697-20261115';
 const crisisHtmlStyle=/terror-crisis-v696\.css\?v=[^"'<>\s]+/g;
 const appName='app-v11-'+tag+'.js';
+const uiRevision='v853-20261213';
 const appSource=await readFile(path.join(dest,'app-v11.js'),'utf8');
 assert(appSource.includes('investigation_006_adaptive'),'Scenario 006 adaptive UI missing');
 assert(appSource.includes('igr_v650_case_quiz_get') && appSource.includes('igr_v650_case_quiz_submit'),
@@ -69,7 +70,7 @@ for(const page of ['index.html','en.html']){
  assert(html.includes('investigation-deep-v286.js?v=nine-cases-v347-20261113'),'Five-case questionnaire not present in entrypoint');
 }
  if(page==='index.html')assert(/app-v11\.js\?v=[^"'<>\s]+/.test(html),'Current app script reference missing');
- html=html.replace(/app-v11\.js\?v=[^"'<>\s]+/,appName+'?v='+tag);
+ html=html.replace(/app-v11\.js\?v=[^"'<>\s]+/,appName+'?v='+tag+'&ui='+uiRevision);
  await writeFile(file,html,'utf8');
  await writeFile(path.join(dest,page.replace('.html','-'+tag+'.txt')),html,'utf8');
  // Stable internal shell alias: the Worker never needs to guess a build tag.
@@ -78,7 +79,7 @@ for(const page of ['index.html','en.html']){
 const swFile=path.join(dest,'service-worker.js');
 let sw=await readFile(swFile,'utf8');
 sw=sw.replace(/\/terror-crisis-v696\.css\?v=[^"'\s,]+/g,crisisCssPath);
-const newCachePath='/'+appName+'?v='+tag;
+const newCachePath='/'+appName+'?v='+tag+'&ui='+uiRevision;
 if(!sw.includes(crisisCssPath)){
  assert(sw.includes('const SHELL=['),'PWA manifest missing for TERREUR visuals');
  sw=sw.replace('const SHELL=[',`const SHELL=[\n  '${crisisCssPath}',`);
@@ -118,7 +119,7 @@ for(const asset of ['/terror-command-v694.js?v=terror-live-v694-20261115','/terr
   sw=sw.replace('const SHELL=[',`const SHELL=[\n  '${asset}',`);
  }
 }
-sw=sw.replace(/const CACHE='[^']+'/,"const CACHE='igr-santoro-display-audit-20261108-"+tag+"'");
-assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-"+tag+"'"),'PWA must preserve immutable app release cache while versioning the CSS URL');
+sw=sw.replace(/const CACHE='[^']+'/,"const CACHE='igr-santoro-display-audit-20261108-"+tag+"-"+uiRevision+"'");
+assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-"+tag+"-"+uiRevision+"'"),'PWA must preserve immutable app release cache while versioning the CSS URL');
 await writeFile(swFile,sw,'utf8');
 console.log('Scenario 006 immutable app and homepage published:',tag);

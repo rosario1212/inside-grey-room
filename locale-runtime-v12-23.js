@@ -18,16 +18,13 @@
     if(!isEN()||STATE?.view!=='home')return;
     const root=document.querySelector('.home-card');if(!root)return;
     setText(root.querySelector('.home-subcopy'),'Psychological thriller');
-    const resume=root.querySelector('.home-actions > .btn.primary.block, .home-actions-v10-13 > .btn.primary.block');
-    if(resume)setText(resume,'Resume my room');
-    const actions=[...root.querySelectorAll('.home-action')];
-    const copy=[
-      ['Create a game','Choose a case.'],
-      ['Join a game','Enter a room code.'],
-      ['Game rules','Flow, roles and end of game.'],
-      ['Profile','Photo, nickname and progress.']
-    ];
-    actions.forEach((action,i)=>{if(!copy[i])return;setText(action.querySelector('h3'),copy[i][0]);setText(action.querySelector('p'),copy[i][1])});
+    const resume=root.querySelector('.home-actions > .igr843-resume');
+    const label=resume?.lastChild;if(label?.nodeType===3&&!resume.hasAttribute('aria-busy')&&label.nodeValue!=='Resume my room')label.nodeValue='Resume my room';
+    const copy={goCreate:['Create a game','Choose a case.'],goJoin:['Join a game','Enter a room code.'],goRules:['Game rules','Flow, roles and end of game.'],goProfile:['Profile','Photo, nickname and progress.']};
+    for(const [handler,labels] of Object.entries(copy)){
+      const action=root.querySelector('.home-action[onclick*="'+handler+'("]');
+      setText(action?.querySelector('h3'),labels[0]);setText(action?.querySelector('p'),labels[1]);
+    }
     const utility=[...root.querySelectorAll('.home-utility-links button')];
     setText(utility[0],'⚙ Settings');setText(utility[1],'Privacy · Security');
   }

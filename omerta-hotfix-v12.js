@@ -80,7 +80,9 @@
     const roots=children.__root__||tree.filter(n=>!n.parent);
     return `<div class="omerta-org-scroll"><div class="omerta-org-tree"><ul class="omerta-org-root">${roots.map(n=>renderNode(n,statuses,children)).join('')}</ul></div></div>${santoro?'<p class="omerta-tree-public-note">Structure des rangs de la Famiglia. Les identités, les relations individuelles et les secrets restent dans les fiches privées.</p>':'<div class="omerta-tree-legend"><span><i></i>Actif</span><span><i class="protected"></i>Protégé</span><span><i class="dead"></i>Mort</span></div>'}`;
   }
+  const canonicalTree=window.igrOmertaOpenFamilyTree;
   window.igrOmertaOpenFamilyTree=function(){
+    if(isOmerta(currentId())&&typeof canonicalTree==='function')return canonicalTree.apply(this,arguments);
     document.querySelector('.omerta-tree-modal')?.remove();
     const id=currentId(),modal=document.createElement('div');modal.className='modal omerta-tree-modal';
     modal.innerHTML=`<div class="modal-box omerta-tree-box"><div class="omerta-eyebrow">OMERTÀ · DOSSIER DE FAMILLE</div><div class="omerta-tree-head"><div><h2>Arbre de la Famiglia</h2><p>Le sang, le rang et les conséquences ne sont pas la même chose.</p></div><div class="omerta-dossier-progress">${progress()}</div></div>${treeHtml()}<div class="omerta-tree-current"><span>DOSSIER SÉLECTIONNÉ</span><b>${esc(id||'—')}</b></div><div class="modal-actions"><button class="btn ghost" onclick="this.closest('.modal').remove()">Fermer</button></div></div>`;

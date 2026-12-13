@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v852-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v852-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v852-20261213/);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v853-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v853-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v853-20261213/);
 }
 const family=await read('omerta-polish-v12.js');
 const treeStart=family.indexOf('window.igrOmertaPublicFamilyTree=function('),treeEnd=family.indexOf('// No scenario copy mutation:',treeStart);
@@ -77,11 +77,11 @@ window.addEventListener('load',()=>{
   if(typeof SOUND!=='undefined')SOUND.enabled=false;
   const patch=()=>window.IGR_PSYCHOLOGICAL_NOIR.patch();
   const fits=(e)=>e&&e.getBoundingClientRect().width>0&&e.scrollWidth<=e.clientWidth+5;
-  STATE.view='home';renderHome();await pause();patch();
+  STATE.view='home';renderHome();const initialJoin=document.querySelector('[onclick*="goJoin"] .icon svg');const initialHeritage=document.querySelector('.heritage-premium-home-action');check(initialJoin?.dataset.pnIcon==='join'&&initialHeritage,'first paint contains final join glyph and Heritage slot');await pause();patch();check(initialJoin===document.querySelector('[onclick*="goJoin"] .icon svg'),'join glyph is not replaced after loading');
   const home=document.querySelector('.home-card-v10-13'),create=home?.querySelector('[onclick*="goCreate"]');
   check(home&&create&&fits(home),'home layout');
   check(getComputedStyle(home).backgroundImage==='none','no forced home scenery');check(parseFloat(getComputedStyle(home.querySelector('.home-title-spaced')).fontSize)>=36,'readable home title');check(getComputedStyle(home.querySelector('.home-title-spaced')).textAlign==='center','centered home title');check(parseFloat(getComputedStyle(create.querySelector('h3')).fontSize)>=16,'readable home action');check(create.getBoundingClientRect().width>=home.clientWidth*.8,'full-width primary action');
-  check(create.querySelector('svg.pn-icon'),'home action icon');check(home.querySelector('.igr843-resume>svg'),'resume icon');check(home.querySelectorAll('.home-action .icon svg').length===4,'all home action icons');check(create.querySelector('svg').getBoundingClientRect().width>=28,'large home action glyph');
+  check(create.querySelector('svg.pn-icon'),'home action icon');check(home.querySelector('.igr843-resume>svg'),'resume icon');check(home.querySelectorAll('.home-action .icon svg').length===5,'all home action icons');check(create.querySelector('svg').getBoundingClientRect().width>=28,'large home action glyph');
   check(create.getBoundingClientRect().height>=42,'home touch target');const resume=home.querySelector('.igr843-resume');check(resume&&!resume.classList.contains('primary'),'resume is not a competing primary action');check(getComputedStyle(create).backgroundImage.includes('112, 33, 39'),'create remains red with saved session');check(getComputedStyle(resume).backgroundColor==='rgb(29, 24, 26)','resume surface is dark');
   output.push('home');console.info('PN TEST home');
   create.click();await pause();patch();

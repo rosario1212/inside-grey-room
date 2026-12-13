@@ -726,3 +726,10 @@ body .modal-box .settings-grid .sound-check input:checked+span{background:#8b283
 #app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card .hplay-campaign-body>em{letter-spacing:.16em!important}
 
 .igr852-crimson .igr852-index>span.igr852-completed:not([aria-current]){border-color:#8a3947;color:#d8969f;box-shadow:inset 0 -2px #8a3947}
+
+/* V853: actual settings renderer and first-paint home stability. */
+body .igr-settings-modal .igr-audio-row input[type=range]{accent-color:#bb4656!important}
+body .igr-settings-modal .igr-audio-row input[type=range]::-webkit-slider-thumb{background:#e0b5bd!important;border-color:#8a3542!important}
+body .igr-settings-modal .igr-audio-row input[type=range]::-moz-range-thumb{background:#e0b5bd!important;border-color:#8a3542!important}
+body .igr-settings-modal .igr-settings-switch input:checked+span{background:#8b2838!important}
+#app .home .home-actions .igr-home-join>.icon>svg.pn-icon{display:block!important;flex:none!important}

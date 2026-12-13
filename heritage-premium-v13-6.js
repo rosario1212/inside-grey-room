@@ -15,8 +15,8 @@
   const nativeBuild=()=>window.IGR_NATIVE_STORE_BUILD===true||location.hostname==='insidegreyroom.local'||location.protocol==='capacitor:';
   const heritagePrice=()=>window.IGR_STORE_COMMERCE?.displayPrice?.('heritage')||window.IGR_STORE_CATALOG?.product?.('heritage')?.fallbackPrice||'CHF 15.–';
   const copy=()=>fr()?{
-    title:'Héritage',
-    subtitle:'Licence hôte · 15 CHF · campagnes persistantes',
+    title:'MODE HÉRITAGE',
+    subtitle:'Campagnes persistantes · accès premium',
     premium:'PREMIUM',
     checking:'VÉRIFICATION…',
     locked:'ACCÈS LIMITÉ',
@@ -26,7 +26,7 @@
     modalTitle:'HÉRITAGE est en accès limité',
     modalBody:'Ce mode premium contient des campagnes persistantes dont les décisions et les conséquences se transmettent d’un dossier au suivant.',
     modalOwned:'Licence hôte HÉRITAGE active. Les invités rejoignent gratuitement les cellules créées avec cette licence.',
-    modalLocked:'Ce profil ne possède pas encore la licence hôte HÉRITAGE.',
+    modalLocked:'Licence hôte · 15 CHF · Ce profil ne possède pas encore la licence HÉRITAGE.',
     details:'3 campagnes · 15 dossiers · progression persistante',
     close:'Fermer',
     profile:'Voir mon profil',
@@ -34,8 +34,8 @@
     retry:'Revérifier l’accès',
     codeUnavailable:'Le module de code d’accès n’a pas pu être chargé. Recharge la page puis réessaie.'
   }:{
-    title:'Heritage',
-    subtitle:'Host licence · CHF 15 · persistent campaigns',
+    title:'HERITAGE MODE',
+    subtitle:'Persistent campaigns · premium access',
     premium:'PREMIUM',
     checking:'CHECKING…',
     locked:'LIMITED ACCESS',
@@ -45,7 +45,7 @@
     modalTitle:'HERITAGE has limited access',
     modalBody:'This premium mode contains persistent campaigns where decisions and consequences carry from one case to the next.',
     modalOwned:'HERITAGE host licence active. Guests can join rooms created with this licence for free.',
-    modalLocked:'This profile does not own the HERITAGE host licence yet.',
+    modalLocked:'Host licence · CHF 15 · This profile does not own the HERITAGE licence yet.',
     details:'3 campaigns · 15 cases · persistent progress',
     close:'Close',
     profile:'View my profile',
@@ -91,7 +91,7 @@
 
   function homeActions(){return document.querySelector('.home-actions-v10-13,.home-actions')}
   function createCard(actions){
-    const create=[...actions.querySelectorAll('.home-action')].find(el=>/créer une partie|create a game/i.test(el.textContent||''))||actions.querySelector('.home-action');
+    const create=actions.querySelector('.home-action[onclick*="goCreate("]');
     if(!create)return null;
     let card=actions.querySelector('.heritage-premium-home-action');
     if(!card){
@@ -102,6 +102,9 @@
       card.tabIndex=0;
       card.setAttribute('aria-haspopup','dialog');
       create.insertAdjacentElement('afterend',card);
+    }
+    if(!card._igr853Bound){
+      card._igr853Bound=true;
       card.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();openFromCard()});
       card.addEventListener('keydown',event=>{
         if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openFromCard()}

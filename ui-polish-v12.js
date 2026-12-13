@@ -110,7 +110,6 @@
   const baseCompleteIntro=window.completeIntroEntry;
   if(typeof baseCompleteIntro==='function')window.completeIntroEntry=function(...args){
     lockLocal();
-    try{STATE.view='home';renderHome()}catch(_){}
     const result=baseCompleteIntro.apply(this,args);queueMicrotask(()=>patchUI(document));return result;
   };
   for(const name of ['goHome','goCreate','goJoin','goRules','goProfile']){
@@ -186,6 +185,6 @@
   }
 
   applyRoleLocale();
-  try{STATE.view='home';renderHome()}catch(_){}
+  // Startup owns navigation; do not repaint an already mounted room or home.
   patchUI(document);
 })();
