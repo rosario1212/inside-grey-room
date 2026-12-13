@@ -752,41 +752,40 @@ body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clam
 .igr852-crimson .igr852-note{color:#d2c3c9;font-size:12px}
 @media(max-width:350px){.igr852-crimson .igr852-node small{font-size:10px}.igr852-crimson .igr852-level{font-size:9px}}
 
-/* V864 — enter the actual illuminated aperture, not the dark door leaf.
-   The photograph remains the only scene: no artificial white plane or intermediate gray fade.
-   Portrait artwork is enlarged 112%, hence its aperture is at x=40%; other frames use 41%. */
-#introGate.intro-gate-v18 .intro-poster-frame .intro-door-scene-v20{
- --igr864-target-x:41%;--igr864-target-y:46%;--igr864-dx:9%;--igr864-dy:4%;
+/* V866 — one brief light passage, rather than a magnification of a still photo.
+   The illuminated slit expands laterally and the original doorway moves only slightly.
+   The gate and light use one shared duration; no separate white holding screen. */
+@keyframes igr866DoorPassage{
+ from{transform:translate3d(0,0,0) scale(1)}
+ to{transform:translate3d(2%,0,0) scale(1.18)}
 }
-@media(max-width:700px) and (orientation:portrait){
- #introGate.intro-gate-v18 .intro-poster-frame .intro-door-scene-v20{--igr864-target-x:40%;--igr864-dx:10%}
+@keyframes igr866DoorFlash{
+ 0%{opacity:0;transform:scale3d(.035,1,1)}
+ 16%{opacity:.22;transform:scale3d(.10,1,1)}
+ 55%{opacity:.91;transform:scale3d(1.25,1,1)}
+ 100%{opacity:.91;transform:scale3d(2.4,1,1)}
 }
-/* V865: one interpolated camera path, not a succession of zoom steps. */
-@keyframes igr865DoorPassage{
- from{transform:translate(0,0) scale(1)}
- to{transform:translate(var(--igr864-dx),var(--igr864-dy)) scale(16)}
-}
-@keyframes igr865DoorReveal{
- 0%,70%{opacity:1}
+@keyframes igr866DoorReveal{
+ 0%,55%{opacity:1}
  100%{opacity:0}
 }
 #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20{
- animation:igr865DoorPassage .88s cubic-bezier(.58,.02,.83,.53) both!important;
- transform-origin:var(--igr864-target-x) var(--igr864-target-y)!important;
- will-change:transform;
+ animation:igr866DoorPassage .50s cubic-bezier(.22,.65,.35,1) both!important;
+ transform-origin:40% 46%!important;will-change:transform;
 }
 #introGate.intro-gate-v18.opening .intro-poster-frame{animation:none!important;opacity:1!important}
 #introGate.intro-gate-v18.opening.igr865-ready:not(.done){
- animation:igr865DoorReveal .88s linear both!important;
+ animation:igr866DoorReveal .50s cubic-bezier(.30,.05,.55,1) both!important;
  transition:none!important;
 }
 #introGate.intro-gate-v18.opening:not(.boot-waiting) .intro-whiteout{
- display:none!important;opacity:0!important;animation:none!important;
+ display:block!important;position:absolute!important;inset:0!important;
+ background:linear-gradient(90deg,#bfc6c9 0%,#e8ebeb 23%,#f0f1ed 40%,#e2e6e5 62%,#bfc6c9 100%)!important;
+ transform-origin:40% 50%!important;mix-blend-mode:normal!important;
+ animation:igr866DoorFlash .50s cubic-bezier(.25,.60,.40,1) both!important;
+ will-change:transform,opacity;pointer-events:none!important;
 }
-#introGate.intro-gate-v18.done{
- animation:none!important;
- transition:opacity .16s ease-out,visibility 0s linear .16s!important;
-}
+#introGate.intro-gate-v18.done{animation:none!important;transition:opacity .12s ease-out,visibility 0s linear .12s!important}
 #introGate.intro-gate-v18.done.igr865-ready{transition:none!important}
 #introGate.intro-gate-v18.boot-waiting .intro-whiteout{
  display:block!important;opacity:1!important;animation:none!important;
@@ -800,6 +799,7 @@ body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clam
 html:lang(en) #introGate.intro-gate-v18.boot-waiting::after{content:"OPENING THE ROOM…"}
 @media(prefers-reduced-motion:reduce){
  #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20{animation:none!important;transform:none!important}
+ #introGate.intro-gate-v18.opening:not(.boot-waiting) .intro-whiteout{display:none!important;animation:none!important}
  #introGate.intro-gate-v18.done{transition:none!important}
  #introGate.intro-gate-v18.opening.igr865-ready:not(.done){animation:none!important}
 }
@@ -900,6 +900,6 @@ body:has(#app :is(.home,.page-create-v10-13,.lobby-v11)) #audioWakePrompt{displa
 }
 
 /* V865: return to the catalogue at its final scroll position before painting. */
-@keyframes igr865CatalogueArrival{from{opacity:.45}to{opacity:1}}
-@media(prefers-reduced-motion:no-preference){#app .page-create-v10-13.igr865-catalogue-arrival{animation:igr865CatalogueArrival .15s ease-out both!important}}
+@keyframes igr865CatalogueArrival{from{opacity:.92}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){#app .page-create-v10-13.igr865-catalogue-arrival{animation:igr865CatalogueArrival .09s ease-out both!important}}
 html.igr865-catalogue-return,html.igr865-catalogue-return body{scroll-behavior:auto!important;overflow-anchor:none!important}
