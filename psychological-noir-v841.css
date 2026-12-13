@@ -752,37 +752,55 @@ body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clam
 .igr852-crimson .igr852-note{color:#d2c3c9;font-size:12px}
 @media(max-width:350px){.igr852-crimson .igr852-node small{font-size:10px}.igr852-crimson .igr852-level{font-size:9px}}
 
-/* V866 — one brief light passage, rather than a magnification of a still photo.
-   The illuminated slit expands laterally and the original doorway moves only slightly.
-   The gate and light use one shared duration; no separate white holding screen. */
-@keyframes igr866DoorPassage{
+/* V867 — approved photographic doorway. The leaf pivots independently
+   around its right hinge; warm light is revealed behind it, not painted over it.
+   All layers use the same 580ms timeline and hand off to the real home. */
+#introGate.intro-gate-v18 .intro-poster-frame .intro-door-scene-v20{
+ --igr867-photo:url("data:image/webp;base64,UklGRuQIAABXRUJQVlA4INgIAADwawCdASo1AUADPtFoq1KoMC2rodLI4gAaCWlu4T6VAN0c6WmeqUvyRXogwFKeEtm5nhl7pQuLTjvK+l+XK0cDEju+JDV0v+7Gnyr4yes301wjiC9Cvyy6BtToSOzr7PA0B3UPz5n96x7RJfrArGjnb1IVw26s+2Sbrcc3SLTjeVEg3fQri2gG2r7m4vHjCSD3bpsXNA2yzj/STZZUXxsRnfyzI9JdyETQ5UDaBgN6xC4nLAodck83d3oT1B5IS2iZAStvRM0MQ6zv+nq34IxN7XumoX7x4mSPQOTrRnviKDNEwvPA4jZDMOTES0N9g1hYIxHzSPjGwUh11TidUixzW4H1p/3sw40FTmHkHYzb3XTdUgYB0nUCe0WUv9yugLh4UKmpuq3ne6AHwjN4mbxmKZdVvZjgna4sLxbLBUvuxFvPff0r7GGiuXw9MWlvgS0Hif0fsTI8DC/J4PKYvGDbEW7iynIhhGVoNyXqP5+SJ9yoWfZramRJJeHniHFsgoTOxb5UGkiADJNjmdq2fZQg2yXJjBj2o8kIyFpEkev1UKyWghe9i8YM5DcJcf41Uid2o/85hzpKqW8IEamJOyf4X9hwnwJjZASzguzoBp7vPj4NTAbNSo3c3SNwxF3naUSLFKXLUgFsLZDP5fosnsKO/UBtUEnuZgCPhH/3uUWfz9jamN2qdnITI1ctpa1ky1Rwuo5rMZMxOmGfUrahTGYyaSUOYIPr56EGAePBFpCSA3DqWZpDsOneK+7xaAhTMdIlbcsiVMhhoSbRL2iHhMm+NMf8D1LtCh6Rj9B4Yz291tFlXm5lSLP+eJF8vikQYOQ5EwBmXi5wjJdNU6d71li0zIerxfdSIITJncDkqUjduQiOy93VFw5rAdXrp0YQpdMpIugCdfExGi1m+3D/UD346f87PXZBCjswUJoAT1LUCkoeEnrghxwYRpUFKSkwiTit+BGCGcN4PzEViQ0ZeZmDY4EkslJXAA7L2sM2LWl3rTBXb8z6E6AEKMg9eGcUHFj+03OQ38wZTUaHzP8vVGRkCm3zivQQvrgC31u5fR3GwLFs/zAdyrABRUFOqlM07gKfX7fHQtOWn5Q0lxNhhbOFCS7X8A9rzdykIUVL5zxryDmtb/Sshb7rqmrdMjj4UmyhJ8a4hr5A8AD+6ybwUt+nXQqypblTl1nAEESt2bGApbvVlOQdz57l9ip51fKYvH8p4oRilOfWhDtCFlR3N6Gs6hKG6i2gJaeVEFlBYWZWc8t5BjbtjqOpSJ6plMyDzxXg17cqaoTntDxNpURyZscIeG8oVjCIV03i5UrE8n5o/AMtBp52RCaqDSR1AQtKtdBRJIEjAIX4uc5jBVThDRmlv1tMX8IGdi3lOMX6nfTN5PIk5UPaTd1Kn2AIVbS+fu6WiM3X0S3alweA4Qec/BjCxBCv4XBe3+YLMcdXECloELXNFVylJ17OnTqZbYfCPLxPSxKVqtb7HYLFckzRDzoi5q3aWhg549W61q+Sc7R8sQ3EZ3+3UEluy/HqzwVSx3i7PfOvdmr+a/fEhO4v0NE9YSN3/GWAnXkrErtNRJUGJPuFVzPYGlClvm7LfPfSKawnvyq51xc7d2R+/bn5zg7ThLAiQiYtvYtc6jwv4prY3Y3oLkZOdrjbNgQhQHkcxPrnyHT+pQyC75SVoIClwEnrotLgUE93uqOGdZOXBUfFgzWq4Qxc7pc/lHog1AOFiygD69dBTIX/LE08lZywRro/C5R2TfKc+9/CyvN0vcfiAo6mqU50tYoAYiDvj3x1+9wv+Adc7t3eA5JmlnnH9rClZboEke184ziw73Rcd9K704RSqeVyb1LdWUfsgfM2xMBvgF10TIvaAxNPw+SAnY2LQHZEk5Wt8v03or18WyVA/zLON3j3ncLrsSlRA00w+YYCd3k1iJiKwpEXbo6C4f7RZ4EffvX1i0jj89tKuhPj9g34kybc5TAXt4Rce/M0kngz6JBWVZdfbRdfoDvkUpPoIW/NuoK4RHqa2DLIwMCUxcu2NTDJmnaX3+EvXEJ8z6Tr6STMD8rPcCNQ9HuoMSyEmEtm3bprQ0N1ifTvsjd3W9VBMsEM9zesdWEGcN4vGPRFYI25mj7ZaUMk9Dy66EFWkSdSTuLwknQxCrrCUGQhAEPRqtCE9c9MzFoU8rkFg5hUgi6gsxeBhaojFTmfEBwX0Cqc6EoZZqqYptaeAn2NEZzLfkyGA/pR03XVsYGVcpInn4jdxAFc6EU2tD5TWJsVslDfhcxaw20auaqwbJHNvnBrZT+xpoeYrbkh8rRAvAUF1oj96nPx1TpdGfJCAtmkEY04c5hPzQ9WBZro1EZuK1RSb/qlPkUq7O14PGC6M6ziB4QZZuqOKnbRsmvCYdMirqyeUMSfa5O+aCltoGSzjqIva7d7mqZ3Y5oQQobJd/PWkCKBhVe7hpQkIBrhBV5e63jm0S3Nq7D6e3+ZA0BXPbPAdZqfTtpARL1W+MnWFHu/07B8K70u6KTOvRWnoyXvyyBh1XvuDe5Pqg8eCpqkInHM70O0ICrpkoqCheXGZ/xq0UTZcJ1N0dBM0cWpbjMDc7sJT9ytuSTaR+OJhxwtAYyedXrurjs0fDTo4YJ3BQufeO+Byj9iocMAUw04rQY3RW4y4RHFM0Wdyfzv06SR7F34qk+cJqZT1X32jFvqipwE326KWjs/5DOkpEOa+/knvUABqFilR3fMG4Q6zdl+Mlz5CO6I8+zACBup0Y1+EH0f/d4Seud6ZACqPFXkzUz1ChJijesYXy6QwxMOz6TII53lZYCIBBI+VZAYMiJPZeeLtC4Nw+bu1gQgNr8nLBHYVuYs63qzeETOjxkON9kySpeteRqNyuKhMKvBDHjCUNuxgxCjEdP7+vo6jzrbBoLJDkPALs2/tscuBQHa3GHI41R0YUaJPRMnS8UObdz3Q26DH2WOPRSPpsbujySsOE0jGajTjZNuCGlEe6zRQbiR/ZoiOjtRet1YUGeskhNXxSlEbCPk9AgAAA==");
+ background-image:var(--igr867-photo)!important;background-size:100% 100%!important;
+ background-position:center!important;filter:none!important;perspective:850px;
+}
+#introGate.intro-gate-v18 .intro-poster-frame .intro-door-scene-v20::before,
+#introGate.intro-gate-v18 .intro-poster-frame .intro-door-scene-v20::after{
+ content:none;pointer-events:none;position:absolute;
+ left:39.55%;top:26.56%;width:37.1%;height:39.78%;
+}
+#introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20::before{
+ content:"";background:linear-gradient(90deg,#b9afa1 0%,#e8dbc7 12%,#faf3e8 42%,#fff9ef 90%);
+ box-shadow:0 0 22px 4px #fff2dd55,0 12px 45px 3px #f8e7cf44;
+ animation:igr867Aperture .58s ease-out both;
+}
+#introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20::after{
+ content:"";background-image:var(--igr867-photo);background-size:269.54% 251.38%;
+ background-position:62.88% 44.10%;background-repeat:no-repeat;
+ transform-origin:right center;backface-visibility:hidden;
+ animation:igr867DoorSwing .58s cubic-bezier(.25,.55,.25,1) both;
+}
+@keyframes igr867Aperture{from{opacity:0}to{opacity:1}}
+@keyframes igr867DoorSwing{from{transform:rotateY(0deg)}to{transform:rotateY(76deg)}}
+@keyframes igr867DoorPassage{
  from{transform:translate3d(0,0,0) scale(1)}
- to{transform:translate3d(2%,0,0) scale(1.18)}
+ to{transform:translate3d(1.5%,0,0) scale(1.10)}
 }
-@keyframes igr866DoorFlash{
- 0%{opacity:0;transform:scale3d(.035,1,1)}
- 16%{opacity:.22;transform:scale3d(.10,1,1)}
- 55%{opacity:.91;transform:scale3d(1.25,1,1)}
- 100%{opacity:.91;transform:scale3d(2.4,1,1)}
+@keyframes igr867DoorFlash{
+ 0%,15%{opacity:0;transform:scale(.65)}
+ 58%{opacity:.67;transform:scale(1.25)}
+ 100%{opacity:.22;transform:scale(2.1)}
 }
-@keyframes igr866DoorReveal{
- 0%,55%{opacity:1}
- 100%{opacity:0}
-}
+@keyframes igr867DoorReveal{0%,59%{opacity:1}100%{opacity:0}}
 #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20{
- animation:igr866DoorPassage .50s cubic-bezier(.22,.65,.35,1) both!important;
- transform-origin:40% 46%!important;will-change:transform;
+ animation:igr867DoorPassage .58s cubic-bezier(.22,.65,.35,1) both!important;
+ transform-origin:46% 46%!important;will-change:transform;
 }
 #introGate.intro-gate-v18.opening .intro-poster-frame{animation:none!important;opacity:1!important}
 #introGate.intro-gate-v18.opening.igr865-ready:not(.done){
- animation:igr866DoorReveal .50s cubic-bezier(.30,.05,.55,1) both!important;
- transition:none!important;
+ animation:igr867DoorReveal .58s linear both!important;transition:none!important;
 }
 #introGate.intro-gate-v18.opening:not(.boot-waiting) .intro-whiteout{
  display:block!important;position:absolute!important;inset:0!important;
- background:linear-gradient(90deg,#bfc6c9 0%,#e8ebeb 23%,#f0f1ed 40%,#e2e6e5 62%,#bfc6c9 100%)!important;
- transform-origin:40% 50%!important;mix-blend-mode:normal!important;
- animation:igr866DoorFlash .50s cubic-bezier(.25,.60,.40,1) both!important;
+ background:radial-gradient(ellipse 26% 42% at 46% 48%,#fff5e6 0%,#f9e9d6b3 29%,#e7d9c33d 68%,transparent 100%)!important;
+ transform-origin:46% 48%!important;mix-blend-mode:screen!important;
+ animation:igr867DoorFlash .58s linear both!important;
  will-change:transform,opacity;pointer-events:none!important;
 }
 #introGate.intro-gate-v18.done{animation:none!important;transition:opacity .12s ease-out,visibility 0s linear .12s!important}
@@ -799,6 +817,8 @@ body .modal.omerta-tree-modal.igr852-crimson>.igr852-dossier{padding-inline:clam
 html:lang(en) #introGate.intro-gate-v18.boot-waiting::after{content:"OPENING THE ROOM…"}
 @media(prefers-reduced-motion:reduce){
  #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20{animation:none!important;transform:none!important}
+ #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20::before,
+ #introGate.intro-gate-v18.opening .intro-poster-frame .intro-door-scene-v20::after{content:none!important;animation:none!important}
  #introGate.intro-gate-v18.opening:not(.boot-waiting) .intro-whiteout{display:none!important;animation:none!important}
  #introGate.intro-gate-v18.done{transition:none!important}
  #introGate.intro-gate-v18.opening.igr865-ready:not(.done){animation:none!important}
