@@ -55,7 +55,7 @@ export async function runDesktopChecks({page,css,app,read,check,report}){
       });
       assert(layout.players.right+20<=layout.roles.x,'Participants and role selection need separate columns');
       assert(layout.roles.y<=layout.code.y+2,'Role selection must be visible alongside the room code');
-      assert(layout.cards[0].y===layout.cards[1].y&&layout.cards[0].right<layout.cards[1].x,'Roles should use two legible columns');
+      assert(layout.cards.length>=2&&layout.cards.every((c,i)=>!i||(c.y>layout.cards[i-1].y&&Math.abs(c.x-layout.cards[0].x)<1&&Math.abs(c.right-layout.cards[0].right)<1)),'Roles must occupy equal-width consecutive rows without empty cells');
       assert.equal(await page.locator('.player-line').count(),16,'Do not hide participants to make the layout fit');
       await noHorizontalOverflow();
       if(name==='desktop')await page.screenshot({path:path.join(report,'desktop-lobby.png'),fullPage:true});
