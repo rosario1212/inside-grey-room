@@ -43,7 +43,7 @@ console.log('Investigation workspace '+VERSION+': scenario-neutral hierarchy app
 
 /* v635 final UI layer: loaded after every gameplay and investigation stylesheet.
    No changes to room state, private access rules, scenario variants or scoring. */
-const polishVersion='v635-reading-stability';
+const polishVersion='v860-doorway-passage';
 const polishFile='reading-stability-v635.css';
 await stat(path.join(root,polishFile));
 await copyFile(path.join(root,polishFile),path.join(target,polishFile));
@@ -51,18 +51,18 @@ for(const name of ['index.html','en.html']){
  const filename=path.join(target,name);
  let html=await readFile(filename,'utf8');
  html=html.replace(/\s*<link[^>]+href=["']reading-stability-v635\.css[^"']*["'][^>]*>/gi,'');
- html=html.replace('</head>','  <link rel="stylesheet" href="reading-stability-v635.css?v=v635-reading-stability">\n</head>');
- html=html.replace(/app-v11\.js\?v=[^"']+/g,'app-v11.js?v=v635-reading-stability');
- html=html.replace(/notifications-v12\.js\?v=[^"']+/g,'notifications-v12.js?v=v635-reading-stability');
+ html=html.replace('</head>','  <link rel="stylesheet" href="reading-stability-v635.css?v=v860-doorway-passage">\n</head>');
+ html=html.replace(/app-v11\.js\?v=[^"']+/g,'app-v11.js?v=v860-doorway-passage');
+ html=html.replace(/notifications-v12\.js\?v=[^"']+/g,'notifications-v12.js?v=v860-doorway-passage');
  await writeFile(filename,html,'utf8');
 }
 try{
  const swFile=path.join(target,'service-worker.js');
  let sw=await readFile(swFile,'utf8');
- sw=sw.replace(/const CACHE='[^']*';/,"const CACHE='igr-v635-reading-stability';");
- sw=sw.replace('const SHELL=[',"const SHELL=[\n  '/reading-stability-v635.css?v=v635-reading-stability',");
- sw=sw.replace(/\/app-v11\.js\?v=[^'"]+/g,'/app-v11.js?v=v635-reading-stability');
- sw=sw.replace(/\/notifications-v12\.js\?v=[^'"]+/g,'/notifications-v12.js?v=v635-reading-stability');
+ sw=sw.replace(/const CACHE='[^']*';/,"const CACHE='igr-v860-doorway-passage';");
+ sw=sw.replace('const SHELL=[',"const SHELL=[\n  '/reading-stability-v635.css?v=v860-doorway-passage',");
+ sw=sw.replace(/\/app-v11\.js\?v=[^'"]+/g,'/app-v11.js?v=v860-doorway-passage');
+ sw=sw.replace(/\/notifications-v12\.js\?v=[^'"]+/g,'/notifications-v12.js?v=v860-doorway-passage');
  await writeFile(swFile,sw,'utf8');
 }catch(err){if(err.code!=='ENOENT')throw err}
 console.log('v635 ergonomic reading/notifications/settings layer applied: '+path.basename(target));
@@ -255,7 +255,7 @@ console.log(interviewQA.stdout.trim());
 
 
 // Psychological Noir replaces v840 (not an accumulating override).
-const pnVersion='premium-interface-v859-20261213';
+const pnVersion='premium-interface-v860-20261213';
 const pnAssets=['psychological-noir-v841.css','psychological-noir-v841.js'];
 const drawAsset='omerta-v12-39.js';
 const versionDraw=source=>source.replace(/(omerta-v12-39\.js|omerta-polish-v12\.js|omerta-v12-30\.js|role-tree-polish-v12-29\.js|omerta-hotfix-v12\.js|interface-polish-v14\.js|locale-runtime-v12-23\.js|heritage-premium-v13-6\.js|ui-polish-v12\.js)\?v=[A-Za-z0-9._-]+/g,(_,asset)=>asset+'?v='+pnVersion);
