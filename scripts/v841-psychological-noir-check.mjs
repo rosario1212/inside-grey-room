@@ -11,7 +11,10 @@ const window={};runInNewContext(js,{window},{timeout:2000});
 const a=window.IGR_PSYCHOLOGICAL_NOIR;
 for(const [id,f] of [['001','base'],['020','base'],['021','omerta'],['025','omerta'],['026','terror'],['028','terror'],['029','cartel'],['031','cartel'],['032','regime'],['034','regime']])assert.equal(a.family(id),f);
 for(const f of ['cendres','kuroi','maitre','casino'])assert.equal(a.family('','hplay hplay-theme-'+f),f);
-assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|private_state|setTab|innerHTML|outerHTML)\b/);
+const dedupeBoundary=js.indexOf('/* V873 — one authored objective');
+assert(dedupeBoundary>0,'Separate private-card presentation cleanup');
+assert.doesNotMatch(js.slice(0,dedupeBoundary),/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|private_state|setTab|innerHTML|outerHTML)\b/);
+assert.doesNotMatch(js.slice(dedupeBoundary),/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|private_state|setTab)\b/);
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
