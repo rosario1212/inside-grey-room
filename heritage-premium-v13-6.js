@@ -118,6 +118,9 @@
     card.classList.toggle('is-locked',!checking&&!state.active);
     const status=checking?t.checking:(state.active?(state.level==='tester'?t.tester:t.owned):t.locked);
     card.setAttribute('aria-label',`${t.title} — ${status}`);
+    const signature=JSON.stringify([t.title,t.subtitle,t.premium,status]);
+    if(card._igr844Signature===signature)return;
+    card._igr844Signature=signature;
     card.innerHTML=`
       <div class="icon heritage-premium-icon" aria-hidden="true"><span>H</span></div>
       <div class="heritage-premium-copy"><h3>${t.title}</h3><p>${t.subtitle}</p></div>
