@@ -276,11 +276,15 @@
     visual.reset = setTimeout(() => { if(!visual.active) applyVisual('TIRER'); }, DRAW_RESULT_MS);
   }
 
+  // V851: a successful draw belongs to the current public role and room only.
+  let drawReceipt = null;
   let randomBusy = false;
   chooseRandomLobbyRole = async function(){
     if(randomBusy) return;
     randomBusy = true;
     const started = performance.now();
+    const drawRoom=STATE.room,drawToken=STATE.token;
+    drawReceipt=null;
     try {
       const initial = STATE.sync;
       startVisual(initial ? availableRoleTypes(initial) : []);
@@ -300,12 +304,15 @@
         const sid = String(data.room?.scenario_id || visibleScenarioId());
         try {
           await chooseRoleOnServer(picked, sid);
-          await freshSync();
+          const confirmed=await freshSync();
+          const own=confirmed?.player?.preferred_role ?? confirmed?.players?.find(p=>String(p.id)===String(confirmed?.player?.id))?.preferred_role;
+          if(STATE.room!==drawRoom||STATE.token!==drawToken)return;
+          if(own!==picked)throw new Error('draw_not_confirmed');
+          drawReceipt={room:drawRoom,token:drawToken,role:picked};
           const wait = Math.max(0, DRAW_MIN_MS - (performance.now() - started));
           if(wait) await new Promise(r => setTimeout(r, wait));
           finishVisual(String(roleLabel(picked)).toUpperCase());
-          if(STATE.sync) renderLobby(STATE.sync);
-          toast(`Rôle tiré : ${roleLabel(picked)}`);
+          if(STATE.room===drawRoom&&STATE.token===drawToken) ensureChoiceStatusCard();
           return;
         } catch(error){
           if(!concurrencyError(error) || attempt === 3) throw error;
@@ -326,6 +333,13 @@
     }
   };
 
+  const beforeManualChoice=chooseLobbyRole;
+  chooseLobbyRole=async function(role){
+    const result=await beforeManualChoice.apply(this,arguments);
+    if(!randomBusy){drawReceipt=null;ensureChoiceStatusCard()}
+    return result;
+  };
+
   function removeChoiceControl(){
     const candidates = [...document.querySelectorAll('button,a,[role="button"]')];
     return candidates.find(el => !el.classList?.contains('igr-remove-role-cta') && !el.classList?.contains('igr-choice-status-button') && /retirer mon choix|remove my choice/i.test(el.textContent || '')) || null;
@@ -344,7 +358,21 @@
     const zone = button?.closest('.role-choice-zone') || button?.parentElement;
     if(!button || !zone) return;
     zone.querySelectorAll('.igr-remove-role-cta').forEach(el => el.remove());
-    if(zone.querySelector('.omerta-role-status')) return;
+    const own=STATE.sync?.player;
+    const role=own?.preferred_role ?? STATE.sync?.players?.find(p=>String(p.id)===String(own?.id))?.preferred_role;
+    if(drawReceipt&&(drawReceipt.room!==STATE.room||drawReceipt.token!==STATE.token||drawReceipt.role!==role))drawReceipt=null;
+    const drawn=!!drawReceipt;
+    const english = window.IGR_LOCALE === 'en';
+    const drawText=english?'Assigned by random draw':'Attribué par tirage aléatoire';
+    const omertaCard=zone.querySelector('.omerta-role-status');
+    if(omertaCard){
+      zone.querySelector('.igr-choice-status')?.remove();
+      omertaCard.classList.toggle('igr851-drawn',drawn);
+      let receipt=omertaCard.querySelector('.igr851-draw-note');
+      if(drawn&&!receipt){receipt=document.createElement('small');receipt.className='igr851-draw-note';receipt.setAttribute('role','status');receipt.textContent=drawText;omertaCard.append(receipt)}
+      else if(!drawn&&receipt)receipt.remove();
+      return;
+    }
     let card = zone.querySelector('.igr-choice-status');
     if(!card){
       card = document.createElement('div');
@@ -360,14 +388,15 @@
     const removable = !!chosen && (!!clearRole || (!!lowerControl && !lowerControl.matches('[disabled],[aria-disabled="true"]')));
     card.classList.toggle('has-choice', !!chosen);
     const title = card.querySelector('.igr-choice-status-title');
-    const english = window.IGR_LOCALE === 'en';
+    card.classList.toggle('igr851-drawn',drawn);
     const titleText = chosen || (english ? 'No role selected' : 'Aucun rôle choisi');
     if(title && title.textContent !== titleText) title.textContent = titleText;
     const note = card.querySelector('.igr-choice-status-note');
     const noteText = chosen
-      ? (english ? 'Tap Remove to return to automatic assignment.' : 'Touchez retirer pour revenir à aucun rôle choisi.')
+      ? (drawn ? drawText : (english ? 'Role selected manually.' : 'Rôle choisi manuellement.'))
       : (english ? 'A role will be assigned at launch.' : 'Un rôle sera attribué au lancement.');
     if(note && note.textContent !== noteText) note.textContent = noteText;
+    if(note&&drawn)note.setAttribute('role','status');else if(note)note.removeAttribute('role');
     const kicker = card.querySelector('.igr-choice-status-kicker');
     const kickerText = english ? 'YOUR CHOICE' : 'TON CHOIX';
     if(kicker && kicker.textContent !== kickerText) kicker.textContent = kickerText;
