@@ -342,8 +342,11 @@ function ensureCampaign(id){
 }
 function shellPut(html){
   const root=document.getElementById('app');if(!root)return;
+  const old=root.querySelector('main');const template=document.createElement('template');template.innerHTML=html;const next=template.content.querySelector('main');
+  const key=n=>n&&[...n.classList].filter(c=>c.startsWith('hplay-')&&c!=='hplay').join('|');
+  const same=old&&next&&key(old)===key(next);const y=window.scrollY;
   root.innerHTML=typeof shell==='function'?shell(html,false):`<div class="app">${html}</div>`;
-  requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'auto'}));
+  if(!same&&y>0)requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'auto'}));
 }
 function campaignFromNode(node){
   const page=node?.closest?.('.heritage-cendres,.heritage-kuroi');
