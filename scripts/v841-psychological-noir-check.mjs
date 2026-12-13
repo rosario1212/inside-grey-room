@@ -193,6 +193,7 @@ assert.match(css,/igr-settings-footer>\.btn\.primary\{min-height:48px/);
 assert.match(css,/@keyframes igr854DoorLight/);
 assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opacity:1!important;animation:none!important;\s*background:#0b0b0d!important/);
 
+ {
  // V855: execute the production role draw with simulated authoritative room snapshots.
  const legacyDraw=await read('omerta-v12-30.js');
  assert.match(legacyDraw,/if\(window\.IGR_ROLE_DRAW_V855\)return/);
@@ -215,3 +216,5 @@ assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opac
    assert(notes.some(n=>n.includes('valid'))&&errors.length===0);
  }
  console.log('PASS V855 authoritative random role flow across Base, Omerta, Terror, Cartel and Regime fixtures.');
+
+}
