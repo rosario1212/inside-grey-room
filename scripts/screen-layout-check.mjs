@@ -576,31 +576,31 @@ try{
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(()=>document.activeElement?.id),'introEnterBtn','Entrance must remain keyboard accessible');
       await page.locator('#introGate').evaluate(el=>el.classList.add('opening'));
-      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationName),'igr869DoorPassage','One short camera motion');
-      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationDuration),'0.9s','Measured passage without lag');
-      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationName),'igr869DoorFlash','Soft localized light');
+      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationName),'igr870DoorPassage','One short camera motion');
+      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationDuration),'1s','Measured passage without lag');
+      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationName),'igr870DoorFlash','Soft localized light');
       const motion=await page.locator(entranceArtSelector).evaluate(el=>{
-        const anim=el.getAnimations().find(a=>a.animationName==='igr869DoorPassage');anim.pause();anim.currentTime=900;
+        const anim=el.getAnimations().find(a=>a.animationName==='igr870DoorPassage');anim.pause();anim.currentTime=1000;
         const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
-        return {scale:m.a,posterOpacity:getComputedStyle(el.parentElement).opacity,door:getComputedStyle(el,'::after').animationName,apertureOpacity:getComputedStyle(el,'::before').opacity,apertureBackground:getComputedStyle(el,'::before').backgroundImage};
+        return {scale:m.a,posterOpacity:getComputedStyle(el.parentElement).opacity,door:getComputedStyle(el,'::after').animationName,roomBackground:getComputedStyle(el).backgroundImage,leafBackground:getComputedStyle(el,'::after').backgroundImage,floorLight:getComputedStyle(el,'::before').animationName};
       });
-      assert(motion.scale>=1.15&&motion.scale<=1.17,'No extreme zoom');
+      assert(motion.scale>=1.11&&motion.scale<=1.13,'No extreme zoom');
       assert.equal(motion.posterOpacity,'1','No intermediary poster fade');
-      assert.equal(motion.door,'igr869DoorSwing','Separate hinged photographic leaf');
-      assert.equal(motion.apertureOpacity,'1','The original door and handle cannot bleed through the aperture');
-      assert(motion.apertureBackground.includes('data:image/svg+xml'),'Opaque perspective interior, not white plane');
+      assert.equal(motion.door,'igr870DoorSwing','Separate hinged photographic leaf');
+      assert(motion.roomBackground.includes('data:image/svg+xml')&&motion.leafBackground.includes('data:image/svg+xml'),'Resolution-independent room and door');
+      assert.equal(motion.floorLight,'igr870FloorLight','Opening expands the physically aligned floor light');
       const flash=await page.locator('.intro-whiteout').evaluate(el=>{
-        const anim=el.getAnimations().find(a=>a.animationName==='igr869DoorFlash');anim.pause();anim.currentTime=522;
+        const anim=el.getAnimations().find(a=>a.animationName==='igr870DoorFlash');anim.pause();anim.currentTime=600;
         const style=getComputedStyle(el);return {opacity:Number(style.opacity),background:style.backgroundImage};
       });
-      assert(flash.opacity>.18&&flash.opacity<.28&&flash.background.includes('radial-gradient'),'Soft flash, never a flat white panel');
+      assert(flash.opacity>.29&&flash.opacity<.35&&flash.background.includes('radial-gradient'),'Soft flash, never a flat white panel');
       const compositing=await page.locator('#introGate').evaluate(gate=>{
         gate.classList.add('igr865-ready');
         const poster=gate.querySelector('.intro-poster-frame');
-        const ga=gate.getAnimations().find(a=>a.animationName==='igr869DoorReveal');
-        const pa=poster.getAnimations().find(a=>a.animationName==='igr869PosterExit');
+        const ga=gate.getAnimations().find(a=>a.animationName==='igr870DoorReveal');
+        const pa=poster.getAnimations().find(a=>a.animationName==='igr870PosterExit');
         ga.pause();pa.pause();
-        return [0,180,450,720,810,880].map(t=>{
+        return [0,180,450,730,860,940,980].map(t=>{
           ga.currentTime=t;pa.currentTime=t;
           return {gate:Number(getComputedStyle(gate).opacity),poster:Number(getComputedStyle(poster).opacity)};
         });
