@@ -189,3 +189,6 @@ assert.match(draw854,/const drawIsCurrent=\(\)=>STATE\.view==='lobby'&&STATE\.ro
 assert.match(draw854,/await chooseRoleOnServer\(picked, sid\);\s*if\(!drawIsCurrent\(\)\)return;/);
 assert.match(draw854,/finishVisual\(drawCopy\('TIRER','DRAW'\)\)/);
 assert.match(css,/igr-settings-footer>\.btn\.primary\{min-height:48px/);
+
+assert.match(css,/@keyframes igr854DoorLight/);
+assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opacity:1!important;animation:none!important;\s*background:#0b0b0d!important/);
