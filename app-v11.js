@@ -561,11 +561,11 @@ function startIntroSequence(audioWake){
    }
    completeIntroEntry();
  };
- const onEnd=e=>{if(e.target===scene&&e.animationName==='igr869DoorPassage')finishDoorEntry()};
+ const onEnd=e=>{if(e.target===scene&&e.animationName==='igr870DoorPassage')finishDoorEntry()};
  if(!reduced)scene?.addEventListener('animationend',onEnd);
  const cueStart=performance.now();
  gate.classList.add('opening');
- fallback=setTimeout(finishDoorEntry,reduced?30:1120);
+ fallback=setTimeout(finishDoorEntry,reduced?30:1220);
  void Promise.resolve(audioWake ?? wakeAudioFromGesture(true)).then(awake=>{
    if(awake&&sequence===INTRO.sequence&&INTRO.playing&&performance.now()-cueStart<140)playDoorPassageCue();
  }).catch(()=>{});
