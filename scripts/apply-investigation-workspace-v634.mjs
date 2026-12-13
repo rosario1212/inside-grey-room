@@ -255,9 +255,9 @@ console.log(interviewQA.stdout.trim());
 
 
 // Psychological Noir replaces v840 (not an accumulating override).
-const pnVersion='clean-interface-v842-20261213';
+const pnVersion='approved-interface-v843-20261213';
 const pnAssets=['psychological-noir-v841.css','psychological-noir-v841.js'];
-const pnArt=[]; // Retire unused decorative scenery; canonical poster assets are unchanged.
+const pnArt=['assets/intro-v10-14.webp','assets/scenario-001-v10-13.webp','assets/omerta-021-l-enveloppe.webp','assets/terror-026-la-ville-tombe-v750.webp','assets/cartel-029-poster-v2.svg','assets/regime-032-les-archives-du-palais.webp']; // Existing canonical artwork, reused for navigation.
 for(const asset of [...pnAssets,...pnArt])await copyFile(path.join(root,asset),path.join(target,asset));
 for(const page of ['index.html','en.html']){
  const file=path.join(target,page);let html=await readFile(file,'utf8');
@@ -269,7 +269,7 @@ for(const page of ['index.html','en.html']){
 try{
  const file=path.join(target,'service-worker.js');let sw=await readFile(file,'utf8');
  sw=sw.split('\n').filter(line=>!line.includes('/noir-premium-v840.')).join('\n');
- for(const asset of [...pnAssets,...pnArt]){
+ for(const asset of pnAssets){
   sw=sw.split('\n').filter(line=>!line.includes('/'+asset)).join('\n');
   const url='/'+asset+(asset.startsWith('assets/')?'':'?v='+pnVersion);
   sw=sw.replace('const SHELL=[',"const SHELL=[\n  '"+url+"',");
