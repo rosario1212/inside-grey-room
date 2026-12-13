@@ -364,6 +364,8 @@ function speakCanonicalBriefing(text,onDone){
 }
 
 function showAudioWakePrompt(label='Touchez pour réactiver le son'){
+ // Only narration needs an explicit recovery action. Ordinary taps unlock menu/game audio.
+ if(STATE.view!=='briefing'){hideAudioWakePrompt();return;}
  let el=byId('audioWakePrompt');
  if(!el){
   el=document.createElement('button');el.id='audioWakePrompt';el.type='button';el.className='audio-wake-prompt';
@@ -613,7 +615,7 @@ function renderHome(){
         <div class="home-action igr-home-join" role="button" tabindex="0" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();this.click()}" onclick="goJoin()"><div class="icon"><svg class="pn-icon" data-pn-icon="join" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5h8v14h-8"/><path d="M3 12h12"/><path d="m10 7 5 5-5 5"/></svg></div><div><h3>Rejoindre une partie</h3><p>Entrer un code de cellule.</p></div></div>
         <div class="home-action heritage-home-action heritage-premium-home-action igr844-heritage is-checking" role="button" tabindex="0" aria-haspopup="dialog"><div class="icon heritage-premium-icon" aria-hidden="true"><svg class="pn-icon" data-pn-icon="heritage" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z"/><path d="M7 9h10M7 12h10M9 15h6"/></svg></div><div class="heritage-premium-copy"><h3>MODE HÉRITAGE</h3><p>Campagnes persistantes · accès premium</p></div><div class="heritage-premium-side" aria-hidden="true"><span class="heritage-premium-badge">PREMIUM</span><span class="heritage-premium-state"><i class="heritage-premium-lock"></i>VÉRIFICATION…</span></div></div>
         <div class="home-action igr-home-rules" role="button" tabindex="0" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();this.click()}" onclick="goRules()"><div class="icon"><svg class="pn-icon" data-pn-icon="book" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5q-4-3-9-1v15q5-2 9 1 4-3 9-1V4q-5-2-9 1z"/><path d="M12 5v15"/></svg></div><div><h3>Règles du jeu</h3><p>Flux, rôles et fin de partie.</p></div></div>
-        <div class="home-action igr-home-profile" role="button" tabindex="0" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();this.click()}" onclick="goProfile()"><div class="icon"><svg class="pn-icon" data-pn-icon="identity" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3z"/><path d="M6 9h5v6H6z"/><path d="M14 9h4M14 12h4M14 15h3"/></svg></div><div><h3>Profil</h3><p>Photo, pseudo et progression.</p></div></div>
+        <div class="home-action igr-home-profile" role="button" tabindex="0" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();this.click()}" onclick="goProfile()"><div class="icon"><svg class="pn-icon" data-pn-icon="user" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg></div><div><h3>Profil</h3><p>Photo, pseudo et progression.</p></div></div>
       </div>
       <div class="home-utility-links"><button class="home-settings-link" onclick="openSettings()">⚙ Paramètres</button><button class="home-settings-link" onclick="openPrivacy()">Confidentialité · Sécurité</button></div>
     </section>
@@ -621,6 +623,7 @@ function renderHome(){
  if(SOUND.enabled)ensureAmbient('menu');
 }
 function pauseRoomSyncForNavigation(){
+ hideAudioWakePrompt();
  // Keep the resume credential, but stop the live game watcher while browsing.
  // Otherwise a stale cell can repaint the catalog or show a false outage.
  try{if(STATE.room&&STATE.token)stopRoomWatcher()}catch{}
@@ -1232,6 +1235,7 @@ async function performSync(force=false){
 }
 function routeFromServer(){
  const d=STATE.sync;if(!d)return;
+ if(d.room.phase!=='briefing')hideAudioWakePrompt();
  if(d.room.phase!=='briefing'&&BRIEFING.spokenKey)cancelBriefingVoice();
  if(d.room.status==='lobby'){
   if(STATE.view!=='lobby')STATE.view='lobby';renderLobby(d);return;
@@ -2936,7 +2940,7 @@ async function handleSignal(s){
  }else if(type==='hangup')closePeer(from);
 }
 function leaveRoomLocal(){
- stopRoomWatcher();clearSession();connectionStatus(false);VIDEO.lastSignalId=0;cancelBriefingVoice();AVATARS.map.clear();AVATARS.sig='';if(VIDEO.poller){clearInterval(VIDEO.poller);VIDEO.poller=null}VIDEO.localStream?.getTracks().forEach(t=>t.stop());VIDEO.localStream=null;closeAllPeers();Object.assign(STATE,{view:'home',scenarioId:STATE.selectedScenario,room:null,token:null,hostToken:null,playerId:null,playerPseudo:'',role:'suspect',players:[],tab:'card',sync:null,syncSig:'',cycle:0});renderHome();
+ hideAudioWakePrompt();stopRoomWatcher();clearSession();connectionStatus(false);VIDEO.lastSignalId=0;cancelBriefingVoice();AVATARS.map.clear();AVATARS.sig='';if(VIDEO.poller){clearInterval(VIDEO.poller);VIDEO.poller=null}VIDEO.localStream?.getTracks().forEach(t=>t.stop());VIDEO.localStream=null;closeAllPeers();Object.assign(STATE,{view:'home',scenarioId:STATE.selectedScenario,room:null,token:null,hostToken:null,playerId:null,playerPseudo:'',role:'suspect',players:[],tab:'card',sync:null,syncSig:'',cycle:0});renderHome();
 }
 let LOBBY_LEAVE_BUSY=false;
 async function leaveRoom(){
@@ -3450,18 +3454,18 @@ const IGR831_RESUMING_SAVED_ROOM=(()=>{
 setupIntro();
 if(IGR831_RESUMING_SAVED_ROOM){
  hideIntroImmediately();
- byId('app').innerHTML='<main class="igr831-resuming" role="status" aria-live="polite">Reconnexion à la cellule…</main>';
+ byId('app').innerHTML='<main class="igr831-resuming" role="status" aria-live="polite"><strong>INSIDE GREY ROOM</strong><span>Reconnexion à la cellule…</span></main>';
 }else showIntroGate('TOUCHEZ POUR OUVRIR LA PORTE');
 // The server remains authoritative: a saved credential is not proof of an active room.
-restore().then(ok=>{
+(IGR831_RESUMING_SAVED_ROOM?restore():Promise.resolve(false)).then(ok=>{
  if(IGR831_RESUMING_SAVED_ROOM)hideIntroImmediately();
- if(ok)routeFromServer();else renderHome();
+ if(ok)routeFromServer();else {STATE.view='home';hideAudioWakePrompt();renderHome();}
  BOOT.ready=true;
  if(INTRO.waitingForBoot)completeIntroEntry();
 }).catch(err=>{
  console.error(err);
  if(IGR831_RESUMING_SAVED_ROOM)hideIntroImmediately();
- renderHome();BOOT.ready=true;
+ STATE.view='home';hideAudioWakePrompt();renderHome();BOOT.ready=true;
  if(INTRO.waitingForBoot)completeIntroEntry();
 });
 setInterval(()=>{if(STATE.view==='game'||STATE.view==='briefing')updatePhaseClock()},1000);
@@ -3474,6 +3478,7 @@ function unlockAudioFromGesture(){
  try{
    const p=SOUND.ctx.state==='running'?Promise.resolve():SOUND.ctx.resume();
    p?.then?.(()=>{
+     if(SOUND.ctx?.state==='running'&&STATE.view!=='briefing')hideAudioWakePrompt();
      primeAudioOutput();updateGains();
      if(!INTRO.active)ensureAmbient(activeSoundPreset());
    }).catch?.(()=>{});
@@ -3503,11 +3508,11 @@ function handleVisibleApp(){
  }
  // Never send an active player back to the entrance just because iOS suspended audio.
  // Active sessions get an in-game audio recovery control instead.
- if(STATE.room&&['lobby','briefing','role','game'].includes(STATE.view)){
-   showAudioWakePrompt(STATE.sync?.room?.phase==='briefing'?'Touchez pour écouter le briefing':'Touchez pour réactiver le son');
+ if(STATE.room&&STATE.view==='briefing'){
+   showAudioWakePrompt('Touchez pour écouter le briefing');
    return;
  }
- showAudioWakePrompt('Touchez pour réactiver le son');
+ hideAudioWakePrompt();
 }
 const RUNNING_STANDALONE=window.matchMedia?.('(display-mode: standalone)')?.matches||navigator.standalone===true;
 let APP_WAS_HIDDEN=false;
