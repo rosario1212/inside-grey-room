@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v850-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v850-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v851-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v851-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v851-20261213/);
 }
 console.log('PASS clean interface public-only styling, campaign mapping and versioned packaging.');
 const chrome=[process.env.CHROME_BIN,'google-chrome','chromium','chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).find(bin=>spawnSync(bin,['--version'],{encoding:'utf8',timeout:5000}).status===0);
