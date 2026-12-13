@@ -30,10 +30,10 @@ function mount(){
  const host=document.querySelector('.phase-strip');if(!host)return;
  const sig=JSON.stringify([key,data,selected,writing,opened,message]),prev=document.getElementById(ID);if(prev&&sig===signature)return;
  const panel=el('details',undefined,'igr634-group');panel.id=ID;panel.open=opened;panel.style.margin='10px 0';
- const title=data.history?tr('Pièces présentées aux interrogatoires','Documents presented during interviews'):(data.can_present?tr('Présenter une preuve','Present evidence'):tr('Pièces présentées','Presented evidence'))+' · '+data.presented.length+'/2';
+ const title=data.history?tr('Pièces présentées aux interrogatoires','Documents presented during interviews'):(data.can_present?tr('Présenter une preuve au suspect','Present evidence to suspect'):tr('Pièces présentées','Presented evidence'))+' · '+data.presented.length+'/2';
  panel.append(el('summary',title,'igr634-summary'));
  const body=el('div',undefined,'igr634-body');panel.append(body);
- body.append(el('p',data.history?tr('Historique des documents déjà publics.','History of already public documents.'):tr('Deux pièces officielles maximum. La discussion orale reste libre.','Two official documents maximum. Oral discussion remains unrestricted.')));
+ body.append(el('p',data.history?tr('Historique des documents déjà publics.','History of already public documents.'):tr('Confronte le suspect aux pièces officielles déjà publiées (2 maximum). La discussion orale reste libre.','Challenge the suspect with already published official documents (2 maximum). Oral discussion remains unrestricted.')));
  for(const p of data.presented)body.append(card(p,data.history));
  if(data.can_present&&data.presented.length<2){
   if(!data.available.length)body.append(el('p',tr('Aucune pièce déjà publiée. Les communications officielles se font dans le Dossier commun.','No document already released. Use the Shared case file for official disclosures.')));
@@ -61,10 +61,10 @@ async function request(id){
   const result=await window.rpc(RPC,{p_code:s.room||s.sync.room.code,p_player_token:s.token,p_session_id:id?data.session_id:null,p_event_id:id||null});
   if(ticket!==serial||scope(S())!==k)return;
   if(!result||!Array.isArray(result.presented)||!Array.isArray(result.available))throw Error('invalid response');
-  if(result.active&&!result.can_present&&result.presented.length>(data?.presented?.length||0))opened=true;
+  if(result.active&&(!data&&result.can_present||result.presented.length>(data?.presented?.length||0)))opened=true;
   data=result;if(id){selected='';opened=true;message=''}
  }catch(_){if(ticket===serial&&scope(S())===k&&id)message=tr('Présentation non confirmée. Vérifie après synchronisation.','Presentation not confirmed. Check after synchronization.')}
- finally{if(ticket===serial){busy=false;writing=false;next=Date.now()+(id?250:4000);mount()}}
+ finally{if(ticket===serial){busy=false;writing=false;next=Date.now()+(id?250:1500);mount()}}
 }
-window.setInterval(()=>{if(!scoped())return;mount();if(!busy&&Date.now()>=next)void request(null)},750);
+window.setInterval(()=>{if(!scoped())return;mount();if(!document.hidden&&!busy&&Date.now()>=next)void request(null)},500);
 })();
