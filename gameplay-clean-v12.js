@@ -133,15 +133,16 @@
       if(!zone)return;
       zone.querySelector('.random-role-card')?.remove();
       const help=zone.querySelector('.role-choice-help');
-      if(help)help.textContent='Choisis un rôle. Pour changer, touche simplement un autre rôle avant le lancement.';
-      zone.querySelectorAll('.role-choice-card.selected em').forEach(el=>{el.textContent='CHOISI'});
+      if(help&&help.textContent!=='Choisis un rôle. Pour changer, touche simplement un autre rôle avant le lancement.')help.textContent='Choisis un rôle. Pour changer, touche simplement un autre rôle avant le lancement.';
+      zone.querySelectorAll('.role-choice-card.selected em').forEach(el=>{if(el.textContent!=='TON RÔLE')el.textContent='TON RÔLE'});
       zone.querySelectorAll('.role-choice-card.selected').forEach(el=>{
-        el.setAttribute('aria-label','Rôle actuellement sélectionné. Choisis un autre rôle pour changer.');
-        el.title='Rôle actuellement sélectionné';
+        if(el.getAttribute('aria-label')!=='Rôle actuellement sélectionné. Choisis un autre rôle pour changer.')el.setAttribute('aria-label','Rôle actuellement sélectionné. Choisis un autre rôle pour changer.');
+        if(el.title!=='Rôle actuellement sélectionné')el.title='Rôle actuellement sélectionné';
       });
       // One role-selection footer only: "RÔLE AU HASARD" and
       // "TON CHOIX > Retirer" already provide these actions.
       // Remove any obsolete footer left by older live-lobby decorators.
+      zone.querySelectorAll('.role-choice-card:not(.selected)[aria-label="Rôle actuellement sélectionné. Choisis un autre rôle pour changer."]').forEach(el=>{el.removeAttribute('aria-label');el.removeAttribute('title')});
       zone.querySelectorAll('.role-choice-tools-clean').forEach(node=>node.remove());
     }catch(_){}
   }
@@ -155,7 +156,7 @@
     const run=()=>{uiPolishQueued=false;decorateLobbyRole();removeInvestigationFocus()};
     if(typeof requestAnimationFrame==='function')requestAnimationFrame(run);else queueMicrotask(run);
   }
-  const uiObserver=new MutationObserver(queueUiPolish);
+  const uiObserver=new MutationObserver(changes=>{if(changes.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&(n.matches?.('.role-choice-zone,.role-choice-card,.investigation-sheet,.investigation-focus-controls')||n.querySelector?.('.role-choice-zone,.role-choice-card,.investigation-sheet,.investigation-focus-controls')))))queueUiPolish()});
   uiObserver.observe(document.getElementById('app')||document.documentElement,{subtree:true,childList:true});
 
   /* ---------- Fil = investigation evidence only; Partie = operational history ---------- */
