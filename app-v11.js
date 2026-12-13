@@ -517,7 +517,8 @@ function playDoorPassageCue(){
  // Short latch click and gentle hinge movement, synthesized locally, followed by a low tonal tail.
  for(const [buffer,kind,from,to,q,delay,attack,duration,level] of [
    [SOUND.crackle||SOUND.noise,'highpass',1600,900,.7,0,.005,.065,.095],
-   [SOUND.noise,'bandpass',1050,510,1.1,.035,.12,.66,.068]
+   [SOUND.noise,'bandpass',1050,470,1.1,.035,.11,.60,.068],
+   [SOUND.noise,'lowpass',680,230,.8,.37,.075,.25,.055]
  ]){
    if(!buffer)continue;
    try{
@@ -529,7 +530,7 @@ function playDoorPassageCue(){
      src.addEventListener('ended',()=>{try{src.disconnect();filter.disconnect();gain.disconnect()}catch{}},{once:true});
    }catch{}
  }
- for(const [hz,level] of [[164.81,.025],[246.94,.012]]){
+ for(const [hz,level] of [[82.41,.030],[123.47,.012]]){
    try{
      const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=hz;
      gain.gain.setValueAtTime(.0001,t+.06);gain.gain.exponentialRampToValueAtTime(level,t+.27);gain.gain.exponentialRampToValueAtTime(.0001,t+.72);
@@ -561,11 +562,11 @@ function startIntroSequence(audioWake){
    }
    completeIntroEntry();
  };
- const onEnd=e=>{if(e.target===scene&&e.animationName==='igr870DoorPassage')finishDoorEntry()};
+ const onEnd=e=>{if(e.target===scene&&e.animationName==='igr871DoorPassage')finishDoorEntry()};
  if(!reduced)scene?.addEventListener('animationend',onEnd);
  const cueStart=performance.now();
  gate.classList.add('opening');
- fallback=setTimeout(finishDoorEntry,reduced?30:1220);
+ fallback=setTimeout(finishDoorEntry,reduced?30:1060);
  void Promise.resolve(audioWake ?? wakeAudioFromGesture(true)).then(awake=>{
    if(awake&&sequence===INTRO.sequence&&INTRO.playing&&performance.now()-cueStart<140)playDoorPassageCue();
  }).catch(()=>{});
