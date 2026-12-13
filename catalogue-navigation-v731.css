@@ -346,43 +346,18 @@ body:has(#app .page-create-v10-13) > .igr-beta-footer{
   font-size:11px!important;
 }
 body:has(#app .page-create-v10-13) > .igr-beta-footer a{min-height:36px!important}
+/* V846: the catalogue dock is a fixed two-column layout, never two
+ independently positioned floating buttons. Safe-area padding is outside the tracks. */
 body.igr-scenario-browser:has(#app .page-create-v10-13) #igrUniversalDock{
-  display:block!important;pointer-events:none!important;
+ position:fixed!important;inset:auto 0 0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:center!important;justify-items:stretch!important;width:min(100%,420px)!important;max-width:100%!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;margin:0 auto!important;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))!important;background:#101215!important;border-top:1px solid #30343a!important;pointer-events:auto!important;z-index:380!important;transform:none!important;
 }
-body.igr-scenario-browser:has(#app .page-create-v10-13) :is(#igrDockFilters,#igrDockHome){
-  display:inline-flex!important;
-  position:fixed!important;top:auto!important;
-  bottom:calc(env(safe-area-inset-bottom,0px) + 13px)!important;
-  align-items:center!important;justify-content:center!important;
-  min-height:42px!important;height:42px!important;
-  width:clamp(104px,29vw,126px)!important;
-  min-width:0!important;max-width:126px!important;
-  padding:0 11px!important;gap:7px!important;
-  border-radius:999px!important;
-  background:rgba(6,8,10,.95)!important;
-  border:1px solid rgba(190,197,201,.27)!important;
-  box-shadow:0 10px 28px rgba(0,0,0,.35)!important;
-  color:#e9ebeb!important;
-  opacity:.97!important;visibility:visible!important;pointer-events:auto!important;
-  cursor:pointer!important;touch-action:manipulation!important;
-  transform:none!important;
+body.igr-scenario-browser:has(#app .page-create-v10-13) #igrUniversalDock :is(#igrDockFilters,#igrDockHome){
+ position:static!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:none!important;height:46px!important;min-height:46px!important;max-height:46px!important;margin:0!important;padding:0 10px!important;border:1px solid #383d43!important;border-radius:12px!important;box-shadow:none!important;background:#1b1e23!important;color:#f0f1f3!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;transform:none!important;animation:none!important;transition:none!important;
 }
-body.igr-scenario-browser:has(#app .page-create-v10-13) #igrDockFilters{
-  left:max(12px,env(safe-area-inset-left,0px))!important;right:auto!important;
-}
-body.igr-scenario-browser:has(#app .page-create-v10-13) #igrDockHome{
-  right:max(12px,env(safe-area-inset-right,0px))!important;left:auto!important;
-}
-body.igr-scenario-browser:has(#app .page-create-v10-13) :is(#igrDockFilters,#igrDockHome) b{
-  display:inline!important;max-width:none!important;opacity:1!important;
-  font-size:11px!important;line-height:1!important;font-weight:750!important;
-}
-body.igr-scenario-browser:has(#app .page-create-v10-13) :is(#igrDockFilters,#igrDockHome) span{
-  font-size:16px!important;line-height:1!important;
-}
-body.igr-scenario-browser:has(#app .page-create-v10-13) :is(#igrDockFilters,#igrDockHome):focus-visible{
-  outline:2px solid #e5e5df!important;outline-offset:2px!important;
-}
+body.igr-scenario-browser:has(#app .page-create-v10-13) #igrUniversalDock :is(#igrDockFilters,#igrDockHome)>svg{display:block!important;width:19px!important;height:19px!important;min-width:19px!important;max-width:19px!important;flex:none!important;stroke-width:1.7!important;margin:0!important;transform:none!important}
+body.igr-scenario-browser:has(#app .page-create-v10-13) #igrUniversalDock :is(#igrDockFilters,#igrDockHome)>b{display:block!important;font:600 13px/1.25 system-ui,sans-serif!important;max-width:none!important;opacity:1!important;white-space:nowrap!important;margin:0!important}
+body.igr-scenario-browser:has(#app .page-create-v10-13) #igrUniversalDock :is(#igrDockFilters,#igrDockHome):focus-visible{outline:2px solid #e5e5df!important;outline-offset:2px!important}
+body.igr-scenario-browser:has(#app .page-create-v10-13)>.igr-beta-footer{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 #app .page-create-v10-13 .igr-family-picker-v731.igr-picker-attention{
   border-color:rgba(231,235,235,.66)!important;
   box-shadow:0 0 0 2px rgba(231,235,235,.19),0 16px 35px rgba(0,0,0,.3)!important;
@@ -417,40 +392,6 @@ body.igr-scenario-browser:has(#app .page-create-v10-13) :is(#igrDockFilters,#igr
   align-self:stretch!important;
   min-height:0!important;
   max-height:none!important;
-}
-
-/* v736 — the old v734 selector has high specificity and previously kept both
-   buttons wide even when igr-dock-scrolling was applied. The persistent
-   igr-catalogue-scrolled state intentionally wins until returning to top. */
-@media(max-width:700px){
-  body.igr-scenario-browser.igr-catalogue-scrolled:has(#app .page-create-v10-13)
-    :is(#igrDockFilters,#igrDockHome){
-    display:inline-flex!important;
-    width:44px!important;
-    min-width:44px!important;
-    max-width:44px!important;
-    height:44px!important;
-    min-height:44px!important;
-    padding:0!important;
-    gap:0!important;
-    opacity:.85!important;
-    border-radius:999px!important;
-    pointer-events:auto!important;
-    touch-action:manipulation!important;
-    box-shadow:0 7px 19px rgba(0,0,0,.3)!important;
-  }
-  body.igr-scenario-browser.igr-catalogue-scrolled:has(#app .page-create-v10-13)
-    :is(#igrDockFilters,#igrDockHome) b{
-    display:none!important;
-    max-width:0!important;
-    opacity:0!important;
-  }
-  body.igr-scenario-browser.igr-catalogue-scrolled:has(#app .page-create-v10-13)
-    :is(#igrDockFilters,#igrDockHome) span{
-    display:inline!important;
-    font-size:18px!important;
-    line-height:1!important;
-  }
 }
 
 /* v737 — OMERTÀ IS THE CARD-GEOMETRY MASTER FOR ALL 34 DOSSIERS.
