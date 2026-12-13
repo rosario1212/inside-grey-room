@@ -623,6 +623,23 @@ try{
       if((name==='phone'&&!resume)||(name==='landscape'&&resume))await page.screenshot({path:path.join(report,name+'.png')});
     });
   }
+
+  // V851: use real lobby surface selectors, including duration and roster metadata.
+  for(const width of [320,375,390,430]){
+    await check('v851-lobby-containment-'+width,async()=>{
+      await page.setViewportSize({width,height:844});
+      await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div id="app"><main class="page"><section class="panel lobby-v11" data-igr-lobby-theme="base"><div class="igr-duration-v35 igr-duration-lobby-v35"><button class="igr-duration-tab-v35"><span>COURT</span><small>≈ 40–55 min</small></button><button class="igr-duration-tab-v35 is-active"><span>LONG</span><small>≈ 70–90 min</small></button><small class="igr-duration-note">Estimation selon les rôles choisis, hors pauses et attentes prolongées.</small></div><div class="lobby-code"><span>CODE</span><strong>6VDLQ</strong></div><div class="lobby-status"><strong>1 inscrit</strong><span>Minimum 13 · Maximum 16</span></div><div class="player-list"><div class="player-line lobby-player-live"><span class="player-ident"><span class="lobby-player-name">Participant</span></span><button>Ton dossier</button></div></div><div class="role-choice-zone"><h2>Choisis ton rôle</h2></div></section></main></div></body></html>`);
+      const layout=await page.evaluate(()=>{
+        const root=document.querySelector('.lobby-v11').getBoundingClientRect();
+        const children=[...document.querySelector('.lobby-v11').children].map(el=>{const r=el.getBoundingClientRect();return {x:r.x,right:r.right,width:r.width,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth}});
+        return {left:root.left,right:root.right,children,scroll:document.documentElement.scrollWidth,viewport:innerWidth};
+      });
+      assert(layout.scroll<=layout.viewport+1,'Lobby must not overflow viewport');
+      assert(layout.children.every(r=>r.x>=layout.left+8&&r.right<=layout.right-8),'Every lobby section stays inside the outer frame');
+      assert(layout.children.every(r=>Math.abs(r.x-layout.children[0].x)<1&&Math.abs(r.right-layout.children[0].right)<1),'Lobby sections share one alignment');
+      assert(layout.children.every(r=>r.scrollWidth<=r.clientWidth+1),'Inner panels must not clip their content');
+    });
+  }
   for(const theme of ['base','omerta','terror','cartel','regime']){
     await check('role-hierarchy-'+theme,async()=>{
       await page.setViewportSize({width:320,height:568});
