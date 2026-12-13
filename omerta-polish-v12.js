@@ -91,18 +91,48 @@
     const kids=(children[n.id]||[]).map(x=>familyNode(x,statuses,children)).join('');
     return `<li><div class="omerta-family-node status-${h(n.structural?'structure':st)}"><b>${h(n.name)}</b><small>${h(n.rank)}${blood}</small><em>${n.structural?'RANG PUBLIC':h(statusLabel(st))}</em></div>${kids?`<ul>${kids}</ul>`:''}</li>`;
   }
+  // V852: render only the already-public rank topology. The diagram never
+  // reads identities, outcomes, evidence, kinship or private player state.
+  function crimsonPublicTree(tree,english=false){
+    const byId=new Map(tree.map(n=>[n.id,n]));
+    const levels=[['famiglia'],['consigliere','sottocapo','contabile'],['caporegime'],['uomini'],['associati']];
+    const parents={consigliere:'famiglia',sottocapo:'famiglia',contabile:'famiglia',caporegime:'sottocapo',uomini:'caporegime',associati:'uomini'};
+    if(tree.length!==7||levels.flat().some(id=>!byId.get(id)?.structural)||Object.entries(parents).some(([id,parent])=>byId.get(id)?.parent!==parent))return '';
+    const englishRanks={famiglia:'Direction',consigliere:'Counsel',sottocapo:'Coordination',contabile:'Accounting',caporegime:'Teams',uomini:'Initiated members',associati:'Contacts'};
+    const node=(id,level)=>{
+      const n=byId.get(id),name=id==='famiglia'?(english?'The Don':'Le Don'):n.name;
+      const rank=english?englishRanks[id]:(id==='famiglia'?'Direction':n.rank);
+      const parent=n.parent?byId.get(n.parent):null;
+      return '<div class="igr852-node igr852-node-'+h(id)+'" role="group" data-rank="'+h(id)+'" data-parent="'+h(n.parent||'')+'" aria-label="'+h(name+' · '+rank+(parent?' · '+(english?'Reports to ':'Rattaché à ')+parent.name:''))+'"><span class="igr852-level">'+(english?'LEVEL ':'NIVEAU ')+String(level+1).padStart(2,'0')+'</span><b>'+h(name)+'</b><small>'+h(rank)+'</small></div>';
+    };
+    return '<div class="igr852-map" role="group" aria-label="'+(english?'Public command structure':'Structure hiérarchique publique')+'">'+levels.map((ids,i)=>(i?'<div class="igr852-links '+(i===1?'igr852-fork':'')+'" aria-hidden="true"><i></i><i></i><i></i></div>':'')+'<div class="igr852-tier '+(ids.length===3?'igr852-tier-branch':'')+'">'+ids.map(id=>node(id,i)).join('')+'</div>').join('')+'</div>';
+  }
   function familyTreeHtml(){
     const id=currentScenario(),c=campaignState(),
       tree=isOmerta(id)?window.igrOmertaPublicFamilyTree(id)
        :(Array.isArray(c?.family_tree)?c.family_tree:[]),
       statuses=isOmerta(id)?{}:c?.character_status||{};
     if(!tree.length)return'<div class="empty-state">Aucune structure publique disponible pour ce dossier.</div>';
+    if(isOmerta(id)){const diagram=crimsonPublicTree(tree,window.IGR_LOCALE==='en');if(diagram)return diagram;}
     const children={};for(const n of tree){const key=n.parent||'__root__';(children[key]||(children[key]=[])).push(n)}
     const roots=children.__root__||tree.filter(n=>!n.parent);
     return `<div class="omerta-org-scroll"><div class="omerta-org-tree"><ul class="omerta-org-root">${roots.map(n=>familyNode(n,statuses,children)).join('')}</ul></div></div>${isOmerta(id)?'<p class="omerta-tree-public-note">Hiérarchie publique indicative : aucun personnage, lien de sang ou rôle secret n’est révélé avant la partie.</p>':'<div class="omerta-tree-legend"><span><i class="active"></i>Actif</span><span><i class="protected"></i>Protégé</span><span><i class="dead"></i>Mort</span></div>'}`;
   }
   window.igrOmertaOpenFamilyTree=function(){
     document.querySelector('.omerta-tree-modal')?.remove();const c=campaignState(),modal=document.createElement('div');modal.className='modal omerta-tree-modal';
+    const sid=currentScenario(),english=window.IGR_LOCALE==='en',publicTree=isOmerta(sid);
+    if(publicTree){
+      modal.classList.add('igr852-crimson');
+      const t=(fr,en)=>english?en:fr;
+      modal.innerHTML=`<div class="modal-box omerta-tree-box igr852-dossier" role="dialog" aria-modal="true" aria-labelledby="igr852-title"><div class="igr852-header"><span>OMERTÀ // ${t('ANALYSE CRIMINELLE','CRIMINAL INTELLIGENCE')}</span><span class="igr852-access">${t('PUBLIC','PUBLIC')}</span></div><h2 id="igr852-title">Famiglia Santoro</h2><p class="igr852-subtitle">${t('Cartographie de la hiérarchie','Command structure')}</p><div class="igr852-index" aria-label="${t('Index des dossiers','Case index')}">${['021','022','023','024','025'].map(id=>`<span ${id===String(sid)?'aria-current="true"':''} ${c?.dossiers?.[id]?'class="igr852-completed"':''}>${id}</span>`).join('')}</div>${familyTreeHtml()}<div class="igr852-meta"><div><span>${t('DOSSIER ACTIF','ACTIVE CASE')}</span><b>${h(sid)}</b></div><div><span>${t('VISIBILITÉ','VISIBILITY')}</span><b>${t('PUBLIQUE','PUBLIC')}</b></div></div><p class="igr852-note">${t('Hiérarchie indicative. Identités, liens individuels et informations privées masqués.','Indicative hierarchy. Identities, individual links and private information remain hidden.')}</p><div class="modal-actions"><button type="button" class="btn ghost igr852-close">${t('Fermer le dossier','Close case')} <span aria-hidden="true">×</span></button></div></div>`;
+      const previousFocus=document.activeElement;
+      const close=()=>{modal.remove();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})};
+      modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.igr852-close'))close()});
+      modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='Tab'){e.preventDefault();modal.querySelector('.igr852-close')?.focus({preventScroll:true})}});
+      document.body.appendChild(modal);
+      modal.querySelector('.igr852-close')?.focus({preventScroll:true});
+      return;
+    }
     modal.innerHTML=`<div class="modal-box omerta-tree-box"><div class="omerta-eyebrow">OMERTÀ · DOSSIER DE FAMILLE</div><div class="omerta-tree-head"><div><h2>Arbre de la Famiglia</h2><p>Le sang, le rang et les conséquences ne sont pas la même chose.</p></div><div class="omerta-dossier-progress">${dossierProgress()}</div></div>${familyTreeHtml()}<div class="omerta-tree-current"><span>DOSSIER SÉLECTIONNÉ</span><b>${h(currentScenario()||'—')}</b></div><div class="modal-actions"><button class="btn ghost" onclick="this.closest('.modal').remove()">Fermer</button></div></div>`;
     modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal);
     queueMicrotask(()=>{const s=modal.querySelector('.omerta-org-scroll');if(s)s.scrollLeft=Math.max(0,(s.scrollWidth-s.clientWidth)/2)});

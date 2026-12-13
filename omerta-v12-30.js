@@ -279,7 +279,7 @@
   if(typeof oldTree==='function')window.igrOmertaOpenFamilyTree=function(){
     const out=oldTree.apply(this,arguments);
     requestAnimationFrame(()=>{
-      const modal=document.querySelector('.omerta-tree-modal');if(!modal)return;
+      const modal=document.querySelector('.omerta-tree-modal');if(!modal||modal.classList.contains('igr852-crimson'))return;
       modal.classList.add('omerta-tree-responsive','omerta-tree-v1232');
       const subtitle=modal.querySelector('.omerta-tree-head p');
       if(subtitle)subtitle.textContent=tr(

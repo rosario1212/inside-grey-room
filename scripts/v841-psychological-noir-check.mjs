@@ -15,8 +15,23 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v851-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v851-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v851-20261213/);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v852-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v852-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v852-20261213/);
 }
+const family=await read('omerta-polish-v12.js');
+const treeStart=family.indexOf('window.igrOmertaPublicFamilyTree=function('),treeEnd=family.indexOf('// No scenario copy mutation:',treeStart);
+const diagramStart=family.indexOf('function crimsonPublicTree('),diagramEnd=family.indexOf('function familyTreeHtml(',diagramStart);
+assert(treeStart>=0&&treeEnd>treeStart&&diagramStart>=0&&diagramEnd>diagramStart);
+const treeScope={window:{},isOmerta:id=>/^02[1-5]$/.test(id),h:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')};
+runInNewContext(family.slice(treeStart,treeEnd)+family.slice(diagramStart,diagramEnd)+';window.diagram=crimsonPublicTree;',treeScope);
+for(const sid of ['021','022','023','024','025']){
+ const publicTree=treeScope.window.igrOmertaPublicFamilyTree(sid),diagram=treeScope.window.diagram(publicTree);
+ assert.equal(publicTree.length,7);assert.equal((diagram.match(/data-rank=/g)||[]).length,7);
+ for(const node of publicTree)assert(diagram.includes('data-rank="'+node.id+'" data-parent="'+(node.parent||'')+'"'));
+ assert(!diagram.includes('RANG PUBLIC'));
+ assert.equal(treeScope.window.diagram(publicTree.map(n=>n.id==='uomini'?{...n,parent:'famiglia'}:n)),'','Do not silently invent hierarchy');
+}
+assert.equal(treeScope.window.igrOmertaPublicFamilyTree('001').length,0);
+console.log('PASS V852 public-only topology, 7 ranks and 6 canonical parent links.');
 console.log('PASS clean interface public-only styling, campaign mapping and versioned packaging.');
 const chrome=[process.env.CHROME_BIN,'google-chrome','chromium','chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).find(bin=>spawnSync(bin,['--version'],{encoding:'utf8',timeout:5000}).status===0);
 if(!chrome){console.log('SKIP real-browser visual test: Chromium unavailable');process.exit(0)}

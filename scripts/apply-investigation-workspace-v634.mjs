@@ -255,11 +255,12 @@ console.log(interviewQA.stdout.trim());
 
 
 // Psychological Noir replaces v840 (not an accumulating override).
-const pnVersion='premium-interface-v851-20261213';
+const pnVersion='premium-interface-v852-20261213';
 const pnAssets=['psychological-noir-v841.css','psychological-noir-v841.js'];
 const drawAsset='omerta-v12-39.js';
-const versionDraw=source=>source.replace(/omerta-v12-39\.js\?v=[A-Za-z0-9._-]+/g,drawAsset+'?v='+pnVersion);
+const versionDraw=source=>source.replace(/(omerta-v12-39\.js|omerta-polish-v12\.js|omerta-v12-30\.js|role-tree-polish-v12-29\.js)\?v=[A-Za-z0-9._-]+/g,(_,asset)=>asset+'?v='+pnVersion);
 await copyFile(path.join(root,drawAsset),path.join(target,drawAsset));
+for(const asset of ['omerta-polish-v12.js','omerta-v12-30.js','role-tree-polish-v12-29.js'])await copyFile(path.join(root,asset),path.join(target,asset));
 const pnArt=['assets/intro-v10-14.webp','assets/scenario-001-v10-13.webp','assets/omerta-021-l-enveloppe.webp','assets/terror-026-la-ville-tombe-v750.webp','assets/cartel-029-poster-v2.svg','assets/regime-032-les-archives-du-palais.webp']; // Existing canonical artwork, reused for navigation.
 for(const asset of [...pnAssets,...pnArt])await copyFile(path.join(root,asset),path.join(target,asset));
 for(const page of ['index.html','en.html']){
