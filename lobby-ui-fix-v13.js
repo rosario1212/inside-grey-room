@@ -146,11 +146,19 @@
   async function runRoleAction(handler,context,args){
     if(roleActionBusy||STATE?.view!=='lobby'||!STATE?.room||!STATE?.token)return;
     roleActionBusy=true;roleActionRoom=STATE.room;roleActionToken=STATE.token;
+    // Stable native lobby: keep the user's viewport across the first server acknowledgement.
+    const lobby=document.querySelector('.lobby-v11[data-igr-stable-lobby="true"]');
+    const y=window.scrollY,room=roleActionRoom;
+    let cancelled=false;const cancel=()=>{cancelled=true};
+    const events=['touchmove','wheel','pagehide'];for(const e of events)window.addEventListener(e,cancel,{passive:true,capture:true});
+    const keys=e=>{if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(e.key))cancel()};window.addEventListener('keydown',keys,true);
     reflectRoleAction();
     try{return await handler.apply(context,args)}
     finally{
       roleActionBusy=false;roleActionRoom=null;roleActionToken=null;
       reflectRoleAction();
+      const finish=()=>{for(const e of events)window.removeEventListener(e,cancel,true);window.removeEventListener('keydown',keys,true)};
+      requestAnimationFrame(()=>{try{if(!cancelled&&lobby?.isConnected&&STATE?.room===room&&STATE?.view==='lobby'&&Math.abs(window.scrollY-y)>1)window.scrollTo({top:y,left:0,behavior:'instant'})}finally{finish()}});
     }
   }
   const manualRoleHandler=window.chooseLobbyRole,randomRoleHandler=window.chooseRandomLobbyRole;
