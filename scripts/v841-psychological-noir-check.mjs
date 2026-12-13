@@ -43,7 +43,7 @@ const stubs='const STATE={view:"home",sync:null};const STORAGE={getItem:()=>"ses
 const lobbyStubs=`const h=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const scenario=id=>({id,title:'Dossier test'}),publicScenarioSummary=()=> 'Résumé public',lobbyThemeForScenario=()=> 'base';
 const avatarHtml=()=>'',publicRoleLabel=x=>x,toast=()=>{};
-function roleChoiceSummary(sc,count,players){return ['enqueteur','analyste','juge','procureur','maitre','suspect'].map(id=>({id,cap:id==='suspect'?3:1,taken:players.filter(p=>p.preferred_role===id).length,info:{label:id,short:'Description publique du rôle',body:'Fiche détaillée'}}))}
+function roleChoiceSummary(sc,count,players){return ['enqueteur','analyste','juge','procureur','maitre','expert','suspect'].map(id=>({id,cap:id==='suspect'?3:1,taken:players.filter(p=>p.preferred_role===id).length,info:{label:id,short:'Description publique du rôle',body:'Fiche détaillée'}}))}
 async function rpc(name,p){if(name!=='igr_v4_choose_role')throw Error('unexpected RPC');await new Promise(r=>setTimeout(r,70));const me=STATE.sync.players.find(x=>x.id===STATE.sync.player.id);me.preferred_role=p.p_role;STATE.sync.player.preferred_role=p.p_role;window.qaRpcCount=(window.qaRpcCount||0)+1}
 async function syncNow(){renderLobby(STATE.sync)}
 `;
@@ -66,7 +66,7 @@ window.addEventListener('load',()=>{
   const home=document.querySelector('.home-card-v10-13'),create=home?.querySelector('[onclick*="goCreate"]');
   check(home&&create&&fits(home),'home layout');
   check(getComputedStyle(home).backgroundImage==='none','no forced home scenery');check(parseFloat(getComputedStyle(home.querySelector('.home-title-spaced')).fontSize)>=36,'readable home title');check(getComputedStyle(home.querySelector('.home-title-spaced')).textAlign==='center','centered home title');check(parseFloat(getComputedStyle(create.querySelector('h3')).fontSize)>=16,'readable home action');check(create.getBoundingClientRect().width>=home.clientWidth*.8,'full-width primary action');
-  check(create.querySelector('svg.pn-icon'),'home action icon');check(home.querySelector('.igr843-resume>svg'),'resume icon');check(home.querySelectorAll('.home-action .icon svg').length===4,'all home action icons');
+  check(create.querySelector('svg.pn-icon'),'home action icon');check(home.querySelector('.igr843-resume>svg'),'resume icon');check(home.querySelectorAll('.home-action .icon svg').length===4,'all home action icons');check(create.querySelector('svg').getBoundingClientRect().width>=28,'large home action glyph');
   check(create.getBoundingClientRect().height>=42,'home touch target');
   output.push('home');console.info('PN TEST home');
   create.click();await pause();patch();
@@ -91,17 +91,17 @@ window.addEventListener('load',()=>{
    const scale=judge.querySelector('svg[data-pn-icon="scale"]');
    check(scale.querySelectorAll('path')[1].getAttribute('d').includes('M19 7'),'symmetric scale geometry');
    details.open=true;judge.scrollIntoView({block:'center',behavior:'instant'});await pause();
-   const before=judge.getBoundingClientRect().top,y=window.scrollY;
+   const before=judge.getBoundingClientRect().top,y=window.scrollY,ownRow=lobby.querySelector('[data-igr-player-id="me"]');check(ownRow,'native roster key');
    check(y>50,'test actually scrolled');
    judge.click();await pause();patch();
    check(window.qaRpcCount===1&&STATE.sync.player.preferred_role==='juge','canonical handler + asynchronous server acknowledgment');
    check(root.querySelector('.lobby-v11')===lobby&&lobby.querySelector('[data-role-id="juge"].role-choice-card')===judge,'no lobby or role remount');
    check(judge.getAttribute('aria-pressed')==='true'&&judge.classList.contains('selected')&&details.open,'server-confirmed role and details preserved');
-   check(Math.abs(judge.getBoundingClientRect().top-before)<=3,'role viewport preserved');
-   STATE.sync.players.push({id:'new',pseudo:'Nouveau',preferred_role:'procureur'});renderLobby(STATE.sync);patch();
+   check(Math.abs(judge.getBoundingClientRect().top-before)<=3,'role viewport preserved');check(lobby.querySelector('[data-igr-player-id="me"]')===ownRow,'roster row not remounted');
+   const second=lobby.querySelector('[data-role-id="analyste"].role-choice-card');const y2=window.scrollY;second.click();await pause();patch();check(window.qaRpcCount===2&&second.getAttribute('aria-pressed')==='true','second choice');check(Math.abs(window.scrollY-y2)<=3&&judge.getAttribute('aria-pressed')==='false','second choice no scroll jump');judge.click();await pause();patch();check(window.qaRpcCount===3&&judge.getAttribute('aria-pressed')==='true','third choice');STATE.sync.players.push({id:'new',pseudo:'Nouveau',preferred_role:'procureur'});renderLobby(STATE.sync);patch();
    check(root.querySelector('.lobby-v11')===lobby&&details.open,'join preserves role DOM');
    check(lobby.querySelector('[data-role-id="procureur"].role-choice-card').disabled,'server occupied quota reflected');
-   check(judge.querySelector('svg')===scale,'icon node stable across sync');details.open=false;await pause();const cards=[...lobby.querySelectorAll('.igr-role-option')].map(n=>n.getBoundingClientRect());check(cards.every(c=>Math.abs(c.width-cards[0].width)<2),'equal widths including last role');check(cards.every(c=>Math.abs(c.height-cards[0].height)<3),'equal role heights');
+   check(judge.querySelector('svg')===scale,'icon node stable across sync');details.open=false;await pause();const cards=[...lobby.querySelectorAll('.igr-role-option')].map(n=>n.getBoundingClientRect());check(cards.length===7&&cards.every(c=>Math.abs(c.width-cards[0].width)<2),'equal widths including seventh role');check(cards.every(c=>Math.abs(c.height-cards[0].height)<3),'equal role heights');
    output.push('canonical asynchronous role update');console.info('PN TEST stable role update');
   }
   STATE.view='role';root.innerHTML='<main class="page"><section class="role-card-v11"><div class="private-card-v11"><header class="igr-private-heading"><h2>Enquêteur</h2></header><div class="private-block danger-soft"><h4>Secret</h4><p>Texte de test autorisé</p></div><div class="igr-private-priority"><b>Objectif</b></div></div></section></main>';
