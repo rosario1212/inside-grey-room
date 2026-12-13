@@ -26,6 +26,6 @@ assert.match(quiz,/Impossible à établir actuellement/,'No unsupported certaint
 assert.match(quiz,/\['enqueteur','analyste'\]/,'Suspects must not submit');
 assert.doesNotMatch(quiz,/detail_goals|prior_alignment|canonical_truth|truth_by_variant|private_variant/i,'Secret scoring must never enter public JS');
 assert.match(sw,/investigation-deep-v286\.js\?v=nine-cases-v347-20261113/,'Survey must be in PWA precache');
-assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-"+release+"-v855-20261213'"),'Current PWA cache missing');
+assert(sw.includes("const CACHE='igr-santoro-display-audit-20261108-"+release+"-v857-20261213'"),'Current PWA cache missing');
 assert(worker.includes('index-latest-release.txt'),'Worker must route to the current release alias');
 console.log('IGR 001–005 v287: sealed questionnaires, adaptive investigations, immutable published shell: PASS');
