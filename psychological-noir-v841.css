@@ -1,0 +1,112 @@
+/* Psychological Noir — minimal, oppressive, neutral; no gameplay controls removed. */
+#app{--pn-bg:#090a0b;--pn-surface:#111314;--pn-border:#383b3c;--pn-text:#e1e1db;--pn-muted:#a7a9a7;--pn-red:#c15456;--pn-accent:#a9b5b8;--pn-title:Georgia,"Times New Roman",serif}
+#app [data-pn-family="omerta"]{--pn-accent:#bca17d}
+#app [data-pn-family="cartel"]{--pn-accent:#c08076}
+#app [data-pn-family="terror"]{--pn-accent:#a1b194}
+#app [data-pn-family="regime"]{--pn-accent:#afb5bf}
+#app [data-pn-family="cendres"]{--pn-accent:#9cbbc8}
+#app [data-pn-family="kuroi"]{--pn-accent:#c3a274}
+#app [data-pn-family="maitre"]{--pn-accent:#b5adca}
+#app [data-pn-family="casino"]{--pn-accent:#c3ac81}
+#app .pn-icon{display:inline-block;width:19px;height:19px;flex:none;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#app .brand-title{font:500 13px/1.3 var(--pn-title)!important;letter-spacing:.19em!important;color:#e3e3dd!important}
+#app .brand-sub{color:#9fa2a1!important}
+#app .page-head h1,#app .briefing-card h1{font-family:var(--pn-title)!important;font-weight:400!important;letter-spacing:.025em!important;color:var(--pn-text)}
+#app .page :is(button,input,select,textarea,a,summary):focus-visible,#app .home-action:focus-visible{outline:2px solid #d6d7d1!important;outline-offset:3px}
+#app .home.home-v10-13{position:relative;isolation:isolate;padding:0!important;min-height:0!important}
+#app .home.home-v10-13 .hero-image-home-v10-13{position:absolute!important;inset:0!important;height:100%!important;width:100%!important;display:block!important;z-index:-1;pointer-events:none;opacity:.08!important;overflow:hidden}
+#app .home.home-v10-13 .hero-image-home-v10-13 img{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important}
+#app .home .home-card.home-card-v10-13{position:relative!important;isolation:isolate;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:0!important;min-height:0!important;width:100%!important;max-width:900px!important;margin:0 auto!important;padding:clamp(26px,6vw,48px) clamp(18px,5vw,42px) 20px!important;background:linear-gradient(90deg,#090a0bed 0%,#090a0bc0 43%,#090a0b38 78%),linear-gradient(0deg,#090a0b 1%,transparent 38%),url("assets/psych-noir-room-v841.svg") 57% 50%/cover no-repeat!important;border:1px solid #303436!important;border-radius:10px!important;box-shadow:none!important}
+#app .home .home-card.home-card-v10-13::before{background:linear-gradient(110deg,transparent 55%,#7d29271c 55.2%,transparent 55.4%)!important;opacity:1!important;pointer-events:none}
+#app .home .home-title-spaced{font:400 clamp(32px,6.9vw,62px)/1.04 var(--pn-title)!important;letter-spacing:.13em!important;color:#dedfda!important;text-align:left!important;margin:14px 0 10px!important;text-shadow:0 3px 14px #000!important}
+#app .home .home-subcopy{text-align:left!important;color:#b1b3b0!important;font:500 10px/1.5 system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important;margin:0 0 25px!important}
+#app .home .home-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;width:min(100%,355px)!important;max-width:none!important;margin:0!important}
+#app .home .home-actions .home-action,#app .home .home-actions>.btn{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;min-height:47px!important;height:auto!important;grid-column:1/-1!important;width:100%!important;max-width:none!important;margin:0!important;padding:10px 12px!important;text-align:left!important;background:#090a0ba6!important;color:#e4e4df!important;border:1px solid transparent!important;border-bottom:1px solid #41434470!important;border-radius:4px!important;box-shadow:none!important;transform:none}
+#app .home .home-actions .home-action.primary,#app .home .home-actions>.btn.primary{background:linear-gradient(90deg,#4f1c20a0,#190e10a0)!important;border:1px solid #793638!important;color:#f0e9e5!important}
+#app .home .home-actions .home-action .icon{width:27px!important;height:27px!important;min-width:27px!important;border:0!important;background:none!important;box-shadow:none!important;color:#d6d7d1!important;border-radius:0!important}
+#app .home .home-actions .home-action h3{font:500 14px/1.3 var(--pn-title)!important;letter-spacing:.09em!important;color:inherit!important;text-transform:uppercase!important;margin:0!important}
+#app .home .home-actions .home-action p{font:400 11px/1.35 system-ui,sans-serif!important;color:#b4b7b5!important;margin:3px 0 0!important}
+#app .home .home-actions .home-action:active{background:#252728!important}
+#app .home .home-utility-links{justify-content:flex-start!important;flex-wrap:wrap!important;margin:18px 0 0!important;gap:12px!important}
+#app .home .home-settings-link{color:#b6b8b5!important;font-size:11px!important}
+#app .page-create-v10-13 .igr-family-picker-v731{border-radius:6px!important;background:#090a0b!important;box-shadow:none!important;padding:10px!important}
+#app .page-create-v10-13 .igr-collection-choices{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#app .page-create-v10-13 .igr-collection-choice{position:relative!important;isolation:isolate;min-height:83px!important;grid-column:auto!important;overflow:hidden!important;border:1px solid #414344!important;border-radius:5px!important;background-color:#141617!important;background-size:cover!important;background-position:center!important;box-shadow:none!important;padding:12px!important}
+#app .page-create-v10-13 .igr-collection-choice.is-active{border-color:var(--pn-accent)!important;box-shadow:inset 3px 0 0 var(--pn-accent)!important}
+#app .page-create-v10-13 .igr-family-name{font:500 16px/1.2 var(--pn-title)!important;letter-spacing:.05em!important;color:#eeeee9!important;text-shadow:0 1px 5px #000}
+#app .page-create-v10-13 .igr-family-range{color:#c4c6c2!important}
+#app .igr-collection-choice[data-family="base"]{background-image:linear-gradient(90deg,#090a0bea,#090a0b10),url("assets/psych-noir-base-v841.svg")!important}
+#app .igr-collection-choice[data-family="omerta"]{background-image:linear-gradient(90deg,#090a0bea,#090a0b10),url("assets/psych-noir-omerta-v841.svg")!important;--pn-accent:#bca17d}
+#app .igr-collection-choice[data-family="cartel"]{background-image:linear-gradient(90deg,#090a0bea,#090a0b10),url("assets/psych-noir-cartel-v841.svg")!important;--pn-accent:#c08076}
+#app .igr-collection-choice[data-family="terror"]{background-image:linear-gradient(90deg,#090a0bea,#090a0b10),url("assets/psych-noir-terror-v841.svg")!important;--pn-accent:#a1b194}
+#app .igr-collection-choice[data-family="regime"]{background-image:linear-gradient(90deg,#090a0bea,#090a0b10),url("assets/psych-noir-regime-v841.svg")!important;--pn-accent:#afb5bf}
+#app .page-create-v10-13 .scenario-panel-v10-13{border-radius:6px!important;background:#0b0d0e!important;box-shadow:none!important}
+#app .page-create-v10-13 article.scenario{border-radius:6px!important;box-shadow:none!important}
+#app .lobby-head{padding:14px!important;border:1px solid #3e4142!important;border-radius:6px;background:linear-gradient(90deg,#090a0bea,#090a0b6c),url("assets/psych-noir-room-v841.svg") 65% 45%/cover}
+#app .lobby-v11{background:#0b0d0e!important;border-color:#383b3c!important;border-radius:7px!important;box-shadow:none!important}
+#app .lobby-v11 .lobby-code{border-color:#414344!important;color:var(--pn-text)!important}
+#app .lobby-v11 .player-line,#app .lobby-v11 .role-choice-card{border-color:#414344!important;border-radius:5px!important;box-shadow:none!important}
+#app .lobby-v11 .role-choice-card.selected{border-color:var(--pn-accent)!important}
+#app .lobby-v11 .btn.primary:not(:disabled),#app .role-card-v11 .btn.primary:not(:disabled){background:linear-gradient(100deg,#552427,#281517)!important;color:#eee8e5!important;border-color:#8a4143!important;border-radius:5px!important}
+#app .briefing-card{border-color:#3b3e40!important;background:#101213!important;border-radius:6px!important}
+#app .private-card-v11{background:linear-gradient(135deg,#17191a,#0c0d0e)!important;border-color:#464849!important;border-radius:5px!important}
+#app .private-card-v11 .igr-private-heading{position:relative;min-height:100px;padding:15px 13px!important;border-bottom:1px solid #515353!important;background:linear-gradient(90deg,#0c0d0ee8,#0c0d0e8c),url("assets/psych-noir-interview-v841.svg") 80% 28%/cover!important}
+#app .private-card-v11 .igr-private-heading h2{font:400 clamp(24px,5vw,34px)/1.2 var(--pn-title)!important;letter-spacing:.025em!important;color:#e2e2dc!important}
+#app .private-card-v11 .igr-private-priority{border-color:#706a60!important;background:#191917!important;border-radius:5px!important}
+#app .private-card-v11 .igr-private-priority>b{color:#d4c5a9!important}
+#app .private-card-v11 :is(.danger-soft,.secret-alert){background:#251518!important;border-color:#663639!important;border-radius:5px!important}
+#app .private-card-v11 :is(.danger-soft,.secret-alert) :is(h4,summary){color:#d9a4a4!important}
+#app .private-card-v11 .pn-icon{margin-right:7px;color:var(--pn-accent)}
+#app .private-card-v11 :is(.danger-soft,.secret-alert) .pn-icon{color:#d3a4a6}
+#app .private-card-v11 .private-block :is(p,li){line-height:1.6}
+#app main.game-v11>.game-head-v11{border-bottom:1px solid #383b3c!important;padding-bottom:9px!important}
+#app main.game-v11 .game-head-v11 h1{font:400 clamp(22px,5vw,34px)/1.2 var(--pn-title)!important;letter-spacing:.025em!important;overflow-wrap:anywhere}
+#app main.game-v11>.phase-strip{border:1px solid #424546!important;border-left:2px solid var(--pn-accent)!important;border-radius:5px!important;background:#111415!important}
+#app main.game-v11 .phase-clock{font-variant-numeric:tabular-nums;color:#e0e2de!important;letter-spacing:.03em!important}
+#app main.game-v11[data-pn-urgent="true"] .phase-clock{color:#ef9999!important}
+#app main.game-v11>#igr835Spotlight{background:#111415!important;border:1px solid #414546!important;border-radius:5px!important;box-shadow:none!important}
+#app main.game-v11[data-pn-phase="interrogation"]>#igr835Spotlight{min-height:170px!important;padding:16px 14px!important;background:linear-gradient(90deg,#090a0bee 0%,#090a0bb8 46%,#090a0b14 100%),url("assets/psych-noir-interview-v841.svg") 90% 40%/cover!important}
+#app #igr835Spotlight .igr835-focus-names{font-family:var(--pn-title)!important;font-weight:400!important;letter-spacing:.01em!important}
+#app #igr835Spotlight .igr835-eyebrow{color:#e6b0b0!important}
+#app .igr838-spotlight-cta{border-color:#62676a!important;background:#15191b!important;color:#e5e7e4!important;border-radius:4px!important}
+#app main.game-v11>.tabs-v11.igr838-ready{background:#0a0c0d!important;border-color:#36393a!important;border-radius:5px!important;box-shadow:none!important}
+#app .game-v11 .tabs-v11 .tab,#app .game-v11 .igr838-more-btn{gap:5px!important;color:#bfc2bf!important;border-radius:4px!important}
+#app .game-v11 .tabs-v11 .tab.active,#app .game-v11 .igr838-more-btn.active{background:#241618!important;border-color:#784043!important;color:#f0e3e1!important;box-shadow:none!important}
+#app .game-v11 .tabs-v11 .pn-icon{color:#c5cac7}
+#app .game-v11 .tabs-v11 .tab.active .pn-icon{color:#d7a2a1}
+#app .game-v11 #igr830InterviewEvidence{border:1px solid #744043!important;border-radius:5px!important;background:#181013!important;box-shadow:none!important}
+#app .game-v11 #igr830InterviewEvidence>summary{min-height:49px!important;justify-content:flex-start!important;gap:10px!important;color:#e8d8d8!important;background:linear-gradient(100deg,#4b2225,#201317)!important;border-radius:4px!important;font-weight:650}
+#app .game-v11 #igr830InterviewEvidence>summary::after{content:"";margin-left:auto;width:7px;height:7px;border-bottom:1px solid currentColor;border-right:1px solid currentColor;transform:rotate(45deg)}
+#app .game-v11 #igr830InterviewEvidence[open]>summary::after{transform:rotate(225deg)}
+#app .game-v11 #igr830InterviewEvidence select{min-height:44px;width:100%;background:#101415;color:#e4e4df;border:1px solid #5e6261;border-radius:5px}
+#app .game-v11 :is(.igr634-group,.igr634-interviews,.igr634-priority,.igr52-card,.igr712-block){border-color:#414445!important;border-radius:5px!important;background:#101213!important;box-shadow:none!important}
+#app .game-v11 .igr52-page{position:relative;padding-top:clamp(95px,23vw,180px);background:linear-gradient(0deg,#0a0b0c 0%,transparent 100%) top/100% clamp(95px,23vw,180px) no-repeat,url("assets/psych-noir-court-v841.svg") center top/100% auto no-repeat}
+#app .game-v11 .igr52-page h2,#app .game-v11 .igr52-card h3{font-family:var(--pn-title)!important;font-weight:400!important;color:#dedfd9!important}
+#app .game-v11 .igr52-flow .on{border-color:#885053!important;color:#efd9d9!important;background:#281719!important}
+#app .game-v11 .igr52-timer{color:#e5e5e1!important;font-variant-numeric:tabular-nums}
+#app .hplay .hplay-panel{border-radius:6px;box-shadow:none}
+#app .hplay .hplay-campaign-card:focus-visible{outline:2px solid var(--pn-accent);outline-offset:3px}
+@media(max-width:700px){
+ #app .home .home-card.home-card-v10-13{background-position:0 0,0 0,59% 50%!important}
+ #app .home .home-title-spaced{margin-top:26px!important}
+ #app .home .home-actions{width:min(100%,270px)!important}
+ #app main.game-v11>#igr830InterviewEvidence{order:2!important;margin:0 0 10px!important}
+ #app main.game-v11>.tabs-v11.igr838-ready>.igr838-main-tab,#app main.game-v11>.tabs-v11.igr838-ready>.igr838-more-btn{flex-direction:column!important;min-height:49px!important;padding:5px 2px!important}
+ #app .game-v11 .btn:not(.small){min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){#app .pn-icon,#app .home-action,#app .igr838-more-btn{transition:none!important}}
+
+/* Existing DLC and Heritage-specific layouts keep their artwork and action semantics.
+   The illustrated family accents also appear on their existing headers, not private cards. */
+#app [data-pn-family="omerta"]{--pn-family-art:url("assets/psych-noir-omerta-v841.svg")}
+#app [data-pn-family="cartel"]{--pn-family-art:url("assets/psych-noir-cartel-v841.svg")}
+#app [data-pn-family="terror"]{--pn-family-art:url("assets/psych-noir-terror-v841.svg")}
+#app [data-pn-family="regime"]{--pn-family-art:url("assets/psych-noir-regime-v841.svg")}
+#app [data-pn-family="cendres"]{--pn-family-art:url("assets/psych-noir-cendres-v841.svg")}
+#app [data-pn-family="kuroi"]{--pn-family-art:url("assets/psych-noir-kuroi-v841.svg")}
+#app [data-pn-family="maitre"]{--pn-family-art:url("assets/psych-noir-maitre-v841.svg")}
+#app [data-pn-family="casino"]{--pn-family-art:url("assets/psych-noir-casino-v841.svg")}
+#app [data-pn-family]:not([data-pn-family="base"]) .lobby-head{background:linear-gradient(90deg,#090a0bf0,#090a0b45),var(--pn-family-art) right center/cover!important;border-color:var(--pn-accent)!important}
+#app main.game-v11[data-pn-family]:not([data-pn-family="base"])>.game-head-v11{background:linear-gradient(90deg,#090a0bed,#090a0b58),var(--pn-family-art) right center/auto 100% no-repeat!important;border-bottom-color:var(--pn-accent)!important;padding:9px!important}
+#app .hplay[data-pn-family]:not([data-pn-family="base"])>.hplay-campaign-title{background:linear-gradient(90deg,#090a0bf0,#090a0b76),var(--pn-family-art) right center/cover;border-left:2px solid var(--pn-accent);padding:12px}
+#app .hplay[data-pn-family]:not([data-pn-family="base"]) .hplay-section-head{border-bottom-color:var(--pn-accent)}
