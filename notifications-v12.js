@@ -111,7 +111,7 @@
     if(e.event_type==='message'&&String(e.payload?.author_id||'')===String(d?.player?.id||''))return true;
     return false;
   }
-  function makeItem(e,d){const m=eventMeta(e,d);return{id:+e.id,eventType:String(e.event_type||'event'),kind:m.kind,label:m.label,title:String(m.title||'').slice(0,100),body:m.kind==='breaking_news'&&e.visibility==='public'?String(m.body||''):String(m.body||'').slice(0,260),publicNews:m.kind==='breaking_news'&&e.visibility==='public',route:m.route,phase:String(e?.payload?.phase||d?.room?.phase||''),priority:m.priority,cycle:[1,2,3].includes(+e.cycle)?+e.cycle:null,createdAt:e.created_at||new Date().toISOString(),unread:true}}
+  function makeItem(e,d){const m=eventMeta(e,d);return{id:+e.id,eventType:String(e.event_type||'event'),kind:m.kind,label:m.label,title:m.kind==='breaking_news'&&e.visibility==='public'?String(m.title||''):String(m.title||'').slice(0,100),body:m.kind==='breaking_news'&&e.visibility==='public'?String(m.body||''):String(m.body||'').slice(0,260),publicNews:m.kind==='breaking_news'&&e.visibility==='public',route:m.route,phase:String(e?.payload?.phase||d?.room?.phase||''),priority:m.priority,cycle:[1,2,3].includes(+e.cycle)?+e.cycle:null,createdAt:e.created_at||new Date().toISOString(),unread:true}}
 
   function playAlert(item){
     const p=prefs();if(!p.sound)return;
@@ -179,7 +179,12 @@
 
   window.IGR_NOTIFICATIONS=Object.freeze({refreshBadges(){renderBell()},publicUpdates({roomCode,playerId,events}){if(!ensureRoom()||roomCode!==STATE.sync.room.code||playerId!==STATE.sync.player.id)return;for(const e of events||[]){if(!Number.isFinite(+e.id))continue;const item=makeItem({...e,visibility:'public',payload:{title:e.title,text:e.text}},STATE.sync);item.route='timeline';receive(item)}}});
   function receive(item){
-    if(state.items.some(x=>+x.id===+item.id))return;
+    const existing=state.items.find(x=>+x.id===+item.id);
+    if(existing){
+      // Public dossier may confirm visibility after the first room event scan.
+      if(item.publicNews&&!existing.publicNews){Object.assign(existing,item);persist();enqueueBanner(existing)}
+      return;
+    }
     state.items.unshift(item);state.items=state.items.slice(0,MAX_ITEMS);persist();enqueueBanner(item);playAlert(item);vibrate(item);systemNotify(item);
   }
   function scan(){
@@ -238,7 +243,7 @@
     return bottom-top>=Math.min(r.height,100)&&right-left>=Math.min(r.width,80);
   }
   function trackVisible(){
-    if(document.hidden||!['game','role','briefing'].includes(STATE?.view)||document.querySelector('.modal')){viewedSince.clear();return}
+    if(document.hidden||!['game','role','briefing'].includes(STATE?.view)||document.querySelector('.modal,dialog[open]')){viewedSince.clear();return}
     const seen=new Set();let changed=false;
     const candidates=[...document.querySelectorAll('#app [data-igr-event-id]')].map(el=>({el,id:Number(el.dataset.igrEventId)}));
     for(const item of state.items.filter(x=>x.unread)){
