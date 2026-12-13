@@ -576,21 +576,23 @@ try{
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(()=>document.activeElement?.id),'introEnterBtn','Entrance must remain keyboard accessible');
       await page.locator('#introGate').evaluate(el=>el.classList.add('opening'));
-      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationName),'igr866DoorPassage','One modest doorway motion');
-      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationDuration),'0.5s','Fast passage');
-      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationName),'igr866DoorFlash','Light must expand from the doorway');
+      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationName),'igr867DoorPassage','One short camera motion');
+      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationDuration),'0.58s','Fast passage');
+      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationName),'igr867DoorFlash','Soft localized light');
       const motion=await page.locator(entranceArtSelector).evaluate(el=>{
-        const anim=el.getAnimations().find(a=>a.animationName==='igr866DoorPassage');anim.pause();anim.currentTime=500;
+        const anim=el.getAnimations().find(a=>a.animationName==='igr867DoorPassage');anim.pause();anim.currentTime=580;
         const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
-        return {scale:m.a,posterOpacity:getComputedStyle(el.parentElement).opacity};
+        return {scale:m.a,posterOpacity:getComputedStyle(el.parentElement).opacity,door:getComputedStyle(el,'::after').animationName,aperture:getComputedStyle(el,'::before').animationName};
       });
-      assert(motion.scale>=1.1&&motion.scale<=1.2,'No extreme zoom');
+      assert(motion.scale>=1.09&&motion.scale<=1.11,'No extreme zoom');
       assert.equal(motion.posterOpacity,'1','No intermediary poster fade');
+      assert.equal(motion.door,'igr867DoorSwing','Separate hinged photographic leaf');
+      assert.equal(motion.aperture,'igr867Aperture','Light emerges behind the door');
       const flash=await page.locator('.intro-whiteout').evaluate(el=>{
-        const anim=el.getAnimations().find(a=>a.animationName==='igr866DoorFlash');anim.pause();anim.currentTime=275;
-        const style=getComputedStyle(el);return {opacity:Number(style.opacity),scale:new DOMMatrixReadOnly(style.transform).a};
+        const anim=el.getAnimations().find(a=>a.animationName==='igr867DoorFlash');anim.pause();anim.currentTime=336.4;
+        const style=getComputedStyle(el);return {opacity:Number(style.opacity),background:style.backgroundImage};
       });
-      assert(flash.opacity>.8&&flash.scale>1,'The light expands in one short flash');
+      assert(flash.opacity>.55&&flash.opacity<.75&&flash.background.includes('radial-gradient'),'Soft flash, never a flat white panel');
       await page.locator('#introGate').evaluate(el=>{el.classList.remove('opening');el.classList.add('boot-waiting')});
       assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(11, 11, 13)','Slow boot must not hold a white screen');
       await page.locator('#introGate').evaluate(el=>el.classList.remove('boot-waiting'));
