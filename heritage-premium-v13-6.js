@@ -15,8 +15,8 @@
   const nativeBuild=()=>window.IGR_NATIVE_STORE_BUILD===true||location.hostname==='insidegreyroom.local'||location.protocol==='capacitor:';
   const heritagePrice=()=>window.IGR_STORE_COMMERCE?.displayPrice?.('heritage')||window.IGR_STORE_CATALOG?.product?.('heritage')?.fallbackPrice||'CHF 15.–';
   const copy=()=>fr()?{
-    title:'Héritage',
-    subtitle:'Licence hôte · 15 CHF · campagnes persistantes',
+    title:'MODE HÉRITAGE',
+    subtitle:'Campagnes persistantes · accès premium',
     premium:'PREMIUM',
     checking:'VÉRIFICATION…',
     locked:'ACCÈS LIMITÉ',
@@ -34,8 +34,8 @@
     retry:'Revérifier l’accès',
     codeUnavailable:'Le module de code d’accès n’a pas pu être chargé. Recharge la page puis réessaie.'
   }:{
-    title:'Heritage',
-    subtitle:'Host licence · CHF 15 · persistent campaigns',
+    title:'HERITAGE MODE',
+    subtitle:'Persistent campaigns · premium access',
     premium:'PREMIUM',
     checking:'CHECKING…',
     locked:'LIMITED ACCESS',
@@ -91,7 +91,7 @@
 
   function homeActions(){return document.querySelector('.home-actions-v10-13,.home-actions')}
   function createCard(actions){
-    const create=[...actions.querySelectorAll('.home-action')].find(el=>/créer une partie|create a game/i.test(el.textContent||''))||actions.querySelector('.home-action');
+    const create=actions.querySelector('.home-action[onclick*="goCreate("]');
     if(!create)return null;
     let card=actions.querySelector('.heritage-premium-home-action');
     if(!card){
@@ -102,6 +102,9 @@
       card.tabIndex=0;
       card.setAttribute('aria-haspopup','dialog');
       create.insertAdjacentElement('afterend',card);
+    }
+    if(!card._igr853Bound){
+      card._igr853Bound=true;
       card.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();openFromCard()});
       card.addEventListener('keydown',event=>{
         if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openFromCard()}
