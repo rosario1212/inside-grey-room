@@ -90,7 +90,10 @@ window.addEventListener('load',()=>{
    check(lobby.querySelector('[data-role-id="maitre"] svg[data-pn-icon="briefcase"]'),'distinct lawyer');
    const scale=judge.querySelector('svg[data-pn-icon="scale"]');
    check(scale.querySelectorAll('path')[1].getAttribute('d').includes('M19 7'),'symmetric scale geometry');
-   details.open=true;judge.scrollIntoView({block:'center',behavior:'instant'});await pause();
+   details.open=true;
+   // Force a genuinely scrollable test fixture even on large displays where compact cards fit.
+   const scrollFixture=document.createElement('div');scrollFixture.style.height='420px';scrollFixture.setAttribute('aria-hidden','true');root.prepend(scrollFixture);
+   judge.scrollIntoView({block:'center',behavior:'instant'});await pause();
    const before=judge.getBoundingClientRect().top,y=window.scrollY,ownRow=lobby.querySelector('[data-igr-player-id="me"]');check(ownRow,'native roster key');
    check(y>50,'test actually scrolled');
    judge.click();await pause();patch();
@@ -102,7 +105,7 @@ window.addEventListener('load',()=>{
    check(root.querySelector('.lobby-v11')===lobby&&details.open,'join preserves role DOM');
    check(lobby.querySelector('[data-role-id="procureur"].role-choice-card').disabled,'server occupied quota reflected');
    check(judge.querySelector('svg')===scale,'icon node stable across sync');check(Math.abs(scale.getBoundingClientRect().width-18)<1,'compact role icon');details.open=false;await pause();const cards=[...lobby.querySelectorAll('.igr-role-option')].map(n=>n.getBoundingClientRect());check(cards.length===7&&cards.every(c=>Math.abs(c.width-cards[0].width)<2),'equal widths including seventh role');check(cards.every(c=>Math.abs(c.height-cards[0].height)<3),'equal role heights');check(cards.every(c=>c.height<230),'compact cards without oversized reserved blank tracks');
-   output.push('canonical asynchronous role update');console.info('PN TEST stable role update');
+   scrollFixture.remove();output.push('canonical asynchronous role update');console.info('PN TEST stable role update');
   }
   STATE.view='role';root.innerHTML='<main class="page"><section class="role-card-v11"><div class="private-card-v11"><header class="igr-private-heading"><h2>Enquêteur</h2></header><div class="private-block danger-soft"><h4>Secret</h4><p>Texte de test autorisé</p></div><div class="igr-private-priority"><b>Objectif</b></div></div></section></main>';
   patch();check(root.querySelector('.danger-soft .pn-icon'),'private icon');check(fits(root.querySelector('.private-card-v11')),'private card width');output.push('private fixture');console.info('PN TEST private fixture');
