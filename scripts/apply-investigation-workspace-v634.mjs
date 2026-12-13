@@ -255,19 +255,24 @@ console.log(interviewQA.stdout.trim());
 
 
 // Psychological Noir replaces v840 (not an accumulating override).
-const pnVersion='premium-interface-v850-20261213';
+const pnVersion='premium-interface-v851-20261213';
 const pnAssets=['psychological-noir-v841.css','psychological-noir-v841.js'];
+const drawAsset='omerta-v12-39.js';
+const versionDraw=source=>source.replace(/omerta-v12-39\.js\?v=[A-Za-z0-9._-]+/g,drawAsset+'?v='+pnVersion);
+await copyFile(path.join(root,drawAsset),path.join(target,drawAsset));
 const pnArt=['assets/intro-v10-14.webp','assets/scenario-001-v10-13.webp','assets/omerta-021-l-enveloppe.webp','assets/terror-026-la-ville-tombe-v750.webp','assets/cartel-029-poster-v2.svg','assets/regime-032-les-archives-du-palais.webp']; // Existing canonical artwork, reused for navigation.
 for(const asset of [...pnAssets,...pnArt])await copyFile(path.join(root,asset),path.join(target,asset));
 for(const page of ['index.html','en.html']){
  const file=path.join(target,page);let html=await readFile(file,'utf8');
  html=html.replace(/<link[^>]*href="noir-premium-v840\.css[^"]*"[^>]*>/g,'').replace(/<script[^>]*src="noir-premium-v840\.js[^"]*"[^>]*><\/script>/g,'');
+ html=versionDraw(html);
  html=html.replace('</head>','  <link rel="stylesheet" href="'+pnAssets[0]+'?v='+pnVersion+'">\n</head>');
  html=html.replace('</body>','  <script src="'+pnAssets[1]+'?v='+pnVersion+'"></script>\n</body>');
  await writeFile(file,html,'utf8');
 }
 try{
  const file=path.join(target,'service-worker.js');let sw=await readFile(file,'utf8');
+ sw=versionDraw(sw);
  sw=sw.split('\n').filter(line=>!line.includes('/noir-premium-v840.')).join('\n');
  for(const asset of pnAssets){
   sw=sw.split('\n').filter(line=>!line.includes('/'+asset)).join('\n');
