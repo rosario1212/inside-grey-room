@@ -62,6 +62,7 @@ function schedule(){
 function begin(target){
  const button=buttonOf(target),now=current(),root=app();
  if(!button||!now||!root||!now.zone.contains(button))return;
+ if(now.lobby?.dataset.igrStableLobby==='true')return;
  // Avoid rearming on touchstart + pointerdown + click for one tap.
  if(lock&&lock.key===now.key&&lock.originalZone.isConnected)return;
  cancel();
