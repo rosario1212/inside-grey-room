@@ -131,14 +131,19 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 try{
  for(const [w,h] of [[390,844],[1366,900]]){
   // DevTools rather than --dump-dom: virtual time and app intervals can prevent the latter from exiting.
-  const profile=path.join(work,'p'+w);
-  const browser=spawn(chrome,['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--remote-debugging-port=0','--window-size='+w+','+h,'--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
-  let ws,body='';
+  let browser,port,ws,body='',startupLog='';
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  // Retry only process startup, never a failed assertion or browser interaction.
   try{
-   let port;
-   for(let i=0;i<100&&!port;i++){try{port=Number((await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0])}catch{}if(!port)await sleep(100)}
-   assert.ok(port,'Chrome debugging port unavailable');
+   for(let attempt=0;attempt<3&&!port;attempt++){
+    const profile=path.join(work,'p'+w+'-'+attempt);
+    browser=spawn(chrome,['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--remote-debugging-port=0','--window-size='+w+','+h,'--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+    browser.stderr?.on('data',buf=>{startupLog=(startupLog+buf.toString()).slice(-2500)});
+    browser.on('error',err=>{startupLog=(startupLog+String(err)).slice(-2500)});
+    for(let i=0;i<200&&!port;i++){try{port=Number((await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0])}catch{}if(!port){if(browser.exitCode!==null)break;await sleep(100)}}
+    if(!port){browser.kill('SIGKILL');await sleep(300)}
+   }
+   assert.ok(port,'Chrome debugging port unavailable after startup retries: '+startupLog);
    const pages=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
    ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
    await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
@@ -156,9 +161,7 @@ try{
    body=body.match(/<body\b[^>]*>/)?.[0]||body;
   }finally{
    if(ws)ws.close();
-   browser.kill('SIGTERM');
-   await Promise.race([new Promise(r=>browser.once('exit',r)),sleep(1500)]);
-   if(browser.exitCode===null)browser.kill('SIGKILL');
+   if(browser&&browser.exitCode===null){browser.kill('SIGTERM');await Promise.race([new Promise(r=>browser.once('exit',r)),sleep(1500)]);if(browser.exitCode===null)browser.kill('SIGKILL')}
   }
   assert.match(body,/data-pn-test="PASS"/,w+'x'+h+' '+body.slice(0,1000));
   console.log('PASS approved interface Chromium '+w+'x'+h+' canonical home template and catalogue/room fixtures: '+body.match(/data-pn-coverage="([^"]+)"/)?.[1]);
