@@ -75,6 +75,11 @@
   function returnToScenarioList(){
     const sid=currentScenarioId() || '001';
     const savedY=Number(STATE?.createListScrollY);
+    if(STATE?.view==='create-list'&&!STATE?.room)return;
+    const html=document.documentElement;
+    html.classList.add('igr865-catalogue-return');
+    removeClasses(document.body,[...THEME_CLASSES,'igr-omerta-active','igr-v13-base-lobby']);
+    removeClasses(html,[...THEME_CLASSES,'igr-omerta-active']);
 
     stopRoomForScenarioReturn();
 
@@ -98,23 +103,23 @@
       clearSession?.();
       renderCreateList?.();
     }catch(err){
+      html.classList.remove('igr865-catalogue-return');
       console.error('back to scenarios',err);
       try{leaveRoom?.()}catch(_){ }
       return;
     }
 
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      const target=document.getElementById(`scenario-${sid}`);
-      if(Number.isFinite(savedY) && savedY>0){
-        window.scrollTo({top:savedY,behavior:'auto'});
-      }else if(target){
-        target.scrollIntoView({block:'center',behavior:'auto'});
-      }
-      if(target){
-        target.classList.add('igr-v13-return-target');
-        setTimeout(()=>target.classList.remove('igr-v13-return-target'),720);
-      }
-    }));
+    // The render wrappers complete synchronously. Restore the final position
+    // now, before a frame of the catalogue is visible, rather than two frames later.
+    const catalogue=document.querySelector('#app .page-create-v10-13');
+    const target=document.getElementById(`scenario-${sid}`);
+    try{
+      if(Number.isFinite(savedY)&&savedY>=0)window.scrollTo({top:savedY,left:0,behavior:'instant'});
+      else if(target&&target.getClientRects().length)target.scrollIntoView({block:'center',behavior:'instant'});
+      else window.scrollTo({top:0,left:0,behavior:'instant'});
+    }catch(_){window.scrollTo(0,Number.isFinite(savedY)&&savedY>=0?savedY:0)}
+    if(catalogue)catalogue.classList.add('igr865-catalogue-arrival');
+    requestAnimationFrame(()=>html.classList.remove('igr865-catalogue-return'));
   }
 
   function openLobbySettings(){
