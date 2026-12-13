@@ -24,15 +24,15 @@ const work=await mkdtemp(path.join(tmpdir(),'igr-pn-'));
 const index=await read('index.html');
 // Exercise the real, fully layered application HTML and local production assets.
 // No external network or live room changes: mock only transport in this isolated browser.
-const bootstrap='<script>window.fetch=async()=>new Response("{}",{status:503});try{Object.defineProperty(navigator,"serviceWorker",{value:undefined})}catch(_){}</script>';
+const bootstrap='<script>window.fetch=async()=>new Response("{}",{status:503});try{Object.defineProperty(navigator,"serviceWorker",{value:{register:async()=>({}),addEventListener(){},ready:new Promise(()=>{})}})}catch(_){}</script>';
 const testScript=String.raw`<script>
 window.addEventListener('load',()=>{
  setTimeout(async()=>{
- const output=[];
+ const output=[];console.info('PN TEST entered');
  const check=(x,m)=>{if(!x)throw Error(m)};
  const pause=()=>new Promise(r=>setTimeout(r,220));
  try{
-  if(typeof hideIntroImmediately==='function')hideIntroImmediately();
+  console.info('PN TEST before home');if(typeof hideIntroImmediately==='function')hideIntroImmediately();
   if(typeof SOUND!=='undefined')SOUND.enabled=false;
   const patch=()=>window.IGR_PSYCHOLOGICAL_NOIR.patch();
   const fits=(e)=>e&&e.getBoundingClientRect().width>0&&e.scrollWidth<=e.clientWidth+5;
@@ -42,26 +42,26 @@ window.addEventListener('load',()=>{
   check(getComputedStyle(home).backgroundImage.includes('psych-noir-room-v841.svg'),'home artwork actually applied');
   check(create.querySelector('svg.pn-icon'),'home action icon');
   check(create.getBoundingClientRect().height>=42,'home touch target');
-  output.push('home');
+  output.push('home');console.info('PN TEST home');
   create.click();await pause();patch();
   const cat=document.querySelector('.page-create-v10-13');
   check(cat&&fits(cat),'real catalogue');
   check(cat.querySelector('.igr-collection-choice[data-family="base"]'),'collection navigation');
   check(getComputedStyle(cat.querySelector('.igr-collection-choice[data-family="base"]')).backgroundImage.includes('psych-noir-base'),'catalog art');
-  output.push('catalogue');
+  output.push('catalogue');console.info('PN TEST catalogue');
   // Isolated, representative authorized DOM for room-dependent views; original markup and handlers remain unchanged.
   const root=document.getElementById('app');
   STATE.view='lobby';STATE.sync={room:{scenario_id:'029',phase:'lobby'}};
   root.innerHTML='<main class="page"><div class="page-head lobby-head"><h1>Salon test</h1></div><section class="panel lobby-v11"><div class="lobby-code">QATEST</div><div class="player-line">Joueur test</div><button class="btn primary" onclick="window.qaClick=true">Lancer</button></section></main>';
   patch();check(root.querySelector('main').dataset.pnFamily==='cartel','lobby campaign');check(fits(root.querySelector('.lobby-v11')),'lobby width');
-  root.querySelector('.btn').click();check(window.qaClick,'original control remains usable');output.push('lobby fixture');
+  root.querySelector('.btn').click();check(window.qaClick,'original control remains usable');output.push('lobby fixture');console.info('PN TEST lobby fixture');
   STATE.view='role';root.innerHTML='<main class="page"><section class="role-card-v11"><div class="private-card-v11"><header class="igr-private-heading"><h2>Enquêteur</h2></header><div class="private-block danger-soft"><h4>Secret</h4><p>Texte de test autorisé</p></div><div class="igr-private-priority"><b>Objectif</b></div></div></section></main>';
-  patch();check(root.querySelector('.danger-soft .pn-icon'),'private icon');check(fits(root.querySelector('.private-card-v11')),'private card width');output.push('private fixture');
+  patch();check(root.querySelector('.danger-soft .pn-icon'),'private icon');check(fits(root.querySelector('.private-card-v11')),'private card width');output.push('private fixture');console.info('PN TEST private fixture');
   STATE.view='game';STATE.sync.room.phase='interrogation';
   root.innerHTML='<main class="page game-v11"><div class="game-head-v11"><h1>Dossier test</h1></div><div class="phase-strip"><span class="phase-clock">00:29</span></div><div id="igr835Spotlight"><div class="igr835-eyebrow">Interrogatoire</div><strong class="igr835-focus-names">Suspect B</strong></div><details id="igr830InterviewEvidence"><summary>Présenter une preuve · 1/2</summary></details><div class="tabs-v11 igr838-ready igr838-nav" style="--igr838-count:4"><button data-view="card" class="tab igr838-main-tab">Ma fiche</button><button data-view="cycle" class="tab igr838-main-tab">Actions</button><button data-view="investigation" class="tab igr838-main-tab">Preuves</button><button class="igr838-more-btn">Plus</button></div></main>';
-  patch();patch();check(root.querySelector('main').dataset.pnUrgent==='true','urgent clock');check(root.querySelectorAll('[data-view=card] svg').length===1,'idempotent icons');check(fits(root.querySelector('.tabs-v11')),'navigation overflow');check(root.querySelector('#igr830InterviewEvidence summary svg'),'evidence control');output.push('interview fixture');
+  patch();patch();check(root.querySelector('main').dataset.pnUrgent==='true','urgent clock');check(root.querySelectorAll('[data-view=card] svg').length===1,'idempotent icons');check(fits(root.querySelector('.tabs-v11')),'navigation overflow');check(root.querySelector('#igr830InterviewEvidence summary svg'),'evidence control');output.push('interview fixture');console.info('PN TEST interview fixture');
   STATE.sync.room.phase='final_suspect_defenses';root.innerHTML='<main class="page game-v11"><section class="igr52-page"><div class="igr52-flow"><span class="on">Tribunal</span><span>Vote secret</span></div><article class="igr52-card"><h3>Dernier mot</h3><button>Confirmer</button></article></section></main>';
-  patch();check(getComputedStyle(root.querySelector('.igr52-page')).backgroundImage.includes('psych-noir-court'),'court art');check(fits(root.querySelector('.igr52-page')),'court width');output.push('court fixture');
+  patch();check(getComputedStyle(root.querySelector('.igr52-page')).backgroundImage.includes('psych-noir-court'),'court art');check(fits(root.querySelector('.igr52-page')),'court width');output.push('court fixture');console.info('PN TEST court fixture');
   document.body.setAttribute('data-pn-test','PASS');document.body.setAttribute('data-pn-coverage',output.join(','));
  }catch(e){document.body.setAttribute('data-pn-test','FAIL');document.body.setAttribute('data-pn-error',String(e));document.body.setAttribute('data-pn-coverage',output.join(','))}
  },300);
@@ -91,10 +91,10 @@ try{
    ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
    await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
    let seq=0;const pending=new Map();
-   ws.addEventListener('message',e=>{const r=JSON.parse(e.data);const fn=pending.get(r.id);if(fn){pending.delete(r.id);fn(r)}});
-   const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method))},6000);pending.set(id,r=>{clearTimeout(timer);if(r.error)reject(Error(r.error.message));else resolve(r.result)});ws.send(JSON.stringify({id,method,params}))});
+   ws.addEventListener('message',e=>{const r=JSON.parse(e.data);if(r.method==='Runtime.consoleAPICalled'){const msg=(r.params?.args||[]).map(x=>x.value||'').join(' ');if(msg.startsWith('PN TEST'))console.log(msg)}const fn=pending.get(r.id);if(fn){pending.delete(r.id);fn(r)}});
+   const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method))},20000);pending.set(id,r=>{clearTimeout(timer);if(r.error)reject(Error(r.error.message));else resolve(r.result)});ws.send(JSON.stringify({id,method,params}))});
    await call('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<700});
-   await call('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/__pn_test'});
+   await call('Runtime.enable');await call('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/__pn_test'});
    for(let i=0;i<100;i++){
     const r=await call('Runtime.evaluate',{expression:'document.body ? document.body.outerHTML.slice(0,1600) : ""',returnByValue:true});
     body=r.result?.value||'';
