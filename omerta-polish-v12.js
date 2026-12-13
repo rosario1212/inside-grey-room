@@ -144,10 +144,10 @@
        :'<span>TON CHOIX</span><strong>Aucun rôle choisi</strong><small>Un rôle sera attribué au lancement.</small>';
       if(!status){
         status=document.createElement('div');status.className=wantedClass;
-        status.innerHTML=wantedHtml;zone.insertBefore(status,grid);
+        status.innerHTML=wantedHtml;status._igr845Markup=wantedHtml;zone.insertBefore(status,grid);
       }else{
         if(status.className!==wantedClass)status.className=wantedClass;
-        if(status.innerHTML!==wantedHtml)status.innerHTML=wantedHtml;
+        if(status._igr845Markup!==wantedHtml){status.innerHTML=wantedHtml;status._igr845Markup=wantedHtml}
       }
     }else if(status)status.remove();
 
