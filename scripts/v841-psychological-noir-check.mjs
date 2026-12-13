@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v867-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v867-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v867-20261213/);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v868-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v868-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v868-20261213/);
 }
 const family=await read('omerta-polish-v12.js');
 const treeStart=family.indexOf('window.igrOmertaPublicFamilyTree=function('),treeEnd=family.indexOf('// No scenario copy mutation:',treeStart);
@@ -243,3 +243,7 @@ const dlc866=await read('dlc-suite-v12-37.js');const dlcEntry866=dlc866.slice(dl
 
 assert.match(css,/@keyframes igr867DoorSwing\{from\{transform:rotateY\(0deg\)\}to\{transform:rotateY\(76deg\)\}\}/);
 assert.match(css,/--igr867-photo:url\("data:image\/webp;base64,/);
+
+assert.match(css,/@keyframes igr868PosterExit\{0%,55%\{opacity:1\}76%,100%\{opacity:0\}\}/);
+assert.match(css,/@keyframes igr868DoorReveal\{0%,76%\{opacity:1\}100%\{opacity:0\}\}/);
+assert.match(css,/content:"";z-index:1;opacity:1!important/);

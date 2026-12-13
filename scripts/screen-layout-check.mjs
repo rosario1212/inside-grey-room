@@ -582,18 +582,32 @@ try{
       const motion=await page.locator(entranceArtSelector).evaluate(el=>{
         const anim=el.getAnimations().find(a=>a.animationName==='igr867DoorPassage');anim.pause();anim.currentTime=580;
         const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
-        return {scale:m.a,posterOpacity:getComputedStyle(el.parentElement).opacity,door:getComputedStyle(el,'::after').animationName,aperture:getComputedStyle(el,'::before').animationName};
+        return {scale:m.a,posterOpacity:getComputedStyle(el.parentElement).opacity,door:getComputedStyle(el,'::after').animationName,apertureOpacity:getComputedStyle(el,'::before').opacity,apertureBackground:getComputedStyle(el,'::before').backgroundImage};
       });
       assert(motion.scale>=1.09&&motion.scale<=1.11,'No extreme zoom');
       assert.equal(motion.posterOpacity,'1','No intermediary poster fade');
       assert.equal(motion.door,'igr867DoorSwing','Separate hinged photographic leaf');
-      assert.equal(motion.aperture,'igr867Aperture','Light emerges behind the door');
+      assert.equal(motion.apertureOpacity,'1','The original door and handle cannot bleed through the aperture');
+      assert(motion.apertureBackground.includes('linear-gradient'),'Opaque lit doorway backing');
       const flash=await page.locator('.intro-whiteout').evaluate(el=>{
         const anim=el.getAnimations().find(a=>a.animationName==='igr867DoorFlash');anim.pause();anim.currentTime=336.4;
         const style=getComputedStyle(el);return {opacity:Number(style.opacity),background:style.backgroundImage};
       });
       assert(flash.opacity>.55&&flash.opacity<.75&&flash.background.includes('radial-gradient'),'Soft flash, never a flat white panel');
-      await page.locator('#introGate').evaluate(el=>{el.classList.remove('opening');el.classList.add('boot-waiting')});
+      const compositing=await page.locator('#introGate').evaluate(gate=>{
+        gate.classList.add('igr865-ready');
+        const poster=gate.querySelector('.intro-poster-frame');
+        const ga=gate.getAnimations().find(a=>a.animationName==='igr868DoorReveal');
+        const pa=poster.getAnimations().find(a=>a.animationName==='igr868PosterExit');
+        ga.pause();pa.pause();
+        return [0,100,250,440.8,490,550].map(t=>{
+          ga.currentTime=t;pa.currentTime=t;
+          return {gate:Number(getComputedStyle(gate).opacity),poster:Number(getComputedStyle(poster).opacity)};
+        });
+      });
+      assert(compositing.every(frame=>frame.gate>=.999||frame.poster<=.001),'Never show the photographic door behind live menu text');
+      assert(compositing[0].poster===1&&compositing.at(-1).gate<1&&compositing.at(-1).poster===0,'One continuous handoff with no menu/door overlap');
+      await page.locator('#introGate').evaluate(el=>{el.classList.remove('igr865-ready');el.classList.remove('opening');el.classList.add('boot-waiting')});
       assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(11, 11, 13)','Slow boot must not hold a white screen');
       await page.locator('#introGate').evaluate(el=>el.classList.remove('boot-waiting'));
       await page.emulateMedia({reducedMotion:'reduce'});
