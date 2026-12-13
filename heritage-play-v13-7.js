@@ -387,7 +387,7 @@ function renderHub(){
 }
 function hubCampaign(id,p){const m=meta(id),pack=PACKS[id];return `<button class="hplay-campaign-card hplay-theme-${id}" data-hp-campaign="${id}" type="button">
   <img src="${CAMPAIGN_INTRO_COVERS[id]}" alt="${esc(m.title)}" decoding="async"><span class="hplay-campaign-shade"></span>
-  <span class="hplay-campaign-body"><span class="hplay-campaign-foot"><b>${p}/5 DOSSIERS</b><i>${p?'CONTINUER':'COMMENCER'} →</i></span></span>
+  <span class="hplay-campaign-body"><strong class="igr843-campaign-name">${esc(m.title)}</strong><span class="hplay-campaign-foot"><b>${p}/5 DOSSIERS</b><i>${p?'CONTINUER':'COMMENCER'} →</i></span></span>
 </button>`}
 
 function renderCampaign(id){
