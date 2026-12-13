@@ -3,7 +3,7 @@
    Foreground: cinematic in-app banner. Background: native/web notification when enabled.
 */
 (() => {
-  const VERSION='12.8-attention';
+  const VERSION='12.9-v874';
   const PREF_KEY='igr_notify_prefs_v1';
   const ITEMS_PREFIX='igr_notify_items_';
   const CURSOR_PREFIX='igr_notify_cursor_';
@@ -68,6 +68,15 @@
     @keyframes igrAlertIn{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}
     @media(max-width:640px){.igr-alert-stack{top:calc(env(safe-area-inset-top,0px) + 8px);width:94vw}.igr-notify-bell{right:9px;top:calc(env(safe-area-inset-top,0px) + 9px);width:38px;height:38px}}
   `;
+  style.textContent+=`
+    #igrLiveNews{box-sizing:border-box;width:min(92vw,530px);max-height:85dvh;overflow:auto;margin:auto;padding:22px;border:1px solid #9d8058;border-radius:14px;background:#101316;color:#e8edf1;box-shadow:0 18px 75px #000a;overscroll-behavior:contain}
+    #igrLiveNews::backdrop{background:rgba(0,0,0,.68)}
+    #igrLiveNews .igr-news-kicker{color:#e4c899;font:700 12px system-ui;letter-spacing:.14em}
+    #igrLiveNews h2{font-size:clamp(20px,5.5vw,29px);line-height:1.2;margin:12px 0}
+    #igrLiveNews p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;color:#d9e0e6}
+    #igrLiveNews .igr-news-close{min-height:46px;width:100%;margin-top:18px}
+    @media(prefers-reduced-motion:reduce){#igrLiveNews{animation:none!important}}
+  `;
   document.head.appendChild(style);
 
   function stack(){let el=document.getElementById('igrAlertStack');if(!el){el=document.createElement('div');el.id='igrAlertStack';el.className='igr-alert-stack';el.setAttribute('aria-live','polite');el.setAttribute('aria-atomic','false');document.body.appendChild(el)}return el}
@@ -102,7 +111,7 @@
     if(e.event_type==='message'&&String(e.payload?.author_id||'')===String(d?.player?.id||''))return true;
     return false;
   }
-  function makeItem(e,d){const m=eventMeta(e,d);return{id:+e.id,eventType:String(e.event_type||'event'),kind:m.kind,label:m.label,title:String(m.title||'').slice(0,100),body:String(m.body||'').slice(0,260),route:m.route,phase:String(e?.payload?.phase||d?.room?.phase||''),priority:m.priority,cycle:[1,2,3].includes(+e.cycle)?+e.cycle:null,createdAt:e.created_at||new Date().toISOString(),unread:true}}
+  function makeItem(e,d){const m=eventMeta(e,d);return{id:+e.id,eventType:String(e.event_type||'event'),kind:m.kind,label:m.label,title:String(m.title||'').slice(0,100),body:m.kind==='breaking_news'&&e.visibility==='public'?String(m.body||''):String(m.body||'').slice(0,260),publicNews:m.kind==='breaking_news'&&e.visibility==='public',route:m.route,phase:String(e?.payload?.phase||d?.room?.phase||''),priority:m.priority,cycle:[1,2,3].includes(+e.cycle)?+e.cycle:null,createdAt:e.created_at||new Date().toISOString(),unread:true}}
 
   function playAlert(item){
     const p=prefs();if(!p.sound)return;
@@ -118,23 +127,34 @@
   function clearBanners(){
     clearTimeout(state.bannerTimer);clearTimeout(state.bannerStart);state.bannerTimer=null;state.bannerStart=null;state.bannerQueue=[];state.pumping=false;
     document.getElementById('igrAlertStack')?.replaceChildren();
+    const news=document.getElementById('igrLiveNews');if(news){news.onclose=null;news.remove()}
   }
   function enqueueBanner(item){
-    if(!prefs().inApp||document.hidden||STATE?.view!=='game'||!['message','breaking_news','reveal'].includes(item.kind))return;
-    state.bannerQueue.push(item);
-    if(!state.pumping&&!state.bannerStart)state.bannerStart=setTimeout(()=>{state.bannerStart=null;pumpBanners()},180);
+    // Ordinary notifications are non-blocking: bell and channel indicator only.
+    // Official public news alone deserves an immediate, readable foreground card.
+    if(!item.publicNews||!prefs().inApp||STATE?.view!=='game')return;
+    state.bannerQueue.push(item);pumpBanners();
   }
   function pumpBanners(){
-    if(state.pumping||!state.bannerQueue.length)return;
-    state.pumping=true;const key=state.roomKey,first=state.bannerQueue.shift(),route=resolvedRoute(first.route);
-    const group=[first,...state.bannerQueue.filter(x=>resolvedRoute(x.route)===route)];state.bannerQueue=state.bannerQueue.filter(x=>resolvedRoute(x.route)!==route);
-    const el=document.createElement('div');el.className='igr-event-alert';el.dataset.kind=first.kind;el.dataset.cycle=String(first.cycle||0);
-    const title=group.length>1?(route==='channel'?tr('Nouveaux messages','New messages'):tr('Nouvelles publications','New publications'))+' · '+group.length:first.title;
-    el.innerHTML=`<button type="button" class="igr-alert-open"><span class="igr-alert-icon">${esc(first.label)}</span><span class="igr-alert-copy"><b>${esc(title)}</b><span>${esc(group.length>1?tr('Ouvrir les nouveautés de cette rubrique.','Open updates in this section.'):first.body)}</span></span></button><button type="button" class="igr-alert-close" aria-label="${tr('Masquer cette alerte','Dismiss this alert')}">×</button>`;
-    const finish=()=>{el.remove();clearTimeout(state.bannerTimer);state.bannerTimer=null;state.pumping=false;if(key===state.roomKey)pumpBanners()};
-    el.querySelector('.igr-alert-open').onclick=()=>{finish();if(key!==state.roomKey)return;if(group.length>1)window.igrOpenNotificationCenter(route);else openNotification(first.id)};
-    el.querySelector('.igr-alert-close').onclick=finish;
-    stack().appendChild(el);state.bannerTimer=setTimeout(finish,group.some(x=>x.priority>=3)?8500:6000);
+    if(state.pumping||!state.bannerQueue.length||document.hidden||STATE?.view!=='game')return;
+    if(!prefs().inApp){state.bannerQueue=[];return}
+    // Do not replace a confirmation, vote or another active dialog.
+    if(document.querySelector('.modal,dialog[open]'))return;
+    const item=state.bannerQueue.shift(),key=state.roomKey;
+    const dialog=document.createElement('dialog');dialog.id='igrLiveNews';
+    dialog.setAttribute('aria-labelledby','igrLiveNewsTitle');
+    dialog.innerHTML='<div class="igr-news-kicker">BREAKING NEWS · '+esc(tr('PUBLIC','PUBLIC'))+'</div><h2 id="igrLiveNewsTitle">'+esc(item.title)+'</h2><p>'+esc(item.body)+'</p><button type="button" class="btn primary igr-news-close">'+esc(tr('Continuer la partie','Continue playing'))+'</button>';
+    const focus=document.activeElement;state.pumping=true;document.body.appendChild(dialog);
+    const finish=()=>{
+      dialog.remove();state.pumping=false;
+      if(key!==state.roomKey)return;
+      const entry=state.items.find(x=>x.id===item.id);if(entry){entry.unread=false;persist()}
+      if(focus?.isConnected&&focus!==document.body)focus.focus({preventScroll:true});
+      pumpBanners();
+    };
+    dialog.onclose=finish;
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    try{dialog.showModal()}catch(_){dialog.remove();state.pumping=false;state.bannerQueue.unshift(item)}
   }
 
   function nativePlugin(){
@@ -167,7 +187,7 @@
       if(!ensureRoom())return;
       if(!['game','role','briefing'].includes(STATE?.view))clearBanners();
       const d=STATE.sync,events=(d?.events||[]).filter(e=>Number.isFinite(+e.id)).sort((a,b)=>(+a.id)-(+b.id));
-      if(!events.length){renderBell();trackVisible();return}
+      if(!events.length){renderBell();trackVisible();pumpBanners();return}
       const existingCursor=state.cursor;
       // First contact with an already-running room: do not replay a wall of historical alerts.
       if(existingCursor===0&&!STORAGE.getItem(cursorKey(state.roomKey))&&d.room.status!=='lobby'&&events.length>8){
@@ -176,7 +196,7 @@
         enqueueBanner(summary);return;
       }
       for(const e of events){if(+e.id<=state.cursor)continue;if(!shouldIgnore(e,d))receive(makeItem(e,d));state.cursor=Math.max(state.cursor,+e.id)}
-      persist();trackVisible();focusPending();
+      persist();trackVisible();focusPending();pumpBanners();
     }catch(e){console.warn('notification scan',e)}
   }
 
@@ -281,10 +301,10 @@
     return false;
   }
   window.igrEnableSystemNotifications=async function(){const ok=await requestSystemPermission();toast(ok?'Notifications système activées.':'Autorisation de notifications refusée ou indisponible.');document.querySelector('.igr-notification-modal')?.remove();window.igrOpenNotificationSettings()};
-  window.igrSetNotifyPref=function(key,value){if(!Object.hasOwn(DEFAULTS,key))return;savePrefs({[key]:!!value});if(key==='system'&&value)window.igrEnableSystemNotifications()};
+  window.igrSetNotifyPref=function(key,value){if(!Object.hasOwn(DEFAULTS,key))return;savePrefs({[key]:!!value});if(key==='inApp'&&!value)clearBanners();if(key==='system'&&value)window.igrEnableSystemNotifications()};
   window.igrOpenNotificationSettings=function(){
     const p=prefs();document.querySelector('.modal')?.remove();
-    document.body.insertAdjacentHTML('beforeend',`<div class="modal igr-notification-modal" onclick="if(event.target===this)this.remove()"><div class="modal-box utility-modal"><div class="kicker">Alertes</div><h2>Notifications</h2><label class="igr-notify-setting"><span><b>Alertes dans le jeu</b><small>Bannière immédiate pour chaque nouvel élément visible.</small></span><input type="checkbox" ${p.inApp?'checked':''} onchange="igrSetNotifyPref('inApp',this.checked)"></label><label class="igr-notify-setting"><span><b>Son d’alerte</b><small>Messages et changements de phase utilisent les effets du jeu.</small></span><input type="checkbox" ${p.sound?'checked':''} onchange="igrSetNotifyPref('sound',this.checked)"></label><label class="igr-notify-setting"><span><b>Vibration</b><small>Retour haptique pour les événements importants, si l’appareil le permet.</small></span><input type="checkbox" ${p.vibrate?'checked':''} onchange="igrSetNotifyPref('vibrate',this.checked)"></label><div class="igr-notify-setting"><span><b>Notifications système</b><small>${p.system?'Autorisées sur cet appareil.':'À activer pour recevoir une bannière système lorsque l’application est en arrière-plan et reçoit un nouvel événement.'}</small></span><button class="btn small ${p.system?'ghost':'primary'}" onclick="igrEnableSystemNotifications()">${p.system?'Vérifier':'Activer'}</button></div><div class="store-note">Les messages que tu envoies toi-même ne créent jamais de notification. Les éléments déjà anciens lors d’une première connexion à une partie en cours restent consultables dans le Fil sans provoquer une rafale d’alertes.</div><div class="modal-actions"><button class="btn ghost" onclick="this.closest('.modal').remove();igrOpenNotificationCenter()">Centre</button><button class="btn primary" onclick="this.closest('.modal').remove()">Terminé</button></div></div></div>`)
+    document.body.insertAdjacentHTML('beforeend',`<div class="modal igr-notification-modal" onclick="if(event.target===this)this.remove()"><div class="modal-box utility-modal"><div class="kicker">Alertes</div><h2>Notifications</h2><label class="igr-notify-setting"><span><b>Alertes dans le jeu</b><small>Les Breaking News publiques s’affichent directement ; les autres alertes restent dans la cloche.</small></span><input type="checkbox" ${p.inApp?'checked':''} onchange="igrSetNotifyPref('inApp',this.checked)"></label><label class="igr-notify-setting"><span><b>Son d’alerte</b><small>Messages et changements de phase utilisent les effets du jeu.</small></span><input type="checkbox" ${p.sound?'checked':''} onchange="igrSetNotifyPref('sound',this.checked)"></label><label class="igr-notify-setting"><span><b>Vibration</b><small>Retour haptique pour les événements importants, si l’appareil le permet.</small></span><input type="checkbox" ${p.vibrate?'checked':''} onchange="igrSetNotifyPref('vibrate',this.checked)"></label><div class="igr-notify-setting"><span><b>Notifications système</b><small>${p.system?'Autorisées sur cet appareil.':'À activer pour recevoir une bannière système lorsque l’application est en arrière-plan et reçoit un nouvel événement.'}</small></span><button class="btn small ${p.system?'ghost':'primary'}" onclick="igrEnableSystemNotifications()">${p.system?'Vérifier':'Activer'}</button></div><div class="store-note">Les messages que tu envoies toi-même ne créent jamais de notification. Les éléments déjà anciens lors d’une première connexion à une partie en cours restent consultables dans le Fil sans provoquer une rafale d’alertes.</div><div class="modal-actions"><button class="btn ghost" onclick="this.closest('.modal').remove();igrOpenNotificationCenter()">Centre</button><button class="btn primary" onclick="this.closest('.modal').remove()">Terminé</button></div></div></div>`)
   };
 
   function augmentSettings(){const host=document.querySelector('.security-settings-actions');if(!host||host.querySelector('[data-igr-notifications]'))return;const b=document.createElement('button');b.type='button';b.className='btn ghost block';b.dataset.igrNotifications='1';b.textContent='Notifications';b.onclick=()=>{try{closeSettings()}catch{document.querySelector('.modal')?.remove()}window.igrOpenNotificationSettings()};host.prepend(b)}
