@@ -232,6 +232,8 @@
         const oldLobby=root?.querySelector('.lobby-v11');
         const sameLobby=!!(root&&oldLobby&&STATE?.view==='lobby'&&
           oldLobby.dataset.igrScenarioId===String(STATE?.sync?.room?.scenario_id||''));
+        // v844 stable lobby owns viewport preservation; bypass legacy scroll locks.
+        if(sameLobby&&oldLobby.dataset.igrStableLobby==='true'){const out=previous.apply(this,arguments);enhanceLobby();return out}
         const scrollY=sameLobby?window.scrollY:0;
         const previousMinHeight=sameLobby?root.style.minHeight:'';
         if(sameLobby){
