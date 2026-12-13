@@ -24,6 +24,21 @@ const work=await mkdtemp(path.join(tmpdir(),'igr-pn-'));
 const index=await read('index.html');
 // Exercise the real, fully layered application HTML and local production assets.
 // No external network or live room changes: mock only transport in this isolated browser.
+// Default gate: render actual home template and representative room/catalogue markup
+// with all built CSS, without booting unrelated network-dependent runtimes.
+// Full application startup remains an explicit diagnostic; no claim of live-room QA.
+const full=process.env.IGR_PN_FULL_RUNTIME==='1';
+const app=await read('app-v11.js');
+const start=app.indexOf('function renderHome(){'),end=app.indexOf('\nfunction pauseRoomSyncForNavigation',start);
+assert.ok(start>=0&&end>start,'canonical home renderer not found');
+const renderer=app.slice(start,end).trim();
+const cut=renderer.lastIndexOf('}');
+const homeSource=renderer.slice(0,cut+1);
+const styles=[...index.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi)].map(m=>m[0]).join('\n');
+const stubs='const STATE={view:"home",sync:null};const STORAGE={getItem:()=>null};const sessionKey=()=>"";const HOME_ART="assets/intro-v10-14.webp";const SOUND={enabled:false};const byId=id=>document.getElementById(id);const shell=html=>html;const ensureAmbient=()=>{};function goCreate(){STATE.view="create-list";byId("app").innerHTML=CATALOG}';
+const catalog='<main class="page page-create-v10-13"><div class="page-head"><h1>Choisissez un scénario</h1></div><nav class="igr-scenario-filters igr-family-picker igr-family-picker-v731"><div class="igr-collection-choices">'+['base','omerta','cartel','terror','regime'].map(k=>'<button class="igr-collection-choice" data-family="'+k+'"><span class="igr-family-name">'+k+'</span><span class="igr-family-range">Dossiers</span></button>').join('')+'</div></nav><section class="panel scenario-panel-v10-13"><article class="scenario"><h3>Dossier 001</h3></article></section></main>';
+const isolated='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body><div id="app"></div><script>'+stubs+';const CATALOG='+JSON.stringify(catalog)+';'+homeSource+'</script><script src="psychological-noir-v841.js"></script></body></html>';
+
 const bootstrap='<script>window.fetch=async()=>new Response("{}",{status:503});try{Object.defineProperty(navigator,"serviceWorker",{value:{register:async()=>({}),addEventListener(){},ready:new Promise(()=>{})}})}catch(_){}</script>';
 const testScript=String.raw`<script>
 window.addEventListener('load',()=>{
@@ -38,7 +53,7 @@ window.addEventListener('load',()=>{
   const fits=(e)=>e&&e.getBoundingClientRect().width>0&&e.scrollWidth<=e.clientWidth+5;
   STATE.view='home';renderHome();await pause();patch();
   const home=document.querySelector('.home-card-v10-13'),create=home?.querySelector('[onclick*="goCreate"]');
-  check(home&&create&&fits(home),'real home layout');
+  check(home&&create&&fits(home),'home layout');
   check(getComputedStyle(home).backgroundImage.includes('psych-noir-room-v841.svg'),'home artwork actually applied');
   check(create.querySelector('svg.pn-icon'),'home action icon');
   check(create.getBoundingClientRect().height>=42,'home touch target');
@@ -67,7 +82,7 @@ window.addEventListener('load',()=>{
  },300);
 });
 </script>`;
-const html=index.replace('<head>','<head>'+bootstrap).replace('</body>',testScript+'</body>');
+const html=(full?index.replace('<head>','<head>'+bootstrap):isolated).replace('</body>',testScript+'</body>');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.json':'application/json'};
 const server=createServer(async(req,res)=>{
  try{const n=new URL(req.url,'http://localhost').pathname;if(n==='/__pn_test'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html)}
@@ -109,6 +124,6 @@ try{
    if(browser.exitCode===null)browser.kill('SIGKILL');
   }
   assert.match(body,/data-pn-test="PASS"/,w+'x'+h+' '+body.slice(0,1000));
-  console.log('PASS Psychological Noir Chromium '+w+'x'+h+' real home/catalogue + room view fixtures: '+body.match(/data-pn-coverage="([^"]+)"/)?.[1]);
+  console.log('PASS Psychological Noir Chromium '+w+'x'+h+' canonical home template and catalogue/room fixtures: '+body.match(/data-pn-coverage="([^"]+)"/)?.[1]);
  }
 }finally{server.close();await rm(work,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(e=>console.warn('Temporary Chrome cleanup:',e.code))}
