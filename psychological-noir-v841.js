@@ -3,7 +3,7 @@
 'use strict';
 if(window.IGR_PSYCHOLOGICAL_NOIR)return;
 const S=()=>{try{return typeof STATE!=='undefined'?STATE:window.STATE}catch(_){return window.STATE}};
-const p={play:['m8 4 12 8-12 8z'],join:['M12 5h8v14h-8','M3 12h12','m10 7 5 5-5 5'],book:['M12 5q-4-3-9-1v15q5-2 9 1 4-3 9-1V4q-5-2-9 1z','M12 5v15'],user:['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z','M5 21v-3a7 7 0 0 1 14 0v3'],heritage:['M12 2 22 12 12 22 2 12z','M9 8v8m6-8v8m-6-4h6'],card:['M4 4h16v16H4z','M8 9h4M8 13h8M8 17h5'],cycle:['M4 12a8 8 0 0 1 13-6l3 3','M20 4v5h-5','M20 12a8 8 0 0 1-13 6l-3-3','M4 20v-5h5'],search:['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z','m16 16 5 5'],chat:['M4 5h16v12H9l-5 4z','M8 9h8M8 13h5'],folder:['M3 7h7l2 2h9v11H3z'],video:['M3 6h13v12H3z','m16 10 5-3v10l-5-3'],scale:['M12 3v17M5 21h14M4 7h16','m4 7-3 7h6l-3-7','m16 7-3 7h6l-3-7'],lock:['M6 10h12v11H6z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],note:['M5 3h14v18H5z','M8 8h8M8 12h8M8 16h5'],evidence:['M7 3h10l4 4v14H7z','M17 3v5h4M3 7v14M10 12h7M10 16h7'],more:['M5 12h.01M12 12h.01M19 12h.01'],target:['M12 3v3M12 18v3M3 12h3M18 12h3','M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z'],mic:['M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z','M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8']};
+const p={plus:['M12 5v14M5 12h14'],people:['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z','M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'],chart:['M4 20v-5M10 20V9M16 20V4M22 20v-8'],fingerprint:['M3 12a9 9 0 0 1 18 0M6 14v-2a6 6 0 0 1 12 0v3M9 19v-7a3 3 0 0 1 6 0v6M12 12v10M3 16v2M21 16v2'],shuffle:['M3 5h3l12 14h3M17 15l4 4-4 4M3 19h3l4-5M14 10l4-5h3M17 1l4 4-4 4'],shield:['M12 2l9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6z'],play:['m8 4 12 8-12 8z'],join:['M12 5h8v14h-8','M3 12h12','m10 7 5 5-5 5'],book:['M12 5q-4-3-9-1v15q5-2 9 1 4-3 9-1V4q-5-2-9 1z','M12 5v15'],user:['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z','M5 21v-3a7 7 0 0 1 14 0v3'],heritage:['M12 2 22 12 12 22 2 12z','M9 8v8m6-8v8m-6-4h6'],card:['M4 4h16v16H4z','M8 9h4M8 13h8M8 17h5'],cycle:['M4 12a8 8 0 0 1 13-6l3 3','M20 4v5h-5','M20 12a8 8 0 0 1-13 6l-3-3','M4 20v-5h5'],search:['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z','m16 16 5 5'],chat:['M4 5h16v12H9l-5 4z','M8 9h8M8 13h5'],folder:['M3 7h7l2 2h9v11H3z'],video:['M3 6h13v12H3z','m16 10 5-3v10l-5-3'],scale:['M12 3v17M5 21h14M4 7h16','m4 7-3 7h6l-3-7','m16 7-3 7h6l-3-7'],lock:['M6 10h12v11H6z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],note:['M5 3h14v18H5z','M8 8h8M8 12h8M8 16h5'],evidence:['M7 3h10l4 4v14H7z','M17 3v5h4M3 7v14M10 12h7M10 16h7'],more:['M5 12h.01M12 12h.01M19 12h.01'],target:['M12 3v3M12 18v3M3 12h3M18 12h3','M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z'],mic:['M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z','M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8']};
 const tabs={card:'card',cycle:'cycle',investigation:'search',channel:'chat',timeline:'folder',video:'video',rules:'user',final52:'scale',lawyer:'scale',judicial:'scale',prosecutor:'scale',profiling:'note',field50:'search',expert50:'evidence',press50:'note',notes:'lock'};
 function family(id,cls=''){
  const k=['cendres','kuroi','maitre','casino','omerta','cartel','terror','regime'].find(x=>new RegExp('(?:^|\\s)hplay-theme-'+x+'(?:\\s|$)').test(cls));if(k)return k;
@@ -25,9 +25,20 @@ function patch(){
  const home=root.querySelector('.home-actions');
  if(home)for(const action of home.querySelectorAll('.home-action')){
   const handler=action.getAttribute('onclick')||'';
-  const kind=handler.includes('goCreate')?'play':handler.includes('goJoin')?'join':handler.includes('goRules')?'book':handler.includes('goProfile')?'user':'heritage';
+  const kind=handler.includes('goCreate')?'plus':handler.includes('goJoin')?'people':handler.includes('goRules')?'book':handler.includes('goProfile')?'user':'heritage';
   add(action.querySelector('.icon'),kind,true);
  }
+
+ if(home){
+  const resume=home.querySelector('button[onclick*="resumeSession"]');
+  if(resume){resume.classList.add('igr843-resume');add(resume,'play')}
+  home.classList.toggle('igr843-has-resume',!!resume);
+ }
+ const roles={enqueteur:'search',analyste:'chart',suspect:'fingerprint',juge:'scale',procureur:'scale',maitre:'scale',temoin:'user',expert:'note',journaliste:'note',inspecteur:'search',officier_liaison:'shield',don:'shield'};
+ for(const b of root.querySelectorAll('.lobby-v11 .igr-role-option > .role-choice-card[data-role-id]')){
+  add(b.querySelector('span>b'),roles[b.dataset.roleId]||'user');
+ }
+ for(const b of root.querySelectorAll('.lobby-v11 .random-role-card'))add(b.querySelector('span>b'),'shuffle');
  const g=root.querySelector('main.game-v11');
  if(g){
   const phase=String(r?.phase||'');if(g.dataset.pnPhase!==phase)g.dataset.pnPhase=phase;
@@ -35,6 +46,29 @@ function patch(){
   const urgent=String(!!m&&Number(m[1])*60+Number(m[2])<=30&&Number(m[1])*60+Number(m[2])>0);
   if(g.dataset.pnUrgent!==urgent)g.dataset.pnUrgent=urgent;
   for(const b of g.querySelectorAll('.tabs-v11 .tab[data-view]'))add(b,tabs[b.dataset.view]||'note');
+  const banner=g.querySelector('#igr835Spotlight');
+  if(banner){
+   const target=phase==='interrogation'?String(r?.state?.current_target||''):'';
+   const player=target&&s?.sync?.players?.find(p=>String(p.id)===target);
+   let portrait=banner.querySelector('.igr843-portrait');
+   if(!player){portrait?.remove()}
+   else{
+    let src='';
+    try{if(typeof avatarSource==='function')src=avatarSource(player.id)||''}catch(_){}
+    // Only the canonical, already-authorized room avatar cache; never arbitrary remote URLs.
+    if(!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src))src='';
+    if(!portrait){
+     portrait=document.createElement('span');portrait.className='igr843-portrait';portrait.setAttribute('aria-hidden','true');banner.prepend(portrait);
+    }
+    if(portrait.dataset.player!==target||portrait.dataset.source!==src){
+     portrait.dataset.player=target;portrait.dataset.source=src;portrait.replaceChildren();
+     if(src){
+      const img=document.createElement('img');img.alt='';img.src=src;
+      img.addEventListener('error',()=>{img.remove();add(portrait,'user',true)},{once:true});portrait.append(img);
+     }else add(portrait,'user',true);
+    }
+   }
+  }
   add(g.querySelector('.igr838-more-btn'),'more');add(g.querySelector('#igr830InterviewEvidence>summary'),'evidence');
   add(g.querySelector('#igr835Spotlight .igr835-eyebrow'),phase==='interrogation'?'mic':'user');
   for(const [id,k] of Object.entries({'igr634-evidence':'evidence','igr634-actions':'cycle','igr634-notebook':'note','igr634-personal':'lock'}))add(g.querySelector('#'+id+'>summary'),k);
