@@ -13,11 +13,11 @@ for(const [id,f] of [['001','base'],['020','base'],['021','omerta'],['025','omer
 for(const f of ['cendres','kuroi','maitre','casino'])assert.equal(a.family('','hplay hplay-theme-'+f),f);
 assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|private_state|setTab|innerHTML|outerHTML)\b/);
 assert.match(css,/prefers-reduced-motion/);
-for(const f of ['room','interview','court','base','omerta','cartel','terror','regime','cendres','kuroi','maitre','casino'])assert.match(await read('assets/psych-noir-'+f+'-v841.svg'),/^<svg /);
+assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=psychological-noir-v841-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=psychological-noir-v841-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=clean-interface-v842-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=clean-interface-v842-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);
 }
-console.log('PASS Psychological Noir public-only design, 12 original assets, campaign mapping and replacement packaging.');
+console.log('PASS clean interface public-only styling, campaign mapping and versioned packaging.');
 const chrome=[process.env.CHROME_BIN,'google-chrome','chromium','chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).find(bin=>spawnSync(bin,['--version'],{encoding:'utf8',timeout:5000}).status===0);
 if(!chrome){console.log('SKIP real-browser visual test: Chromium unavailable');process.exit(0)}
 const work=await mkdtemp(path.join(tmpdir(),'igr-pn-'));
@@ -54,7 +54,7 @@ window.addEventListener('load',()=>{
   STATE.view='home';renderHome();await pause();patch();
   const home=document.querySelector('.home-card-v10-13'),create=home?.querySelector('[onclick*="goCreate"]');
   check(home&&create&&fits(home),'home layout');
-  check(getComputedStyle(home).backgroundImage.includes('psych-noir-room-v841.svg'),'home artwork actually applied');
+  check(getComputedStyle(home).backgroundImage==='none','no forced home scenery');check(parseFloat(getComputedStyle(home.querySelector('.home-title-spaced')).fontSize)>=32,'readable home title');check(parseFloat(getComputedStyle(create.querySelector('h3')).fontSize)>=16,'readable home action');check(create.getBoundingClientRect().width>=home.clientWidth*.8,'full-width primary action');
   check(create.querySelector('svg.pn-icon'),'home action icon');
   check(create.getBoundingClientRect().height>=42,'home touch target');
   output.push('home');console.info('PN TEST home');
@@ -62,7 +62,7 @@ window.addEventListener('load',()=>{
   const cat=document.querySelector('.page-create-v10-13');
   check(cat&&fits(cat),'real catalogue');
   check(cat.querySelector('.igr-collection-choice[data-family="base"]'),'collection navigation');
-  check(getComputedStyle(cat.querySelector('.igr-collection-choice[data-family="base"]')).backgroundImage.includes('psych-noir-base'),'catalog art');
+  check(getComputedStyle(cat.querySelector('.igr-collection-choice[data-family="base"]')).backgroundImage==='none','no artificial catalogue overlays');check(parseFloat(getComputedStyle(cat.querySelector('.igr-family-name')).fontSize)>=15,'readable catalogue labels');
   output.push('catalogue');console.info('PN TEST catalogue');
   // Isolated, representative authorized DOM for room-dependent views; original markup and handlers remain unchanged.
   const root=document.getElementById('app');
@@ -76,7 +76,7 @@ window.addEventListener('load',()=>{
   root.innerHTML='<main class="page game-v11"><div class="game-head-v11"><h1>Dossier test</h1></div><div class="phase-strip"><span class="phase-clock">00:29</span></div><div id="igr835Spotlight"><div class="igr835-eyebrow">Interrogatoire</div><strong class="igr835-focus-names">Suspect B</strong></div><details id="igr830InterviewEvidence"><summary>Présenter une preuve · 1/2</summary></details><div class="tabs-v11 igr838-ready igr838-nav" style="--igr838-count:4"><button data-view="card" class="tab igr838-main-tab">Ma fiche</button><button data-view="cycle" class="tab igr838-main-tab">Actions</button><button data-view="investigation" class="tab igr838-main-tab">Preuves</button><button class="igr838-more-btn">Plus</button></div></main>';
   patch();patch();check(root.querySelector('main').dataset.pnUrgent==='true','urgent clock');check(root.querySelectorAll('[data-view=card] svg').length===1,'idempotent icons');check(fits(root.querySelector('.tabs-v11')),'navigation overflow');check(root.querySelector('#igr830InterviewEvidence summary svg'),'evidence control');output.push('interview fixture');console.info('PN TEST interview fixture');
   STATE.sync.room.phase='final_suspect_defenses';root.innerHTML='<main class="page game-v11"><section class="igr52-page"><div class="igr52-flow"><span class="on">Tribunal</span><span>Vote secret</span></div><article class="igr52-card"><h3>Dernier mot</h3><button>Confirmer</button></article></section></main>';
-  patch();check(getComputedStyle(root.querySelector('.igr52-page')).backgroundImage.includes('psych-noir-court'),'court art');check(fits(root.querySelector('.igr52-page')),'court width');output.push('court fixture');console.info('PN TEST court fixture');
+  patch();check(getComputedStyle(root.querySelector('.igr52-page')).backgroundImage==='none','no decorative courtroom filler');check(fits(root.querySelector('.igr52-page')),'court width');output.push('court fixture');console.info('PN TEST court fixture');
   document.body.setAttribute('data-pn-test','PASS');document.body.setAttribute('data-pn-coverage',output.join(','));
  }catch(e){document.body.setAttribute('data-pn-test','FAIL');document.body.setAttribute('data-pn-error',String(e));document.body.setAttribute('data-pn-coverage',output.join(','))}
  },300);
@@ -124,6 +124,6 @@ try{
    if(browser.exitCode===null)browser.kill('SIGKILL');
   }
   assert.match(body,/data-pn-test="PASS"/,w+'x'+h+' '+body.slice(0,1000));
-  console.log('PASS Psychological Noir Chromium '+w+'x'+h+' canonical home template and catalogue/room fixtures: '+body.match(/data-pn-coverage="([^"]+)"/)?.[1]);
+  console.log('PASS clean interface Chromium '+w+'x'+h+' canonical home template and catalogue/room fixtures: '+body.match(/data-pn-coverage="([^"]+)"/)?.[1]);
  }
 }finally{server.close();await rm(work,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(e=>console.warn('Temporary Chrome cleanup:',e.code))}
