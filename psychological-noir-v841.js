@@ -25,7 +25,7 @@ function patch(){
  const home=root.querySelector('.home-actions');
  if(home)for(const action of home.querySelectorAll('.home-action')){
   const handler=action.getAttribute('onclick')||'';
-  const kind=handler.includes('goCreate')?'plus':handler.includes('goJoin')?'join':handler.includes('goRules')?'book':handler.includes('goProfile')?'user':'heritage';
+  const kind=handler.includes('goCreate')?'plus':handler.includes('goJoin')?'join':handler.includes('goRules')?'book':handler.includes('goProfile')?'fingerprint':'heritage';
   add(action.querySelector('.icon'),kind,true);
  }
 
