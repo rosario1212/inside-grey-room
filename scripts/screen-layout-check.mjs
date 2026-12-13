@@ -576,31 +576,31 @@ try{
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(()=>document.activeElement?.id),'introEnterBtn','Entrance must remain keyboard accessible');
       await page.locator('#introGate').evaluate(el=>el.classList.add('opening'));
-      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationName),'igr867DoorPassage','One short camera motion');
-      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationDuration),'0.58s','Fast passage');
-      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationName),'igr867DoorFlash','Soft localized light');
+      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationName),'igr869DoorPassage','One short camera motion');
+      assert.equal(await page.locator(entranceArtSelector).evaluate(el=>getComputedStyle(el).animationDuration),'0.9s','Measured passage without lag');
+      assert.equal(await page.locator('.intro-whiteout').evaluate(el=>getComputedStyle(el).animationName),'igr869DoorFlash','Soft localized light');
       const motion=await page.locator(entranceArtSelector).evaluate(el=>{
-        const anim=el.getAnimations().find(a=>a.animationName==='igr867DoorPassage');anim.pause();anim.currentTime=580;
+        const anim=el.getAnimations().find(a=>a.animationName==='igr869DoorPassage');anim.pause();anim.currentTime=900;
         const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
         return {scale:m.a,posterOpacity:getComputedStyle(el.parentElement).opacity,door:getComputedStyle(el,'::after').animationName,apertureOpacity:getComputedStyle(el,'::before').opacity,apertureBackground:getComputedStyle(el,'::before').backgroundImage};
       });
-      assert(motion.scale>=1.09&&motion.scale<=1.11,'No extreme zoom');
+      assert(motion.scale>=1.15&&motion.scale<=1.17,'No extreme zoom');
       assert.equal(motion.posterOpacity,'1','No intermediary poster fade');
-      assert.equal(motion.door,'igr867DoorSwing','Separate hinged photographic leaf');
+      assert.equal(motion.door,'igr869DoorSwing','Separate hinged photographic leaf');
       assert.equal(motion.apertureOpacity,'1','The original door and handle cannot bleed through the aperture');
-      assert(motion.apertureBackground.includes('linear-gradient'),'Opaque lit doorway backing');
+      assert(motion.apertureBackground.includes('data:image/svg+xml'),'Opaque perspective interior, not white plane');
       const flash=await page.locator('.intro-whiteout').evaluate(el=>{
-        const anim=el.getAnimations().find(a=>a.animationName==='igr867DoorFlash');anim.pause();anim.currentTime=336.4;
+        const anim=el.getAnimations().find(a=>a.animationName==='igr869DoorFlash');anim.pause();anim.currentTime=522;
         const style=getComputedStyle(el);return {opacity:Number(style.opacity),background:style.backgroundImage};
       });
-      assert(flash.opacity>.55&&flash.opacity<.75&&flash.background.includes('radial-gradient'),'Soft flash, never a flat white panel');
+      assert(flash.opacity>.18&&flash.opacity<.28&&flash.background.includes('radial-gradient'),'Soft flash, never a flat white panel');
       const compositing=await page.locator('#introGate').evaluate(gate=>{
         gate.classList.add('igr865-ready');
         const poster=gate.querySelector('.intro-poster-frame');
-        const ga=gate.getAnimations().find(a=>a.animationName==='igr868DoorReveal');
-        const pa=poster.getAnimations().find(a=>a.animationName==='igr868PosterExit');
+        const ga=gate.getAnimations().find(a=>a.animationName==='igr869DoorReveal');
+        const pa=poster.getAnimations().find(a=>a.animationName==='igr869PosterExit');
         ga.pause();pa.pause();
-        return [0,100,250,440.8,490,550].map(t=>{
+        return [0,180,450,720,810,880].map(t=>{
           ga.currentTime=t;pa.currentTime=t;
           return {gate:Number(getComputedStyle(gate).opacity),poster:Number(getComputedStyle(poster).opacity)};
         });
