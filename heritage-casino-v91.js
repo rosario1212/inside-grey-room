@@ -47,7 +47,7 @@ function patchHub(){
    card=document.createElement('button');card.type='button';
    card.className='hplay-campaign-card casino-entry';card.dataset.casinoNav='campaign';
    card.dataset.heritageSequence='4';card.setAttribute('aria-label','CASINO — quatrième campagne HÉRITAGE, trois scénarios');
-   card.innerHTML=`${artwork('campagne.webp')}<span class="hplay-campaign-body"><em>CAMPAGNE IV · MACAO · YONGHE</em><strong>CASINO</strong><small>Poker, enquêtes, alliances et succession. Trois scénarios autonomes, 7 à 12 joueurs.</small><span class="hplay-campaign-foot"><b>3 SCÉNARIOS · 8 PHASES</b><i>EXPLORER →</i></span></span>`;
+   card.innerHTML=`${artwork('campagne.webp')}<span class="hplay-campaign-body"><em>CAMPAGNE IV · MACAO · YONGHE</em><strong class="igr843-campaign-name">Casino</strong><small>Poker, enquêtes, alliances et succession. Trois scénarios autonomes, 7 à 12 joueurs.</small><span class="hplay-campaign-foot"><b>3 SCÉNARIOS · 8 PHASES</b><i>EXPLORER →</i></span></span>`;
  }
  // Other runtimes insert MAÎTRE asynchronously. Reorder only when required:
  // CENDRES → KUROI → MAÎTRE → CASINO, never duplicate a card or lose its click handler.
