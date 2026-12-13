@@ -793,3 +793,13 @@ html:lang(en) #introGate.intro-gate-v18.boot-waiting::after{content:"OPENING THE
  #introGate.intro-gate-v18.opening .intro-whiteout{animation:none!important;opacity:0!important}
  #introGate.intro-gate-v18.done{transition:none!important}
 }
+
+/* The embedded poster has opacity:1!important for offline first paint.
+   Fade its parent instead, so that the original fallback cannot defeat the handoff. */
+@keyframes igr854PosterFade{0%,45%{opacity:1}78%{opacity:.5}100%{opacity:0}}
+#introGate.intro-gate-v18.opening .intro-poster-frame{
+ animation:igr854PosterFade .62s cubic-bezier(.25,.65,.25,1) both!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #introGate.intro-gate-v18.opening .intro-poster-frame{animation:none!important;opacity:0!important}
+}
