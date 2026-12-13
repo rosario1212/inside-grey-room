@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=stable-interface-v844-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=stable-interface-v844-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=stable-interface-v845-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=stable-interface-v845-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);
 }
 console.log('PASS clean interface public-only styling, campaign mapping and versioned packaging.');
 const chrome=[process.env.CHROME_BIN,'google-chrome','chromium','chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).find(bin=>spawnSync(bin,['--version'],{encoding:'utf8',timeout:5000}).status===0);
@@ -101,7 +101,7 @@ window.addEventListener('load',()=>{
    STATE.sync.players.push({id:'new',pseudo:'Nouveau',preferred_role:'procureur'});renderLobby(STATE.sync);patch();
    check(root.querySelector('.lobby-v11')===lobby&&details.open,'join preserves role DOM');
    check(lobby.querySelector('[data-role-id="procureur"].role-choice-card').disabled,'server occupied quota reflected');
-   check(judge.querySelector('svg')===scale,'icon node stable across sync');
+   check(judge.querySelector('svg')===scale,'icon node stable across sync');details.open=false;await pause();const cards=[...lobby.querySelectorAll('.igr-role-option')].map(n=>n.getBoundingClientRect());check(cards.every(c=>Math.abs(c.width-cards[0].width)<2),'equal widths including last role');check(cards.every(c=>Math.abs(c.height-cards[0].height)<3),'equal role heights');
    output.push('canonical asynchronous role update');console.info('PN TEST stable role update');
   }
   STATE.view='role';root.innerHTML='<main class="page"><section class="role-card-v11"><div class="private-card-v11"><header class="igr-private-heading"><h2>Enquêteur</h2></header><div class="private-block danger-soft"><h4>Secret</h4><p>Texte de test autorisé</p></div><div class="igr-private-priority"><b>Objectif</b></div></div></section></main>';
