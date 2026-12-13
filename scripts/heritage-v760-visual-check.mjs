@@ -46,38 +46,16 @@ export async function runHeritageV760VisualChecks({page,css,read,check}){
    assert.equal(measured.length,3);
    for(const [i,m] of measured.entries()){
     const name=hubCards[i][0];
-    assert(['block','flex'].includes(m.display),'Cinematic campaign card layout '+name);
-    if(m.display==='flex'){
-     // v832: new campaign-intro art is an *uncropped* portrait above the footer.
-     // This is a different intentional composition from the legacy dark overlay.
-     assert.equal(m.flexDirection,'column','Intro artwork must stack vertically '+name);
-     assert.equal(m.imageFit,'contain','Full campaign-intro artwork must remain visible '+name);
-     assert.equal(m.imagePosition,'static','Campaign-intro art belongs in normal flow '+name);
-     assert.equal(m.shadeDisplay,'none','No gradient may obscure the new printed poster '+name);
-     assert(Math.abs(m.image.w-m.card.w)<=2.5,'Uncropped poster must occupy all card width '+name);
-     assert(m.image.h>=m.image.w*1.04&&m.image.h<=m.image.w*1.35,
-      'Campaign-intro art must retain its authored portrait proportions '+name);
-     assert(m.image.y>=m.card.y-1&&m.image.bottom<=m.card.bottom+1,
-      'Campaign-intro art stays inside the card '+name);
-     assert(m.body.y>=m.image.bottom-2,'Campaign navigation must follow the art '+name);
-     assert(m.card.h>=m.image.h+30,'Campaign card needs a legible action below the art '+name);
-    }else{
-     // Older cinematic overlay layout remains a supported fallback.
-     assert.equal(m.imageFit,'cover','Full-bleed legacy poster '+name);
-     assert.equal(m.imagePosition,'absolute','Legacy poster must be a background layer '+name);
-     assert.equal(m.shadeDisplay,'block','Legacy gradient must preserve contrast '+name);
-     assert(m.shade.includes('linear-gradient'),'Premium gradient contrast '+name);
-     assert(m.card.h>=390&&m.card.h<=490,'Legacy cinematic card height '+name+' '+width);
-     assert(Math.abs(m.image.w-m.card.w)<=2.5&&Math.abs(m.image.h-m.card.h)<=2.5,
-      'Legacy poster must fill the card '+name);
-    }
-    if(i<2){
-     assert.equal(m.titlePosition,'absolute','Do not repeat the title printed on the artwork '+name);
-     assert(m.title.w<=1.5&&m.title.h<=1.5,'Repeated campaign heading must remain hidden '+name);
-    }else{
-     assert(m.titleFont>=35,'Maître must remain identifiable on its campaign introduction');
-     assert(m.title.y>m.card.y+70,'Maître heading must not cover the portrait face');
-    }
+    // V845: compact horizontal cards, complete artwork, readable titles.
+    assert.equal(m.display,'grid','Compact campaign card layout '+name);
+    assert.equal(m.imageFit,'contain','Complete campaign art '+name);
+    assert.equal(m.imagePosition,'static','Artwork in normal flow '+name);
+    assert.equal(m.shadeDisplay,'none','No overlay on artwork '+name);
+    assert(m.image.w>=75&&m.image.w<=m.card.w*.45,'Compact portrait column '+name);
+    assert(m.image.h>=120&&m.image.bottom<=m.card.bottom+2,'Artwork inside card '+name);
+    assert(m.body.x>=m.image.right-1,'Text beside image '+name);
+    assert(m.titleFont>=17&&m.title.w>50&&m.title.h>=18,'Readable title '+name);
+    assert(m.card.h>=140&&m.card.h<=260,'Compact card '+name);
     assert(m.footer.bottom<=m.card.bottom+1,'Bottom navigation must stay inside the campaign card '+name);
     assert(m.body.right<=m.card.right+1&&!m.overflow,'No campaign text clipping '+name);
    }

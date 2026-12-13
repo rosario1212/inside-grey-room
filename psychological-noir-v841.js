@@ -31,15 +31,10 @@ function patch(){
 
  if(home){
   const heritage=home.querySelector('.heritage-premium-home-action');
-  if(heritage){heritage.classList.add('igr844-heritage');const join=home.querySelector('[onclick*="goJoin"]');if(join&&heritage.previousElementSibling!==join)join.after(heritage)}
+  if(heritage)heritage.classList.add('igr844-heritage');
   const resume=home.querySelector('button[onclick*="resumeSession"]');
   if(resume){resume.classList.add('igr843-resume');add(resume,'play')}
   home.classList.toggle('igr843-has-resume',!!resume);
- }
- const catalog=root.querySelector('.page-create-v10-13');
- if(catalog&&!catalog.querySelector('.igr844-catalog-nav')){
-  const picker=catalog.querySelector('.igr-family-picker-v731');
-  if(picker){const nav=document.createElement('div');nav.className='igr844-catalog-nav';const btn=document.createElement('button');btn.type='button';btn.textContent=window.IGR_LOCALE==='en'?'Collections':'Collections';add(btn,'folder');btn.addEventListener('click',()=>picker.scrollIntoView({block:'start',behavior:'auto'}));nav.append(btn);catalog.append(nav)}
  }
  const hub=root.querySelector('main.hplay-hub');
  if(hub)for(const card of hub.querySelectorAll('.hplay-hub-grid>button.hplay-campaign-card:not(.casino-entry)')){
@@ -94,6 +89,6 @@ window.IGR_PSYCHOLOGICAL_NOIR=Object.freeze({family,tabs,patch});
 if(typeof document==='undefined'||typeof window.addEventListener!=='function')return;
 let queued=false;
 function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;patch()})}
-function boot(){const root=document.getElementById('app');if(!root)return;window.setInterval(()=>{if(document.visibilityState!=='hidden')queue()},500);window.addEventListener('igr:sync',queue,{passive:true});queue()}
+function boot(){const root=document.getElementById('app');if(!root)return;new MutationObserver(changes=>{if(changes.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&!n.matches?.('.pn-icon,.pn-icon *, .igr843-portrait')&&(n.matches?.('.home-action,.role-choice-card,.hplay-campaign-card,main,.app,#igr835Spotlight')||n.querySelector?.('.home-action,.role-choice-card,.hplay-campaign-card,main,#igr835Spotlight')))))queue()}).observe(root,{childList:true,subtree:true});window.addEventListener('igr:sync',queue,{passive:true});queue()}
 if(document.readyState==='complete')boot();else window.addEventListener('load',boot,{once:true});
 })();

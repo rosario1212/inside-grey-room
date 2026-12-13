@@ -197,7 +197,6 @@
 #app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card>em{font:650 11px/1.3 var(--pn-title)!important;min-height:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:break-word!important}
 #app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card.selected>em::before{content:"✓ "!important}
 #app .lobby-v11[data-igr-lobby-theme] .igr-role-more>summary{font:500 12px/1.4 var(--pn-title)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;min-height:44px!important;padding:7px 12px!important}
-#app .lobby-v11[data-igr-lobby-theme] .role-choice-grid>.igr-role-option:last-child:nth-child(even){grid-column:1/-1!important}
 #app .lobby-v11[data-igr-lobby-theme] .role-choice-grid>:is(.random-role-card,.igr-random-role-cta){grid-column:1/-1!important;min-height:0!important;padding:12px!important}
 #app .lobby-v11[data-igr-lobby-theme] .random-role-card span>b{display:flex!important;align-items:center!important;gap:8px!important}
 #app .lobby-v11[data-igr-lobby-theme] .btn.primary:disabled{opacity:1!important;background:#23262a!important;color:#c5c8cc!important;border-color:#454a50!important}
@@ -206,9 +205,6 @@
 #app .page-create-v10-13 .scenario-panel-v10-13 .scenario{min-width:0!important}
 #app .page-create-v10-13 .scenario-body{min-width:0!important;overflow-wrap:break-word!important}
 #app .page-create-v10-13 .scenario-body :is(h3,p){font-family:var(--pn-title)!important}
-#app .page-create-v10-13 .igr844-catalog-nav{display:flex!important;gap:8px!important;justify-content:flex-end!important;margin:0 0 10px!important}
-#app .page-create-v10-13 .igr844-catalog-nav>button{min-height:44px!important;border:1px solid #383d43!important;border-radius:9px!important;padding:8px 13px!important;background:#171a1d!important;color:#edeff1!important;font:600 13px/1.3 var(--pn-title)!important}
-body.igr-scenario-browser:has(#app .page-create-v10-13) :is(#igrDockFilters,#igrDockHome){display:none!important}
 body:has(#app .page-create-v10-13)>.igr-beta-footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
 #app main.hplay-hub .hplay-hub-grid>button.casino-entry{box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(90px,32%) minmax(0,1fr)!important;gap:0!important;align-items:center!important;min-height:138px!important;height:auto!important;max-height:none!important;padding:0!important;overflow:hidden!important;border-radius:12px!important;background:#171a1d!important}
 #app main.hplay-hub .hplay-hub-grid>button.casino-entry .casino-poster{width:100%!important;height:138px!important;max-width:none!important;max-height:none!important;margin:0!important;object-fit:cover!important;border-radius:0!important}
@@ -220,3 +216,101 @@ body:has(#app .page-create-v10-13)>.igr-beta-footer{padding-bottom:calc(12px + e
 #app .page-confirm-v10-13 :is(p,li){line-height:1.55}
 #app :is(.hnet-role-card,.casino-role-choice-card){min-width:0!important;overflow-wrap:break-word!important}
 @media(max-width:355px){#app .home .home-actions .heritage-premium-home-action{grid-template-columns:26px minmax(0,1fr) 62px!important;gap:8px!important;padding:10px!important}#app .home .home-actions .heritage-premium-home-action h3{font-size:14px!important}}
+
+/* V845: uniform geometry, stable controls, and campaign layouts. */
+#app .home .home-actions .home-action{grid-template-columns:46px minmax(0,1fr) 14px!important;gap:12px!important;min-height:76px!important}
+#app .home .home-actions .home-action .icon{width:46px!important;min-width:46px!important;height:46px!important;display:grid!important;place-items:center!important;align-self:center!important}
+#app .home .home-actions .home-action .icon svg,#app .home .home-actions .igr843-resume>svg{width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;stroke-width:1.7!important}
+#app .home .home-actions>.igr843-resume{min-height:76px!important;gap:16px!important}
+#app .home .home-actions>.igr843-resume>svg{margin:0 8px!important}
+#app .home .home-actions .heritage-premium-home-action{grid-template-columns:46px minmax(0,1fr) max-content!important;order:3!important}
+#app .home .home-actions .home-action[onclick*="goJoin"]{order:2!important}
+#app .home .home-actions .home-action[onclick*="goCreate"]{order:1!important}
+#app .home .home-actions .home-action:is([onclick*="goRules"],[onclick*="goProfile"]){order:4!important;grid-template-columns:32px minmax(0,1fr)!important;min-height:60px!important}
+#app .home .home-actions .home-action:is([onclick*="goRules"],[onclick*="goProfile"]) .icon{width:32px!important;min-width:32px!important;height:32px!important}
+#app .home .home-actions .home-action:is([onclick*="goRules"],[onclick*="goProfile"]) .icon svg{width:25px!important;height:25px!important;min-width:25px!important}
+#app .home .home-actions .home-action,#app .home .home-actions>.igr843-resume{animation:none!important;transition:background-color .12s,border-color .12s!important}
+#app .home .home-actions .home-action:focus-visible,#app .home .home-actions>.igr843-resume:focus-visible{outline:2px solid #b6bdc5!important;outline-offset:2px!important;box-shadow:none!important}
+#app .lobby-v11[data-igr-lobby-theme] .role-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr!important;align-items:stretch!important;gap:10px!important}
+#app .lobby-v11[data-igr-lobby-theme] .role-choice-grid>.igr-role-option{grid-column:auto!important;align-self:stretch!important;display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important;min-height:0!important;height:100%!important;box-sizing:border-box!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card{flex:1 1 auto!important;min-height:0!important;align-content:start!important;grid-template-rows:minmax(0,1fr) 28px!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card>span{grid-template-rows:minmax(24px,auto) minmax(58px,1fr) 36px!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option .igr50-activity{align-self:end!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card>em{min-height:28px!important;display:flex!important;align-items:center!important;justify-self:start!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.igr-role-more{margin-top:auto!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option:has(.igr-role-more[open]){height:auto!important}
+#app .lobby-v11[data-igr-lobby-theme] .role-choice-grid:has(.igr-role-more[open]){grid-auto-rows:auto!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option .role-choice-card,#app .lobby-v11[data-igr-lobby-theme] .igr-role-option .pn-icon{animation:none!important;transition:none!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card>span>b{grid-template-columns:24px minmax(0,1fr)!important}
+#app .lobby-v11[data-igr-lobby-theme] .igr-role-option>.role-choice-card>span>b>.pn-icon{width:24px!important;height:24px!important;min-width:24px!important}
+body:has(#app .page-create-v10-13) #igrUniversalDock{display:flex!important;position:fixed!important;inset:auto 0 0!important;width:100%!important;box-sizing:border-box!important;justify-content:center!important;gap:12px!important;padding:9px 16px calc(9px + env(safe-area-inset-bottom,0px))!important;background:#101215!important;border-top:1px solid #30343a!important;pointer-events:auto!important;z-index:100!important}
+body:has(#app .page-create-v10-13) #igrUniversalDock :is(#igrDockHome,#igrDockFilters){position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:min(44%,190px)!important;max-width:none!important;min-width:0!important;height:44px!important;min-height:44px!important;gap:9px!important;padding:0 12px!important;transform:none!important;opacity:1!important;visibility:visible!important;transition:none!important;animation:none!important;box-shadow:none!important;background:#1b1e23!important;border:1px solid #363a41!important;border-radius:10px!important;color:#f0f1f3!important}
+body:has(#app .page-create-v10-13) #igrUniversalDock :is(#igrDockHome,#igrDockFilters)>span{display:grid!important;place-items:center!important;width:22px!important;height:22px!important;min-width:22px!important;font-size:21px!important;line-height:1!important;margin:0!important;transform:none!important}
+body:has(#app .page-create-v10-13) #igrUniversalDock :is(#igrDockHome,#igrDockFilters)>b{display:block!important;font:600 14px/1.2 system-ui,sans-serif!important;white-space:nowrap!important;opacity:1!important}
+body:has(#app .page-create-v10-13)>.igr-beta-footer{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+#app:has(.page-create-v10-13) #igrGlobalHome{display:none!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card :is(.igr843-campaign-name,strong){position:static!important;display:block!important;width:auto!important;height:auto!important;min-width:0!important;max-width:100%!important;clip:auto!important;clip-path:none!important;overflow:visible!important;white-space:normal!important;margin:0!important;padding:0!important;font:700 19px/1.25 var(--pn-title)!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card{min-height:140px!important;max-height:none!important;aspect-ratio:auto!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card .hplay-campaign-foot{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important}
+#app main.hplay.hplay-campaign{box-sizing:border-box!important;width:100%!important;max-width:960px!important;margin:0 auto!important;padding:12px 16px 32px!important;min-height:0!important}
+#app main.hplay.hplay-campaign>.hplay-top{margin:0 0 16px!important;gap:10px!important;align-items:center!important}
+#app main.hplay.hplay-campaign>.hplay-top .hplay-mode{font:600 11px/1.4 var(--pn-title)!important;letter-spacing:.025em!important;white-space:normal!important;max-width:45%!important;text-align:right!important}
+#app main.hplay.hplay-campaign>.hplay-campaign-title{margin:14px 0 18px!important;padding:0!important;display:grid!important;gap:8px!important;text-align:center!important}
+#app main.hplay.hplay-campaign>.hplay-campaign-title h1{font:750 clamp(32px,8vw,48px)/1.08 var(--pn-title)!important;letter-spacing:-.035em!important;margin:0!important;text-align:center!important}
+#app main.hplay.hplay-campaign>.hplay-campaign-title p{font:400 14px/1.55 var(--pn-title)!important;margin:0!important;text-align:center!important}
+#app main.hplay.hplay-campaign .hplay-campaign-definition{margin:8px 0 0!important;padding:13px!important;line-height:1.55!important;text-align:left!important;font:400 13px/1.55 var(--pn-title)!important;min-width:0!important;border-radius:10px!important}
+#app main.hplay.hplay-campaign .hplay-campaign-definition>b{font:650 12px/1.3 var(--pn-title)!important;letter-spacing:.02em!important}
+#app main.hplay.hplay-campaign .hplay-campaign-layout{gap:12px!important;min-width:0!important}
+#app main.hplay.hplay-campaign .hplay-case-copy>:is(strong,small,b,em){font-family:var(--pn-title)!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:break-word!important}
+#app main.hplay.hplay-campaign .hplay-case-copy>strong{font-size:16px!important;line-height:1.3!important}
+#app main.hplay.hplay-campaign .hplay-case-copy>small{font-size:13px!important;line-height:1.45!important}
+#app main.hplay.hplay-campaign .hplay-case-copy>:is(b,em){font-size:11px!important}
+@media(max-width:700px){#app main.hplay.hplay-campaign .hplay-campaign-layout{grid-template-columns:minmax(0,1fr)!important}#app main.hplay.hplay-campaign .hplay-side{min-width:0!important}#app main.hplay.hplay-campaign .hj-progress{margin:0 0 12px!important;max-width:100%!important} }
+@media(max-width:355px){#app .home .home-actions .heritage-premium-home-action{grid-template-columns:36px minmax(0,1fr) 60px!important}#app .home .home-actions .home-action .icon{width:36px!important;min-width:36px!important}}
+
+/* V845 video findings: fixed-size choices and no motion-driven geometry. */
+#app .home .home-actions>.igr843-resume{order:0!important;background:#702127!important;color:#fff!important;border-color:#87363d!important}
+#app .home .home-actions.igr843-has-resume .home-action.primary{background:#171a1d!important;color:#f0f1f3!important;border-color:#33373c!important}
+#app .home .home-actions .home-action .icon{font-size:29px!important;line-height:1!important}
+#app .home .home-actions .home-action:is([onclick*="goRules"],[onclick*="goProfile"]) .icon{font-size:24px!important}
+#app .home .home-actions .heritage-premium-home-action .heritage-premium-side{width:76px!important;min-width:76px!important;max-width:76px!important}
+#app .lobby-v11 .role-choice-zone :is(.igr-choice-status,.omerta-role-status){box-sizing:border-box!important;min-height:78px!important;align-content:center!important}
+#app .lobby-v11 .role-choice-grid>.igr-role-option{grid-column:auto!important;min-width:0!important;max-width:100%!important}
+#app .lobby-v11 .role-choice-grid>.igr-role-option:last-child:nth-child(even){grid-column:auto!important}
+#app .lobby-v11 .role-choice-card:not(.random-role-card){transform:none!important;transition:none!important;animation:none!important}
+#app .lobby-v11 .player-line.lobby-player-live{min-height:72px!important;box-sizing:border-box!important;animation:none!important;transition:none!important}
+#app .lobby-v11 .lobby-player-name{min-width:0!important;overflow-wrap:break-word!important}
+#app .lobby-v11 .lobby-player-name :is(.lobby-role-picked,.lobby-role-pending){min-height:19px!important;line-height:1.35!important}
+#app main.hnet .hnet-role-grid,#app main.casino-live .casino-role-choice-group{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr!important;align-items:stretch!important;gap:9px!important}
+#app main.hnet .hnet-role-grid>.hnet-role-card,#app main.casino-live .casino-role-choice-group>.casino-role-choice-card{grid-column:auto!important;min-width:0!important;width:100%!important;height:100%!important;box-sizing:border-box!important;animation:none!important;transition:none!important}
+#app main.hnet .hnet-role-grid>.hnet-role-card{min-height:74px!important;padding:10px!important}
+#app main.hnet .hnet-role-card .hnet-role-top{min-width:0!important;overflow-wrap:break-word!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry){display:grid!important;grid-template-columns:minmax(88px,32%) minmax(0,1fr)!important;grid-auto-rows:1fr!important;min-height:145px!important;height:auto!important;padding:0!important;gap:0!important;align-items:stretch!important;border-radius:12px!important;overflow:hidden!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry)>img,#app main.hplay-hub .hplay-hub-grid>button.casino-entry .casino-poster{width:100%!important;max-width:100%!important;height:100%!important;min-height:145px!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover!important;object-position:center!important;position:static!important;margin:0!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry)>.hplay-campaign-body{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;min-width:0!important;gap:8px!important;padding:12px!important;box-sizing:border-box!important;background:#171a1d!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry)>.hplay-campaign-body>strong{display:block!important;position:static!important;clip:auto!important;clip-path:none!important;opacity:1!important;visibility:visible!important;font:700 19px/1.25 var(--pn-title)!important;color:#f1f2f4!important;text-transform:none!important;letter-spacing:-.02em!important;max-width:100%!important;height:auto!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card .hplay-campaign-foot{width:100%!important;box-sizing:border-box!important;padding:8px 0 0!important;margin:0!important;display:flex!important;gap:6px!important;flex-wrap:wrap!important;justify-content:space-between!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card .hplay-campaign-foot :is(b,i){font:600 11px/1.3 var(--pn-title)!important;letter-spacing:0!important}
+#app main.hplay-hub .hplay-hub-grid{grid-auto-rows:auto!important;align-items:stretch!important}
+body:has(#app .page-create-v10-13) #igrUniversalDock :is(#igrDockHome,#igrDockFilters) svg{width:22px;height:22px;min-width:22px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:355px){#app .home .home-actions .heritage-premium-home-action .heritage-premium-side{width:60px!important;min-width:60px!important;max-width:60px!important}}
+
+/* V845 full layout audit — one compact campaign card, complete artwork,
+   accessible Premium spacing and desktop lobby columns. */
+#app .home .home-actions .heritage-premium-home-action{column-gap:14px!important}
+#app .home .home-actions .heritage-premium-home-action .heritage-premium-icon{justify-self:start!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry){grid-template-columns:minmax(78px,32%) minmax(0,1fr)!important;grid-template-rows:1fr!important;min-height:174px!important;height:174px!important;max-height:none!important;align-items:stretch!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry)>img,#app main.hplay-hub .hplay-hub-grid>button.casino-entry .casino-poster{object-fit:contain!important;object-position:center!important;width:100%!important;height:172px!important;min-height:0!important;max-height:172px!important;background:#101215!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card:is(.hplay-theme-cendres,.hplay-theme-kuroi,.maitre-hub-card,.casino-entry)>.hplay-campaign-body{padding:8px 10px!important;gap:4px!important;min-height:0!important;max-height:none!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card .hplay-campaign-body>small{font-size:12px!important;line-height:1.3!important}
+#app main.hplay-hub .hplay-hub-grid>button.hplay-campaign-card .hplay-campaign-foot{margin-top:0!important;padding:5px 0 0!important}
+body:has(#app main.hplay-hub) #app,#app .app:has(main.hplay-hub),#app main.page.hplay.hplay-hub{min-height:0!important;height:auto!important;padding-bottom:0!important;margin-bottom:0!important}
+#app main.hplay-hub .hplay-hub-grid{margin-bottom:0!important;padding-bottom:0!important}
+body:has(#app main.hplay-hub) .igr-beta-footer{margin:0!important;padding-top:2px!important;position:static!important}
+@media(max-width:800px){
+ #app main.hplay.hplay-campaign:is(.hplay-theme-cendres,.hplay-theme-kuroi)>.hplay-campaign-hero{box-sizing:border-box!important;display:flex!important;flex-direction:row!important;align-items:center!important;height:152px!important;min-height:152px!important;max-height:152px!important;padding:11px 15px!important;gap:15px!important}
+ #app main.hplay.hplay-campaign:is(.hplay-theme-cendres,.hplay-theme-kuroi)>.hplay-campaign-hero>img{position:relative!important;flex:0 0 67px!important;width:67px!important;min-width:67px!important;max-width:67px!important;height:119px!important;min-height:119px!important;max-height:119px!important;object-fit:contain!important}
+ #app main.hplay.hplay-campaign:is(.hplay-theme-cendres,.hplay-theme-kuroi)>.hplay-campaign-hero>div{flex:1 1 auto!important;min-width:0!important;width:auto!important}
+}
+@media(min-width:1000px){#app .lobby-v11 .role-choice-zone{margin-top:0!important;align-self:start!important;grid-row:1/span 3!important;grid-column:2!important}}
+@media(max-width:355px){#app .home .home-actions .heritage-premium-home-action{grid-template-columns:30px minmax(0,1fr) 60px!important;column-gap:14px!important}#app .home .home-actions .heritage-premium-home-action .heritage-premium-icon{width:30px!important;min-width:30px!important}}

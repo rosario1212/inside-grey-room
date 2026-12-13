@@ -64,7 +64,7 @@ export async function runFluidityChecks({page,css,app,read,check,report}){
         }else{
           assert.equal(await legacyFilter.count(),1,'Hidden legacy filter remains harmless during migration');
         }
-        await page.locator('#igrGlobalHome').click();
+        const homeDock=page.locator('#igrDockHome');if(await homeDock.isVisible())await homeDock.click();else await page.locator('#igrGlobalHome').click();
         assert.equal(await page.evaluate(()=>window.homeCalls),1,'Scenario navigation must remain usable');
       }else if(mode==='lobby'){
         assert.equal(await page.locator('.igr-choice-status-button').innerText(),locale==='fr'?'Retirer':'Remove');

@@ -342,8 +342,11 @@ function ensureCampaign(id){
 }
 function shellPut(html){
   const root=document.getElementById('app');if(!root)return;
+  const old=root.querySelector?.('main');let next=null;if(old&&typeof document.createElement==='function'){const template=document.createElement('template');template.innerHTML=html;next=template.content?.querySelector?.('main')}
+  const key=n=>n&&[...n.classList].filter(c=>c.startsWith('hplay-')&&c!=='hplay').join('|');
+  const same=old&&next&&key(old)===key(next);const y=window.scrollY||0;
   root.innerHTML=typeof shell==='function'?shell(html,false):`<div class="app">${html}</div>`;
-  requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'auto'}));
+  if(!same&&y>0)requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'auto'}));
 }
 function campaignFromNode(node){
   const page=node?.closest?.('.heritage-cendres,.heritage-kuroi');
@@ -384,7 +387,7 @@ function renderHub(){
 }
 function hubCampaign(id,p){const m=meta(id),pack=PACKS[id];return `<button class="hplay-campaign-card hplay-theme-${id}" data-hp-campaign="${id}" type="button">
   <img src="${CAMPAIGN_INTRO_COVERS[id]}" alt="${esc(m.title)}" decoding="async"><span class="hplay-campaign-shade"></span>
-  <span class="hplay-campaign-body"><span class="hplay-campaign-foot"><b>${p}/5 DOSSIERS</b><i>${p?'CONTINUER':'COMMENCER'} →</i></span></span>
+  <span class="hplay-campaign-body"><strong class="igr843-campaign-name">${esc(m.title)}</strong><span class="hplay-campaign-foot"><b>${p}/5 DOSSIERS</b><i>${p?'CONTINUER':'COMMENCER'} →</i></span></span>
 </button>`}
 
 function renderCampaign(id){
