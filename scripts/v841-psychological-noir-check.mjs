@@ -15,7 +15,7 @@ assert.doesNotMatch(js,/\b(?:rpc|fetch|localStorage|sessionStorage|secret_role|p
 assert.match(css,/prefers-reduced-motion/);
 assert.doesNotMatch(css,/url\(["']?assets\/psych-noir-/);
 for(const page of ['index.html','en.html']){
- const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v854-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v854-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v854-20261213/);
+ const html=await read(page);assert.match(html,/psychological-noir-v841\.css\?v=premium-interface-v855-20261213/);assert.match(html,/psychological-noir-v841\.js\?v=premium-interface-v855-20261213/);assert.doesNotMatch(html,/(?:src|href)="noir-premium-v840\./);if(html.includes('omerta-v12-39.js'))assert.match(html,/omerta-v12-39\.js\?v=premium-interface-v855-20261213/);
 }
 const family=await read('omerta-polish-v12.js');
 const treeStart=family.indexOf('window.igrOmertaPublicFamilyTree=function('),treeEnd=family.indexOf('// No scenario copy mutation:',treeStart);
@@ -192,3 +192,29 @@ assert.match(css,/igr-settings-footer>\.btn\.primary\{min-height:48px/);
 
 assert.match(css,/@keyframes igr854DoorLight/);
 assert.match(css,/boot-waiting \.intro-whiteout\{\s*display:block!important;opacity:1!important;animation:none!important;\s*background:#0b0b0d!important/);
+
+ {
+ // V855: execute the production role draw with simulated authoritative room snapshots.
+ const legacyDraw=await read('omerta-v12-30.js');
+ assert.match(legacyDraw,/if\(window\.IGR_ROLE_DRAW_V855\)return/);
+ const start=draw854.indexOf('  function secureIndex('),end=draw854.indexOf('  const beforeManualChoice=',start);
+ assert(start>=0&&end>start);
+ for(const sid of ['001','020','021','025','026','028','029','030','031','032','034']){
+   const data={room:{scenario_id:sid,status:'lobby'},player:{id:'p1',preferred_role:null},players:[{id:'p1',preferred_role:null},{id:'p2',preferred_role:'full'}]};
+   const STATE={view:'lobby',room:'A',token:'T',sync:data,playerId:'p1'};
+   let calls=[],choice=null,notes=[],errors=[];
+   const context={STATE,window:{IGR_LOCALE:'fr'},crypto:{getRandomValues:b=>{b[0]=0;return b}},performance:{now:()=>1000},DRAW_MIN_MS:0,DRAW_RESULT_MS:0,
+     scenario:id=>({id}),visibleScenarioId:()=>sid,publicRoleLabel:id=>id,roleInfo:id=>({label:id}),isOmerta:id=>/^02[1-5]$/.test(id),
+     roleChoiceSummary:()=>[{id:'full',cap:1,taken:1},{id:'rejected',cap:1,taken:0},{id:'valid',cap:1,taken:0}],
+     syncNow:async()=>structuredClone(data),rpc:async(name,args)=>{calls.push([name,args.p_role]);if(args.p_role==='rejected')throw Error('role_not_allowed');data.player.preferred_role=args.p_role;data.players[0].preferred_role=args.p_role;return{ok:true,role:args.p_role}},
+     requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},clearTimeout:()=>{},setTimeout:()=>1,queueMicrotask:()=>{},document:{querySelector:()=>null},ensureChoiceStatusCard:()=>{choice=data.player.preferred_role},refreshOmertaUi:()=>{},toast:s=>notes.push(s),console:{error:(...e)=>errors.push(e)},chooseRandomLobbyRole:null};
+   runInNewContext(draw854.slice(start,end),context);
+   await context.chooseRandomLobbyRole();
+   assert.equal(choice,'valid',sid+' must confirm an available role after a rejected candidate');
+   assert.equal(calls.length,2,sid+' must not retry the rejected role');
+   assert.equal(calls[0][0],/^02[1-5]$/.test(sid)?'igr_omerta_choose_role':'igr_v4_choose_role');
+   assert(notes.some(n=>n.includes('valid'))&&errors.length===0);
+ }
+ console.log('PASS V855 authoritative random role flow across Base, Omerta, Terror, Cartel and Regime fixtures.');
+
+}

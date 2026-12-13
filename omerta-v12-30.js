@@ -100,6 +100,8 @@
   const drawVisual={active:false,labels:[],display:'',raf:0,lastTick:0,resetTimer:0};
 
   function applyDrawVisual(){
+    // The final universal controller owns draw animation and disabled state.
+    if(window.IGR_ROLE_DRAW_V855)return;
     const btn=randomButton();if(!btn)return;
     const target=btn.querySelector('em');
     if(btn.disabled!==drawVisual.active)btn.disabled=drawVisual.active;
