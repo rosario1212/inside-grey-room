@@ -623,18 +623,37 @@ try{
       if((name==='phone'&&!resume)||(name==='landscape'&&resume))await page.screenshot({path:path.join(report,name+'.png')});
     });
   }
+
+  // V851: use real lobby surface selectors, including duration and roster metadata.
+  for(const width of [320,375,390,430]){
+    await check('v851-lobby-containment-'+width,async()=>{
+      await page.setViewportSize({width,height:844});
+      await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div id="app"><main class="page"><section class="panel lobby-v11" data-igr-lobby-theme="base"><div class="igr-duration-v35 igr-duration-lobby-v35"><button class="igr-duration-tab-v35"><span>COURT</span><small>≈ 40–55 min</small></button><button class="igr-duration-tab-v35 is-active"><span>LONG</span><small>≈ 70–90 min</small></button><small class="igr-duration-note">Estimation selon les rôles choisis, hors pauses et attentes prolongées.</small></div><div class="lobby-code"><span>CODE</span><strong>6VDLQ</strong></div><div class="lobby-status"><strong>1 inscrit</strong><span>Minimum 13 · Maximum 16</span></div><div class="player-list"><div class="player-line lobby-player-live"><span class="player-ident"><span class="lobby-player-name">Participant</span></span><button>Ton dossier</button></div></div><div class="role-choice-zone"><h2>Choisis ton rôle</h2></div></section></main></div></body></html>`);
+      const layout=await page.evaluate(()=>{
+        const root=document.querySelector('.lobby-v11').getBoundingClientRect();
+        const children=[...document.querySelector('.lobby-v11').children].map(el=>{const r=el.getBoundingClientRect();return {x:r.x,right:r.right,width:r.width,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth}});
+        return {left:root.left,right:root.right,children,scroll:document.documentElement.scrollWidth,viewport:innerWidth};
+      });
+      assert(layout.scroll<=layout.viewport+1,'Lobby must not overflow viewport');
+      assert(layout.children.every(r=>r.x>=layout.left+8&&r.right<=layout.right-8),'Every lobby section stays inside the outer frame');
+      assert(layout.children.every(r=>Math.abs(r.x-layout.children[0].x)<1&&Math.abs(r.right-layout.children[0].right)<1),'Lobby sections share one alignment');
+      assert(layout.children.every(r=>r.scrollWidth<=r.clientWidth+1),'Inner panels must not clip their content');
+    });
+  }
   for(const theme of ['base','omerta','terror','cartel','regime']){
     await check('role-hierarchy-'+theme,async()=>{
       await page.setViewportSize({width:320,height:568});
       await page.setContent(`<!doctype html><html class=""><head><style>${css}</style></head><body class=""><div id="app"><main class="page"><section class="panel lobby-v11" data-igr-lobby-theme="${theme}"><div class="role-choice-zone"><div class="section-title"><h2>Choisis ton rôle</h2></div><p class="role-choice-help">Choisis un rôle. Pour changer, touche simplement un autre rôle avant le lancement.</p><button class="igr-random-role-cta"><span><b>RÔLE AU HASARD</b><small>Tirage uniforme parmi les rôles encore disponibles.</small></span><em>TIRER</em></button><div class="role-choice-grid">${'<button class="role-choice-card"><span><b>Enquêteur</b><small>Recoupe les informations du dossier et les déclarations.</small></span><em>0/1</em></button>'.repeat(10)}</div></div></section></main></div></body></html>`);
-      await page.addScriptTag({content:`var selected='Expert';var randomButton=()=>document.querySelector('.igr-random-role-cta');var removeChoiceControl=()=>null;var selectedRoleLabel=()=>selected;window.igrClearLobbyRole=()=>{selected='';ensureChoiceStatusCard()};${choiceFunction};ensureChoiceStatusCard();ensureChoiceStatusCard();`});
+      await page.addScriptTag({content:`var selected='Expert';var STATE={room:'TEST1',token:'test-token',sync:{player:{id:'self',preferred_role:'expert'}}};var drawReceipt={room:STATE.room,token:STATE.token,role:'expert'};var randomButton=()=>document.querySelector('.igr-random-role-cta');var removeChoiceControl=()=>null;var selectedRoleLabel=()=>selected;window.igrClearLobbyRole=()=>{selected='';STATE.sync.player.preferred_role=null;ensureChoiceStatusCard()};${choiceFunction};ensureChoiceStatusCard();ensureChoiceStatusCard();`});
       assert.equal(await page.locator('.igr-choice-status').count(),1,'Summary updates must be idempotent');
+      assert.equal(await page.locator('.igr-choice-status.igr851-drawn .igr-choice-status-note').innerText(),'Attribué par tirage aléatoire','Random result is inside the choice card');
       const boxes=await page.evaluate(()=>['.section-title','.role-choice-help','.igr-choice-status','.igr-random-role-cta'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,right:r.right,top:r.top,bottom:r.bottom}}));
       assert(boxes.every(b=>b.x>=0&&b.right<=320),'Role controls must fit a narrow screen');
       assert(boxes[0].bottom<boxes[1].top&&boxes[1].bottom+14<=boxes[2].top&&boxes[2].bottom<boxes[3].top,'Heading, help, summary and random control must have clear visual separation');
       if(theme==='base')await page.screenshot({path:path.join(report,'role-choice.png')});
       await page.getByRole('button',{name:'Retirer',exact:true}).click();
       assert.equal(await page.locator('.igr-choice-status-title').innerText(),'Aucun rôle choisi','Remove must keep returning to automatic assignment');
+      assert.equal(await page.locator('.igr851-drawn').count(),0,'A removed choice must clear the draw receipt');
       assert(await page.evaluate(()=>{scrollTo(0,500);return scrollY>0}),'The lobby must retain vertical scrolling');
     });
   }
