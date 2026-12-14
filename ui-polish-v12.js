@@ -94,7 +94,16 @@
   let localNavigationLock=true;
   const baseRoute=window.routeFromServer;
   if(typeof baseRoute==='function')window.routeFromServer=function(...args){
-    if(localNavigationLock)return;
+    // Premium create/join handlers can bypass the original navigation wrapper.
+    // Only the confirmed active-room snapshot may unlock navigation.
+    if(localNavigationLock){
+      const active=['lobby','briefing','role','game'].includes(STATE.view);
+      const confirmed=active&&STATE.room&&STATE.token&&
+        String(STATE.sync?.room?.code||'')===String(STATE.room)&&
+        String(STATE.sync?.player?.id||'')===String(STATE.playerId||'')&&!!STATE.playerId;
+      if(!confirmed)return;
+      unlockSession();
+    }
     return baseRoute.apply(this,args);
   };
 

@@ -376,14 +376,23 @@
 
   async function enterRoomState(out,code,pseudo,host,scenarioId=null){
     if(!out?.player_token||!out?.player_id||(host&&!out?.host_token))throw new Error('invalid_room_confirmation');
+    try{stopRoomWatcher()}catch(error){console.warn('previous room watcher',error)}
     STORAGE.setItem('igr_v9_last_pseudo',pseudo);saveProfileData({pseudo});
     Object.assign(STATE,{view:'lobby',scenarioId:scenarioId||null,room:out.room_code||code,token:out.player_token,hostToken:host?out.host_token:null,playerId:out.player_id,playerPseudo:pseudo,role:'en_attente',tab:'card',sync:null,syncSig:''});
     saveSession();
     // Optional appearance uploads must never delay an authoritative lobby mount.
     startRoomWatcher();
+    // A confirmed room must never leave the player on the creation form.
+    pendingRoomSyncPanel();
+    const room=STATE.room,token=STATE.token;
     const fresh=await syncNow(true,true);
-    if(fresh?.room?.status==='lobby'&&!byId('app')?.querySelector('.lobby-v11'))renderLobby(fresh);
-    else if(!fresh)pendingRoomSyncPanel();
+    if(STATE.room!==room||STATE.token!==token||STATE.view!=='lobby')return;
+    // A renderer can fail after core sync stores a valid snapshot.
+    const snapshot=fresh||STATE.sync;
+    if(snapshot?.room?.status==='lobby'&&String(snapshot.room.code)===String(room)&&
+       String(snapshot.player?.id||'')===String(STATE.playerId)&&!byId('app')?.querySelector('.lobby-v11')){
+      try{renderLobby(snapshot)}catch(error){console.warn('lobby mount retry',error)}
+    }
     void pushProfileAvatar().catch(error=>console.warn('avatar upload',error));
     void pushProfileCosmetics().catch(error=>console.warn('profile cosmetics',error));
   }
