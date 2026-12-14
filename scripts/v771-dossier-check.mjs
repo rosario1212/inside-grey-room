@@ -11,7 +11,7 @@ const sql=await readFile(path.join(root,'supabase/migrations/20261117200729_igr_
 new Function(source);
 new Function(built);
 const html=await readFile(path.join(bundle,'index.html'),'utf8');
-assert(html.includes('common-dossier-v106.js?v=v771-common-dossier-public-progress-20261117'),'Old Dossier commun script may remain cached');
+assert(/common-dossier-v106\.js\?v=(?:v771-common-dossier-public-progress-20261117|v876-display-deduplication-20261214)/.test(html),'Old Dossier commun script may remain cached');
 
 for(const phrase of ['igr_v771_dossier_candidates','igr_v771_dossier_vote','disclosurePanel()','syncDisclosure()','PIÈCE COMMUNIQUÉE · À RECOUPER','BILAN PUBLIC DU CYCLE'])
   assert(source.includes(phrase)&&built.includes(phrase),'Missing v771 UI or bundle feature: '+phrase);
