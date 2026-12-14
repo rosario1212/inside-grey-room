@@ -350,3 +350,6 @@
 .local-mode-choice label{color:#e1e7ed;font-size:13px}
 .local-mode-choice select{min-width:0;width:100%;min-height:44px;border-radius:10px;padding:9px 12px;border:1px solid rgba(226,234,240,.25);background:#131a20;color:#edf2f5}
 .local-mode-choice small{font-size:11px;color:#aebac3;line-height:1.45}
+
+/* Online mode — fixed-size, theme-inheriting two-player glyph. */
+.dual-mode-card .dual-mode-icon>svg{display:block;width:23px;height:23px;flex:none;pointer-events:none}

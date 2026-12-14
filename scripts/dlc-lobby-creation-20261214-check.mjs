@@ -22,3 +22,27 @@ assert.match(o,/saveSession\(\);startRoomWatcher\(\)/);
 assert.doesNotMatch(section(o,'const baseCreateRoom=createRoom;','\n  joinRoom='),/await accessStatus/);
 assert.match(read('play-modes-v13-8.js'),/try\{await createRoom\(\)\}/);
 console.log('PASS DLC create: nine routes, licence denial, transport failure, duplicate taps; Omerta recovery and scenario scoping.');
+
+const ui=read('ui-polish-v12.js'),play=read('play-modes-v13-8.js');
+const lock=section(ui,'  let localNavigationLock=true;','\n  const baseShowIntro');
+const state={view:'create-confirm',room:'OLDXX',token:'old',playerId:'old-id',sync:{room:{code:'OLDXX'},player:{id:'old-id'}}};
+let routes=0;
+const win={routeFromServer:()=>++routes};
+const nav=new Function('window','STATE',lock+';return {lockLocal,unlockSession}')(win,state);
+win.routeFromServer();assert.equal(routes,0,'old snapshot cannot interrupt catalogue');
+state.view='lobby';state.room='NEWXX';state.token='new';state.playerId='new-id';
+win.routeFromServer();assert.equal(routes,0,'stale room must not unlock navigation');
+state.sync={room:{code:'NEWXX'},player:{id:'new-id'}};
+win.routeFromServer();assert.equal(routes,1,'confirmed DLC session must mount even when old wrapper was bypassed');
+nav.lockLocal();state.view='profile';win.routeFromServer();assert.equal(routes,1);
+assert.match(play,/dual-mode-icon" aria-hidden="true"><svg/);
+assert.doesNotMatch(play,/dual-mode-icon">⌁/);
+for(const [src,next] of [[d,'  async function createDlcRoom'],[o,'  const baseCreateRoom']]){
+ const entry=section(src,'  async function enterRoomState',next);
+ const S={view:'create-confirm',selectedScenario:'032'},order=[];
+ const enter=new Function('STATE','STORAGE','saveProfileData','stopRoomWatcher','saveSession','startRoomWatcher','pendingRoomSyncPanel','syncNow','byId','renderLobby','pushProfileAvatar','pushProfileCosmetics','console',entry+';return enterRoomState')(
+ S,{setItem(){}},()=>{},()=>order.push('stop'),()=>order.push('save'),()=>order.push('watch'),()=>order.push('pending'),async()=>{order.push('sync');S.sync={room:{code:'NEWXX',status:'lobby'},player:{id:'id'}};return null},()=>({querySelector:()=>null}),()=>order.push('mount'),async()=>{},async()=>{},{warn(){}});
+ await enter({room_code:'NEWXX',player_id:'id',player_token:'token',host_token:'host'},'NEWXX','QA',true,'032');
+ assert.deepEqual(order,src===d?['stop','save','pending','watch','sync','mount']:['stop','save','watch','pending','sync','mount']);
+}
+console.log('PASS DLC lobby navigation: authenticated unlock, stale snapshot isolation, confirmed room recovery and two-player icon.');
