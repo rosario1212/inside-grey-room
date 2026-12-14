@@ -54,10 +54,11 @@
         if(window.IGR_DLC_ACCESS){
           window.IGR_DLC_ACCESS.loaded=true;
           window.IGR_DLC_ACCESS.items=raw||{};
+          window.IGR_DLC_ACCESS.error=null;
         }
       }catch(error){
         console.warn('[premium sync] access status',error);
-        if(!state.status)state.status=normalize(null);
+        // Unknown is not locked. Keep previous confirmed status and retry.
       }
       return state.status;
     })();

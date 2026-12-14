@@ -575,50 +575,80 @@
     return /network|fetch|timeout|timed out|load failed|connection|502|503|504|gateway/i.test(String(error?.message || error || ''));
   }
 
+  // One launch belongs to one authenticated room. Never treat an absent
+  // snapshot or a late response from a previous room as a successful launch.
   startGame = async function(){
     if(launchBusy)return;
     if(!STATE.hostToken)return toast('Seul l’hôte peut lancer.');
+    if(ROLE.busy||window.IGR_ROLE_ACTION_V724?.isBusy?.())return toast('Un choix de rôle est en cours de confirmation.');
+    const room=STATE.room,token=STATE.token,hostToken=STATE.hostToken;
+    const sameRoom=()=>STATE.room===room&&STATE.token===token&&STATE.hostToken===hostToken;
+    const isCurrent=d=>sameRoom()&&String(d?.room?.code||'')===String(room);
+    const playing=d=>isCurrent(d)&&d.room.status==='playing';
+    const refresh=()=>syncNow(true,true).catch(()=>null);
+    if(!room||!token||STATE.view!=='lobby')return;
     launchBusy=true;launchButtonBusy(true);
     try{
-      await syncNow(true);
-      const d=STATE.sync;
-      if(!d)throw new Error('sync_unavailable');
-      const count=(d.players||[]).length,min=Number(d.room?.min_players||0),max=Number(d.room?.max_players||99);
+      const d=await refresh();
+      if(!sameRoom())return;
+      if(playing(d)){startRoomWatcher();return}
+      if(!isCurrent(d)||d.room.status!=='lobby')throw new Error('sync_unavailable');
+      const count=(d.players||[]).length,min=Number(d.room.min_players),max=Number(d.room.max_players);
+      if(!Number.isFinite(min)||!Number.isFinite(max))throw new Error('sync_unavailable');
       if(count<min){toast(`Encore ${min-count} joueur${min-count>1?'s':''} requis.`);return}
       if(count>max){toast('Trop de joueurs dans la cellule.');return}
-      const sid=String(d.room?.scenario_id||roomScenario());
+      const sid=String(d.room.scenario_id||roomScenario());
       const autoCount=(d.players||[]).filter(p=>!p.preferred_role).length;
       try{cancelBriefingVoice?.()}catch{};try{stopAmbient?.()}catch{}
       const name=isOmerta(sid)?'igr_omerta_start_game':'igr_v4_start_game';
       let result=null,lastError=null;
       for(let attempt=0;attempt<3;attempt++){
-        try{result=await rpc(name,{p_code:STATE.room,p_host_token:STATE.hostToken});lastError=null;break}
+        if(!sameRoom()||STATE.view!=='lobby')return;
+        try{result=await rpc(name,{p_code:room,p_host_token:hostToken});lastError=null;break}
         catch(error){
           lastError=error;
           if(/already started/i.test(String(error?.message||''))){lastError=null;break}
           if(!transient(error)||attempt===2)break;
           await new Promise(r=>setTimeout(r,180*(attempt+1)));
-          await syncNow(true);
-          if(STATE.sync?.room?.status!=='lobby'){lastError=null;break}
+          if(!sameRoom())return;
+          const fresh=await refresh();
+          if(!sameRoom())return;
+          if(playing(fresh)){lastError=null;break}
+          // Only retry a mutation when the authoritative server still says lobby.
+          if(!isCurrent(fresh)||fresh.room.status!=='lobby')break;
         }
       }
+      if(!sameRoom())return;
       if(lastError)throw lastError;
-      await syncNow(true);
-      if(STATE.sync?.room?.status==='lobby'){
+      let fresh=await refresh();
+      if(!sameRoom())return;
+      if(!playing(fresh)){
         await new Promise(r=>setTimeout(r,180));
-        await syncNow(true);
+        if(!sameRoom())return;
+        fresh=await refresh();
       }
+      if(!sameRoom())return;
+      if(!playing(fresh))throw new Error('launch_not_confirmed');
       startRoomWatcher();
-      if(STATE.sync?.room?.status==='lobby')throw new Error('launch_not_confirmed');
       const assigned=Number(result?.auto_assigned_roles??autoCount);
       if(assigned>0)toast(`${assigned} rôle${assigned>1?'s':''} attribué${assigned>1?'s':''} au hasard.`);
     }catch(error){
       console.error('start game v36',error);
-      await syncNow(true).catch?.(()=>{});
-      if(STATE.sync?.room?.status!=='lobby'){startRoomWatcher();return}
-      toast('Lancement non confirmé. Réessaie : aucun double lancement ne sera créé.');
+      if(!sameRoom())return;
+      const recovered=await refresh();
+      if(!sameRoom())return;
+      if(playing(recovered)){startRoomWatcher();return}
+      const detail=String(error?.message||'');
+      if(/chosen roles|role allocation|invalid role|role unavailable|role already taken|composition/i.test(detail))
+        toast('Lancement bloqué : un rôle réservé ne correspond plus à la composition. Retire ce choix puis réessaie.');
+      else if(/not enough players|too many players/i.test(detail))
+        toast('Lancement bloqué : vérifie le nombre de joueurs dans le salon.');
+      else if(/unavailable|not approved|not released|gated|release blocked|cannot be pinned/i.test(detail)&&detail!=='sync_unavailable')
+        toast('Ce dossier est temporairement indisponible au lancement.');
+      else toast('Lancement non confirmé. La cellule est conservée : vérifie la connexion et son état avant de réessayer.');
     }finally{
-      launchBusy=false;launchButtonBusy(false);
+      launchBusy=false;
+      if(sameRoom())launchButtonBusy(false);
     }
   };
 

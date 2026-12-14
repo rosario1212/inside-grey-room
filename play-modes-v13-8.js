@@ -120,8 +120,8 @@ function enhanceStandardConfirm(){
   $('.is-online',wrap)?.addEventListener('click',()=>baseRenderOnlineCreate());
   $('.is-local',wrap)?.addEventListener('click',()=>canResumeLocal?renderStandardLocal():renderStandardLocalSetup(sc.id));
 }
-function baseRenderOnlineCreate(){
-  try{createRoom()}catch(e){console.error(e);toastX('Impossible d’ouvrir la cellule.')}
+async function baseRenderOnlineCreate(){
+  try{await createRoom()}catch(e){console.error(e);toastX('Impossible d’ouvrir la cellule.')}
 }
 
 async function renderStandardLocalSetup(id){
