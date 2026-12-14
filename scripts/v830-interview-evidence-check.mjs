@@ -14,7 +14,7 @@ s.sync.room.scenario_id='001';s.sync.room.status='finished';assert.equal(api.sco
 const d={active:true,can_present:true,session_id:'123',available:[{id:'1'},{id:'2'},{id:'3'}],presented:[]};
 assert.ok(api.canSend(d,'1'));assert.equal(api.canSend(d,'4'),false);d.presented=[{id:'1'}];assert.equal(api.canSend(d,'1'),false);assert.ok(api.canSend(d,'2'));
 d.presented.push({id:'2'});assert.equal(api.canSend(d,'3'),false);d.presented=[];d.can_present=false;assert.equal(api.canSend(d,'1'),false);
-for(const page of ['index.html','en.html'])assert.match(await readFile(path.join(target,page),'utf8'),/interview-evidence-v830\.js\?v=(?:v830-interview-evidence-20261213|v874-live-information-20261214)/);
+for(const page of ['index.html','en.html'])assert.match(await readFile(path.join(target,page),'utf8'),/interview-evidence-v830\.js\?v=(?:v830-interview-evidence-20261213|v874-live-information-20261214|v876-display-deduplication-20261214)/);
 const sw=await readFile(path.join(target,'service-worker.js'),'utf8').catch(e=>e.code==='ENOENT'?null:Promise.reject(e));
-if(sw!==null)assert.match(sw,/\/interview-evidence-v830\.js\?v=(?:v830-interview-evidence-20261213|v874-live-information-20261214)/);
+if(sw!==null)assert.match(sw,/\/interview-evidence-v830\.js\?v=(?:v830-interview-evidence-20261213|v874-live-information-20261214|v876-display-deduplication-20261214)/);
 console.log('PASS interview evidence: scope, duplicate and quota guards, web/mobile bundle.');
