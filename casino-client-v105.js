@@ -18,7 +18,10 @@ const roleShort=id=>ROLE_SHORT[id]||'Participe aux décisions de la table.';
 const roleStars=id=>'★'.repeat(ROLE_ACTIVITY[id]||2)+'☆'.repeat(5-(ROLE_ACTIVITY[id]||2));
 const statuses={guest:'Invité',free:'Libre',interpellated:'Interpellé',detained:'Détenu',dead:'Décédé',deposed:'Déchu'};
 let credentials=null,state=null,tab='card',timer=null,busy=false,polling=null,generation=0,active=false,pending=null,problem='',syncedAt=0,joinDraft=null,advanceConfirm=false,entryMode='create',entryDrafts={create:{},join:{}};
-let connectionLost=false,clockTimer=null,noteDraft=null;
+let connectionLost=false,clockTimer=null,noteDraft=null,resuming=false;
+const current=()=>active&&!!document.getElementById(ROOT);
+function deactivate(){active=false;generation++;clearInterval(timer);clearInterval(clockTimer);timer=null;clockTimer=null;state=null;credentials=null;pending=null;busy=false;resuming=false;polling=null;noteDraft=null;}
+function setBusyUI(){const screen=document.getElementById(ROOT);if(!screen)return;screen.setAttribute('aria-busy','true');const field=screen.querySelector('.casino-content');if(field)field.disabled=true;for(const el of screen.querySelectorAll('[data-casino-command], [data-casino-action="switch"]'))el.disabled=true;}
 function updatePokerClock(){
  const clock=$('[data-casino-clock]');
  if(clock){const value=String(Math.max(0,Math.ceil((Number(clock.dataset.casinoClock)-Date.now())/1000)));if(clock.textContent!==value)clock.textContent=value}
@@ -42,11 +45,11 @@ async function request(body){
   if(!data?.roomId||!Number.isSafeInteger(data.revision)||!['lobby','playing','finished'].includes(data.status))throw Error('network_uncertain');return data;
  }finally{clearTimeout(deadline)}
 }
-function accept(data,epoch){if(!active||epoch!==generation)return;if(state&&data.roomId===state.roomId&&data.revision<state.revision)return;
+function accept(data,epoch,paint=true){if(!current()||epoch!==generation)return;if(state&&data.roomId===state.roomId&&data.revision<state.revision)return;
  const timedControls=['hostCanLocate','hostCanCloseDefence','hostCanCloseCourt'];
  const changed=!state||state.roomId!==data.roomId||state.revision!==data.revision||
    timedControls.some(key=>Boolean(state[key])!==Boolean(data[key]));
- state=data;syncedAt=Date.now();if(changed){advanceConfirm=false;render()}else connection();
+ state=data;syncedAt=Date.now();if(changed){advanceConfirm=false;if(paint)render()}else connection();
 }
 function connection(){
  const el=$('#'+ROOT+' [data-casino-connection]');
@@ -57,29 +60,44 @@ function connection(){
  const warning=state&&connectionLost?'Connexion interrompue · dernière situation connue. Reconnexion en cours…':'';
  if(el.textContent!==warning)el.textContent=warning;el.hidden=!warning;
 }
-async function sync(){
- if(!credentials||!active||busy)return;if(polling)return polling;
+async function sync(explicit=false){
+ if(!credentials||!current()||busy||(!state&&!explicit)||(!explicit&&pending))return;
+ if(polling)return polling;
+ const epoch=generation,identity=credentials;
+ polling=(async()=>{try{
+  const profile=identity.op==='create'?JSON.parse(localStorage.getItem('igr_social_identity_v1')||'null'):null;
+  const data=await request({...identity,op:identity.op==='create'?'create':identity.roomId?'sync':'join',...(profile?{profileId:profile.id,profileToken:profile.token}:{})});
+  if(epoch!==generation||!current()||busy||credentials!==identity)return;
+  connectionLost=false;credentials={roomId:data.roomId,sessionToken:identity.sessionToken};save();
+  if(!pending)problem='';accept(data,epoch);connection();
+ }catch(e){if(epoch===generation&&current()&&!busy&&credentials===identity){
+  connectionLost=true;if(!state||e.message==='session_not_authorized')problem=e.message==='session_not_authorized'?e.message:'network_uncertain';connection();
+ }}finally{if(epoch===generation)polling=null}})();return polling;
+}
+async function resume(identity){
+ if(!current()||state||busy||resuming||!identity)return;
+ resuming=true;credentials=identity;problem='';setBusyUI();
  const epoch=generation;
- polling=(async()=>{try{const data=await request({...credentials,op:credentials.op==='create'?'create':credentials.roomId?'sync':'join',...(credentials.op==='create'?{profileId:JSON.parse(localStorage.getItem('igr_social_identity_v1')||'null')?.id,profileToken:JSON.parse(localStorage.getItem('igr_social_identity_v1')||'null')?.token}:{})});if(epoch===generation){connectionLost=false;credentials={roomId:data.roomId,sessionToken:credentials.sessionToken};save()}accept(data,epoch);if(epoch===generation){if(!pending)problem='';connection()}}
- catch(e){if(epoch===generation){connectionLost=true;if(!state||e.message==='session_not_authorized')problem=e.message==='session_not_authorized'?e.message:'network_uncertain';connection()}}
- finally{if(epoch===generation)polling=null}})();return polling;
+ try{await sync(true)}finally{
+  if(epoch===generation&&current()){resuming=false;if(!state){credentials=null;render()}}
+ }
 }
 async function mutate(body,retry=false){
- if(busy)return;if(pending&&!retry)return;
+ if(!current()||busy||resuming)return;if(pending&&!retry)return;
  busy=true;problem='';const epoch=generation;
  const full=retry?pending:{...credentials,...body,expectedRevision:state?.revision,requestId:crypto.randomUUID()};pending=full;
  // Persist a newly issued recovery secret before sending it, including a join
  // whose response may be lost. No decisions or character state are stored here.
  if(full.op==='create'||full.op==='join'){credentials={roomId:full.roomId,inviteCode:full.inviteCode,sessionToken:full.sessionToken,name:full.name,requestId:full.requestId,op:full.op};try{localStorage.setItem(KEY+'_pending',JSON.stringify(credentials))}catch{}}
- render();
+ setBusyUI();
  try{
-  const data=await request(full);if(epoch!==generation)return;
-  connectionLost=false;credentials={roomId:data.roomId,sessionToken:full.sessionToken};save();pending=null;accept(data,epoch);
- }catch(e){if(epoch!==generation)return;
+  const data=await request(full);if(epoch!==generation||!current())return;
+  connectionLost=false;credentials={roomId:data.roomId,sessionToken:full.sessionToken};save();pending=null;accept(data,epoch,false);
+ }catch(e){if(epoch!==generation||!current())return;
   const uncertain=['TypeError','TimeoutError','AbortError'].includes(e.name)||['Failed to fetch','network_uncertain','casino_service_unavailable','storage_unavailable'].includes(e.message);
   problem=uncertain?'network_uncertain':e.message;
-  if(!uncertain){pending=null;if(full.op==='create'||full.op==='join'){try{localStorage.removeItem(KEY+'_pending')}catch{}credentials=load()}}
- }finally{if(epoch===generation){busy=false;render();if(problem==='revision_conflict')await sync()}}
+  if(!uncertain){pending=null;if(full.op==='create'||full.op==='join'){try{localStorage.removeItem(KEY+'_pending')}catch{}credentials=null}}
+ }finally{if(epoch===generation&&current()){busy=false;render();if(problem==='revision_conflict')await sync()}}
 }
 const button=(label,type,payload={},disabled=false)=>`<button type="button" class="casino-action" data-casino-command="${esc(type)}" data-payload="${esc(JSON.stringify(payload))}" ${disabled?'disabled':''}>${esc(label)}</button>`;
 const field=(label,name,type='text',extra='')=>`<label>${esc(label)}<input name="${esc(name)}" type="${type}" ${extra} data-casino-draft></label>`;
@@ -224,7 +242,7 @@ function victoryPanel(f){
 }
 function finale(){const f=state.finale;return section('Le dénouement',`${victoryPanel(f)}<p>${esc(({split:'Yonghe se scinde.',recognised_claim:'Une prétention rassemble soutiens et territoires.',dragon_retained:'Le Vieux Dragon se maintient.',collapse:'Aucune autorité durable ne s’impose.'})[f.political])}</p>${f.successor?`<p>Successeur reconnu : ${esc(name(f.successor))}</p>`:''}${f.personalOutcome?`<article><h3>Ton bilan personnel</h3>${f.personalOutcome.role?`<p>Fonction : ${esc(roles[f.personalOutcome.role]||f.personalOutcome.role)} · Renseignements examinés : ${f.personalOutcome.verifiedReports} · Relations documentées : ${f.personalOutcome.mappedRelations} · Auditions : ${f.personalOutcome.totalHearings} · Décisions : ${f.personalOutcome.rulings}</p>`:`<p>${f.personalOutcome.successor?'Tu es le successeur reconnu.':f.personalOutcome.claimant?'Tu as revendiqué le pouvoir sans être reconnu comme successeur.':'Tu n’as pas été reconnu comme successeur.'}</p><p>Position finale : ${esc(statuses[f.personalOutcome.status]||f.personalOutcome.status)} · Réputation ${f.personalOutcome.reputation} · Légitimité ${f.personalOutcome.legitimacy} · Influence ${f.personalOutcome.influence}</p><p>Alliés indépendants : ${f.personalOutcome.allies} · Territoires : ${f.personalOutcome.territories} · Jetons : ${f.personalOutcome.chips}${f.personalOutcome.dissident?' · Participant à une dissidence':''}</p>`}</article>`:''}${f.judicial.length?'':'<p>Aucune audience n’a été enregistrée : aucune conclusion pénale ne peut être affirmée.</p>'}${f.judicial.map(r=>`<p>${esc(name(r.subjectId))} · ${esc(({convict:'Condamné',acquit:'Acquitté',release:'Libéré',custody:'Détention provisoire'})[r.decision]||r.decision)} · ${esc(r.reasoning)}</p>`).join('')}${(f.organigram||[]).map(e=>`<p>${esc(name(e.subject))} → ${esc(e.relation)} → ${esc(name(e.target))} · ${e.corroborated?'confirmé':'non confirmé'}</p>`).join('')}`)}
 function render(){if(!active)return;const root=$('#app');if(!root)return;
- const scope=JSON.stringify([viewerKey(),state?.status,state?.chapter,state?.phase]);
+ const scope=JSON.stringify([viewerKey(),state?.status,state?.chapter,state?.phase,state?.status==='playing'?tab:!state?entryMode:null]);
  const previous=root.querySelector('#'+ROOT);
  const sameView=previous?.dataset.scope===scope;
  const formKey=e=>{
@@ -237,9 +255,8 @@ function render(){if(!active)return;const root=$('#app');if(!root)return;
  if(sameView)for(const e of $$(selector,previous))drafts.set(key(e),e.type==='checkbox'?e.checked:e.value);
  const pokerKey=JSON.stringify([viewerKey(),state?.poker?.id,state?.poker?.stage,state?.poker?.turn,state?.poker?.ownCards]);
  const discarded=sameView&&previous.dataset.hand===pokerKey?$$('input[name="discard"]:checked',previous).map(e=>e.value):[];
- const rosterWasOpen=!!root.querySelector('.casino-roster-disclosure[open]');
- const lobbyRoot=state?.status==='lobby'?root.querySelector('.casino-role-choice-zone'):null;
- const lobbyScroll=lobbyRoot?window.scrollY:null;
+ const openDetails=sameView?$('details',previous).map((e,i)=>e.open?i:-1).filter(i=>i>=0):[];
+ const lobbyScroll=sameView?window.scrollY:null;
  const focusedRole=document.activeElement?.closest?.('.casino-role-choice-card[data-role-id]');
  const previousRole=focusedRole?.dataset.roleId||null;
  const focus=document.activeElement,focused=focus?.name?{name:focus.name,form:focus.closest('form')?.dataset.casinoForm,start:focus.selectionStart,end:focus.selectionEnd}:null;
@@ -258,17 +275,7 @@ function render(){if(!active)return;const root=$('#app');if(!root)return;
  // Retain the shared app/topbar shell used by the campaign page. Rendering Casino
  // directly into #app made its header, content and safe-area jump on entry.
  root.innerHTML=typeof shell==='function'?shell(casinoMarkup,false):`<div class="app casino-shell-fallback">${casinoMarkup}</div>`;
- if(rosterWasOpen)root.querySelector('.casino-roster-disclosure')?.setAttribute('open','');
- if(lobbyScroll!==null){
-  const nextRole=previousRole&&Array.from(root.querySelectorAll('.casino-role-choice-card[data-role-id]')).find(b=>b.dataset.roleId===previousRole);
-  // During a tap, the v816 guard owns scroll. Otherwise retain the absolute
-  // pre-render viewport; never add a geometry delta from a resized card.
-  if(!window.IGR_ROLE_VIEWPORT_V816?.isActive?.()){
-   try{window.scrollTo({top:lobbyScroll,left:0,behavior:'instant'})}
-   catch(_){window.scrollTo(0,lobbyScroll)}
-  }
-  if(nextRole&&!nextRole.disabled)nextRole.focus({preventScroll:true});
- }
+ 
  const screen=root.querySelector('#'+ROOT);
  screen.dataset.scope=scope;screen.dataset.hand=pokerKey;
  for(const e of $$(selector,screen)){
@@ -283,9 +290,20 @@ function render(){if(!active)return;const root=$('#app');if(!root)return;
   if(field)field.value=noteDraft.value;
   if(noteDraft.value===state?.ownNote)noteDraft=null;
  }
- if(focused){const el=$$('[data-casino-draft]',root).find(e=>e.name===focused.name&&e.closest('form')?.dataset.casinoForm===focused.form);if(el){el.focus({preventScroll:true});if(el.setSelectionRange&&typeof focused.start==='number')try{el.setSelectionRange(focused.start,focused.end)}catch{}}}
+ if(sameView&&focused){const el=$$('[data-casino-draft]',root).find(e=>e.name===focused.name&&e.closest('form')?.dataset.casinoForm===focused.form);if(el){el.focus({preventScroll:true});if(el.setSelectionRange&&typeof focused.start==='number')try{el.setSelectionRange(focused.start,focused.end)}catch{}}}
  for(const f of root.querySelectorAll('form[data-casino-form="interpellation"],form[data-casino-form="map"],form[data-casino-form="hearing"]'))setupEvidenceForm(f);
  window.IGR_CASINO_IMMERSIVE?.decorate?.(screen,state,tab);
+ if(sameView)for(const [i,detail] of $('details',screen).entries())if(openDetails.includes(i))detail.open=true;
+ if(lobbyScroll!==null){
+  const nextRole=previousRole&&Array.from(root.querySelectorAll('.casino-role-choice-card[data-role-id]')).find(b=>b.dataset.roleId===previousRole);
+  // During a tap, the v816 guard owns scroll. Otherwise retain the absolute
+  // pre-render viewport; never add a geometry delta from a resized card.
+  if(!window.IGR_ROLE_VIEWPORT_V816?.isActive?.()){
+   try{window.scrollTo({top:lobbyScroll,left:0,behavior:'instant'})}
+   catch(_){window.scrollTo(0,lobbyScroll)}
+  }
+  if(nextRole&&!nextRole.disabled)nextRole.focus({preventScroll:true});
+ }
  window.IGR_CASINO_IMMERSIVE?.clock?.();
  connection();
 }
@@ -293,46 +311,23 @@ function scrollToCasinoTop(){
  // Set the final screen's scroll position before the browser paints it.
  try{window.scrollTo({top:0,left:0,behavior:'instant'})}catch{window.scrollTo(0,0)}
 }
-async function open(entry,trigger=null){
- active=true;
- const epoch=++generation;
- state=null;tab='card';busy=false;polling=null;advanceConfirm=false;
- entryMode=(entry?.mode==='join'||entry?.inviteCode)?'join':'create';
+function open(entry){
+ // Browsing never consumes an old credential or replays an unfinished create/join.
+ deactivate();
+ try{if(typeof pauseRoomSyncForNavigation==='function')pauseRoomSyncForNavigation()}catch{}
+ active=true;tab='card';advanceConfirm=false;entryMode=(entry?.mode==='join'||entry?.inviteCode)?'join':'create';
  entryDrafts={create:{},join:{}};joinDraft=entry?.fresh?entry:null;
- credentials=entry?.fresh?null:load();
- problem='';pending=null;syncedAt=0;
- clearInterval(timer);clearInterval(clockTimer);connectionLost=false;
- clockTimer=setInterval(()=>{updatePokerClock();window.IGR_CASINO_IMMERSIVE?.clock?.()},500);
- timer=setInterval(()=>{if(!document.hidden)sync()},1200);
- if(!credentials){
-  // No previous room: Create/Join is already the final destination.
-  render();
-  scrollToCasinoTop();
-  return;
- }
- // Resume an existing room without ever painting the Create/Join form first.
- // Keep the campaign where it is while server authority determines its stage.
- if(trigger?.isConnected){
-  trigger.disabled=true;
-  trigger.dataset.casinoOpening='1';
-  trigger.setAttribute('aria-busy','true');
- }
- try{
-  await sync();
-  if(epoch!==generation)return;
-  // If a saved session is invalid/offline, show a usable recovery screen
-  // instead of leaving the user indefinitely on a non-interactive campaign.
-  if(!state)render();
-  scrollToCasinoTop();
- }finally{
-  if(trigger?.isConnected){
-   trigger.disabled=false;
-   delete trigger.dataset.casinoOpening;
-   trigger.removeAttribute('aria-busy');
-  }
- }
+ problem='';syncedAt=0;connectionLost=false;
+ render();scrollToCasinoTop();
+ clockTimer=setInterval(()=>{if(current()&&state&&!document.hidden){updatePokerClock();window.IGR_CASINO_IMMERSIVE?.clock?.()}},500);
+ timer=setInterval(()=>{if(current()&&state&&!document.hidden)sync()},1200);
 }
-function close(){clearInterval(clockTimer);active=false;generation++;clearInterval(timer);timer=null;state=null;pending=null;busy=false;polling=null;window.IGR_CASINO_HERITAGE?.open()}
+function close(){deactivate();window.IGR_CASINO_HERITAGE?.open()}
+// Invalidate a request when shared-shell navigation bypasses Casino's own back button.
+function watchNavigation(){const root=document.getElementById('app');if(!root)return;
+ new MutationObserver(()=>{if(active&&!current())deactivate()}).observe(root,{childList:true,subtree:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watchNavigation,{once:true});else watchNavigation();
 function rootEntryDrafts(){
  for(const item of document.querySelectorAll('#'+ROOT+' .casino-entry-option [data-casino-draft]')){
   const kind=item.closest('form')?.dataset.casinoForm;
@@ -347,8 +342,9 @@ document.addEventListener('click',async event=>{
  }
  const el=event.target.closest?.('[data-casino-action],[data-casino-command],[data-casino-tab],[data-casino-live]');if(!el)return;
  event.preventDefault();event.stopImmediatePropagation();
- if(el.hasAttribute('data-casino-live'))return open(el.hasAttribute('data-casino-join')?{fresh:true,mode:'join',inviteCode:$('#joinCode')?.value.trim().toUpperCase()||'',name:$('#joinPseudo')?.value.trim()||''}:undefined,el);if(!active)return;
- if(el.dataset.casinoTab){tab=el.dataset.casinoTab;render();return}
+ if(el.hasAttribute('data-casino-live'))return open(el.hasAttribute('data-casino-join')?{fresh:true,mode:'join',inviteCode:$('#joinCode')?.value.trim().toUpperCase()||'',name:$('#joinPseudo')?.value.trim()||''}:undefined,el);if(!current())return;
+ if(resuming&&el.dataset.casinoAction!=='close')return;
+ if(el.dataset.casinoTab){if(tab!==el.dataset.casinoTab){tab=el.dataset.casinoTab;render()}return}
  if(el.dataset.casinoCommand){if(!busy&&!pending){
    if(['ADVANCE_PHASE','FINISH_CAMPAIGN'].includes(el.dataset.casinoCommand)&&!advanceConfirm){advanceConfirm=true;render();return}
    advanceConfirm=false;await mutate({op:'command',type:el.dataset.casinoCommand,payload:JSON.parse(el.dataset.payload||'{}')})
@@ -362,18 +358,18 @@ document.addEventListener('click',async event=>{
   return;
  }
  switch(el.dataset.casinoAction){
-  case 'close':close();break;case 'cancel-advance':advanceConfirm=false;render();break;case 'resume':credentials=load();await sync();break;case 'retry':await mutate({},true);break;
-  case 'switch':if(busy||pending)break;generation++;state=null;credentials=null;joinDraft=null;entryMode='create';entryDrafts={create:{},join:{}};problem='';tab='card';render();break;
+  case 'close':close();break;case 'cancel-advance':advanceConfirm=false;render();break;case 'resume':await resume(load());break;case 'retry':await mutate({},true);break;
+  case 'switch':if(busy||pending)break;open({fresh:true,mode:'create'});break;
   case 'select-role':if(!busy&&!pending){const selected=el.dataset.roleId;if(Object.hasOwn(roles,selected)&&state?.status==='lobby'&&state.members.find(m=>m.id===state.viewer)?.role!==selected)await mutate({op:'role',role:selected})}break;
    case 'ready':await mutate({op:'ready',ready:!state.members.find(m=>m.id===state.viewer).ready});break;
-  case 'start':await mutate({op:'start'});break;
+  case 'start':if(state?.status==='lobby'&&state.isHost&&!el.disabled)await mutate({op:'start'});break;
   case 'draw':await mutate({op:'command',type:'POKER_ACTION',payload:{action:'draw',discard:$$('input[name="discard"]:checked').map(e=>Number(e.value))}});break;
   case 'invite':{try{await navigator.clipboard.writeText(state.inviteCode);$('[data-casino-invite]').textContent='Code copié.'}catch{$('[data-casino-invite]').textContent=state.inviteCode}break}
   case 'copy':{const key=credentials.roomId+':'+credentials.sessionToken;try{await navigator.clipboard.writeText(key);$('[data-casino-key]').textContent='Clé copiée.'}catch{$('[data-casino-key]').textContent=key}break}
  }
 },true);
 document.addEventListener('submit',async event=>{
- const f=event.target.closest?.('[data-casino-form]');if(!f||!active)return;event.preventDefault();event.stopImmediatePropagation();if(busy||pending)return;
+ const f=event.target.closest?.('[data-casino-form]');if(!f||!current())return;event.preventDefault();event.stopImmediatePropagation();if(busy||pending||resuming)return;
  const data=new FormData(f),p=Object.fromEntries(data),kind=f.dataset.casinoForm;
  if(kind==='create'){
   let profile;try{profile=JSON.parse(localStorage.getItem('igr_social_identity_v1')||'null')}catch{}
@@ -383,7 +379,7 @@ document.addEventListener('submit',async event=>{
  if(kind==='join'){await mutate({op:'join',roomId:undefined,sessionToken:freshToken(),inviteCode:p.inviteCode.trim().toUpperCase(),name:p.name});return}
  if(kind==='recover'){
   const [roomId,sessionToken]=p.recovery.trim().split(':');if(!/^[0-9a-f-]{36}$/.test(roomId)||!/^[a-f0-9]{64}$/.test(sessionToken)){problem='Clé de reprise invalide.';render();return}
-  generation++;state=null;credentials={roomId,sessionToken};save();await sync();return;
+  await resume({roomId,sessionToken});return;
  }
  if(kind==='role'){await mutate({op:'role',role:p.role});return}
  const commands={'bureau-verdict':'BUREAU_VERDICT','review-intel':'REVIEW_INTEL',intel:'REPORT_INTEL',bet:'POKER_ACTION',slot:'SLOT_SPIN',agreement:'PROPOSE_AGREEMENT',loyalty:'PLEDGE_LOYALTY',split:'SPLIT_FACTION',wager:'PLEDGE_SUCCESSION',territory:'TRANSFER_TERRITORY',transfer:'TRANSFER_CHIPS',npc:'ASK_NPC',deduction:'AGENT_DECISION',interpellation:'REQUEST_INTERPELLATION',map:'MAP_RELATION',hearing:'OPEN_HEARING',note:'NOTE',message:'MESSAGE','bureau-message':'BUREAU_MESSAGE',defence:'DEFENCE',ruling:'RULING',detain:'DETAIN',corruption:'OFFER_CORRUPTION'};
