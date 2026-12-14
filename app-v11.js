@@ -1985,6 +1985,7 @@ function privateCardHtml(){
    '<p class="igr-private-player">'+h(roleInfo(pub).label||pub)+' · Ton personnage</p>'+
    '<p class="igr-private-hint">Tu connais les faits de ta carte, pas les secrets des autres. Tu peux choisir ce que tu racontes.</p></header>',
    personaIdentity?'<div class="role-summary igr-private-identity"><b>QUI TU ES</b><span>'+h(displayIdentity)+'</span></div>':'',
+   '<div class="role-summary igr-private-priority"><b>'+h(authoredObjective?'TON OBJECTIF':'COMMENT TU GAGNES')+'</b><span>'+h(goalAndDefence.objective)+'</span></div>',
    valueBlock(santoroMyCard?'TON RANG ET TA PLACE':'TON HISTOIRE',ownHistory),
    authoredStory,
    valueBlock('CE QUE TU AS FAIT',ownChronology),
@@ -1997,7 +1998,6 @@ function privateCardHtml(){
    authoredDialogue,
    goalAndDefence.defense
      ?'<div class="private-block igr82-defense"><h4>TA DÉFENSE</h4>'+igrV772DefenceBody(goalAndDefence.defense)+'</div>':'',
-   '<div class="role-summary igr-private-priority"><b>'+h(authoredObjective?'TON OBJECTIF':'COMMENT TU GAGNES')+'</b><span>'+h(goalAndDefence.objective)+'</span></div>',
    valueBlock('TES CLIENTS',ps.clients)
   ];
   if(ps.variant_card&&!isCartel030Authored){

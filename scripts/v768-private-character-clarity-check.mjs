@@ -60,6 +60,8 @@ for(let num=1;num<=34;num++){
  assert(html.includes('15 h 47')&&html.includes('Tu agis.'),id+' must retain the exact authored time and fact in separate timeline columns');
  assert((html.match(/<li>/g)||[]).length===3,id+' must separate the three numbered chronology entries');
  assert(html.includes('TON OBJECTIF')||html.includes('COMMENT TU GAGNES'),id+' must surface the role objective');
+ assert(html.indexOf('igr-private-priority')<html.indexOf('TON HISTOIRE'),id+' must show the objective before narrative detail');
+ assert((html.match(/igr-private-priority/g)||[]).length===1,id+' must show exactly one primary objective');
 }
 const special=card('021',{standalone:true,custom:{identity:'Personnage privé',objective:'Gagner sans dévoiler la vérité',what_you_know:'Fait privé',what_you_hide:'Élément confidentiel',your_chronology:'AVANT — observation\nPENDANT — décision\nAPRÈS — retour',conversation_hooks:['Confronter un échange']}});
 assert(special.includes('TON OBJECTIF')&&special.includes('Personnage privé'));
