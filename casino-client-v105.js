@@ -54,11 +54,11 @@ function accept(data,epoch,paint=true){if(!current()||epoch!==generation)return;
 function connection(){
  const el=$('#'+ROOT+' [data-casino-connection]');
  if(!el)return;
- el.dataset.revision=state?String(state.revision):'';
+ const revision=state?String(state.revision):'';if(el.dataset.revision!==revision)el.dataset.revision=revision;
  // The room-entry screen has no live connection: no misleading “Connexion…”.
  // During play, actionable errors already appear in the dedicated alert.
  const warning=state&&connectionLost?'Connexion interrompue · dernière situation connue. Reconnexion en cours…':'';
- if(el.textContent!==warning)el.textContent=warning;el.hidden=!warning;
+ if(el.textContent!==warning)el.textContent=warning;if(el.hidden!==!warning)el.hidden=!warning;
 }
 async function sync(explicit=false){
  if(!credentials||!current()||busy||(!state&&!explicit)||(!explicit&&pending))return;
@@ -79,7 +79,7 @@ async function resume(identity){
  resuming=true;credentials=identity;problem='';setBusyUI();
  const epoch=generation;
  try{await sync(true)}finally{
-  if(epoch===generation&&current()){resuming=false;if(!state){credentials=null;render()}}
+  if(epoch===generation&&current()){resuming=false;if(!state){credentials=null;render()}else scrollToCasinoTop()}
  }
 }
 async function mutate(body,retry=false){
@@ -255,7 +255,7 @@ function render(){if(!active)return;const root=$('#app');if(!root)return;
  if(sameView)for(const e of $$(selector,previous))drafts.set(key(e),e.type==='checkbox'?e.checked:e.value);
  const pokerKey=JSON.stringify([viewerKey(),state?.poker?.id,state?.poker?.stage,state?.poker?.turn,state?.poker?.ownCards]);
  const discarded=sameView&&previous.dataset.hand===pokerKey?$$('input[name="discard"]:checked',previous).map(e=>e.value):[];
- const openDetails=sameView?$('details',previous).map((e,i)=>e.open?i:-1).filter(i=>i>=0):[];
+ const openDetails=sameView?$$('details',previous).map((e,i)=>e.open?i:-1).filter(i=>i>=0):[];
  const lobbyScroll=sameView?window.scrollY:null;
  const focusedRole=document.activeElement?.closest?.('.casino-role-choice-card[data-role-id]');
  const previousRole=focusedRole?.dataset.roleId||null;
@@ -293,7 +293,7 @@ function render(){if(!active)return;const root=$('#app');if(!root)return;
  if(sameView&&focused){const el=$$('[data-casino-draft]',root).find(e=>e.name===focused.name&&e.closest('form')?.dataset.casinoForm===focused.form);if(el){el.focus({preventScroll:true});if(el.setSelectionRange&&typeof focused.start==='number')try{el.setSelectionRange(focused.start,focused.end)}catch{}}}
  for(const f of root.querySelectorAll('form[data-casino-form="interpellation"],form[data-casino-form="map"],form[data-casino-form="hearing"]'))setupEvidenceForm(f);
  window.IGR_CASINO_IMMERSIVE?.decorate?.(screen,state,tab);
- if(sameView)for(const [i,detail] of $('details',screen).entries())if(openDetails.includes(i))detail.open=true;
+ if(sameView)for(const [i,detail] of $$('details',screen).entries())if(openDetails.includes(i))detail.open=true;
  if(lobbyScroll!==null){
   const nextRole=previousRole&&Array.from(root.querySelectorAll('.casino-role-choice-card[data-role-id]')).find(b=>b.dataset.roleId===previousRole);
   // During a tap, the v816 guard owns scroll. Otherwise retain the absolute
