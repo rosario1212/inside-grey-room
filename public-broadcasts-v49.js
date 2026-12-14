@@ -19,7 +19,16 @@ let expertState=null,expertLoading=false,lastExpertPublicId=0;
 async function rpc49(name,args={}){if(typeof window.rpc!=='function')throw new Error(copy('Connexion indisponible.','Connection unavailable.'));return window.rpc(name,{p_code:code(),p_player_token:token(),...args})}
 
 function broadcastCard(e){const p=e?.payload||{};return `<article class="igr49-broadcast ${e?.event_type==='breaking_news'?'news':'expert'}"><div class="igr49-broadcast-head"><span>${esc(label(e))}</span><time>${esc(time(e?.created_at))}</time></div><h3>${esc(p.title||label(e))}</h3><p>${esc(p.text||p.summary||'')}</p>${p.author?`<small>${esc(copy('Publié par','Published by'))} ${esc(p.author)}</small>`:''}</article>`}
-function injectBroadcast(){document.getElementById('igr49PublicBroadcast')?.remove();const list=broadcasts();if(!list.length||!room()||['lobby','briefing'].includes(String(room().phase||'')))return;const host=document.querySelector('.phase-strip');if(!host)return;const e=document.createElement('div');e.id='igr49PublicBroadcast';e.className='igr49-public-live';const latest=list.at(-1);e.innerHTML=`<div class="igr49-live-kicker">${esc(copy('PUBLIC · VISIBLE PAR TOUS','PUBLIC · VISIBLE TO EVERYONE'))}</div>${broadcastCard(latest)}`;host.insertAdjacentElement('afterend',e)}
+function injectBroadcast(){
+ const previous=document.getElementById('igr49PublicBroadcast'),list=broadcasts(),host=document.querySelector('.phase-strip');
+ if(!list.length||!room()||!host||['lobby','briefing'].includes(String(room().phase||''))){previous?.remove();return}
+ const latest=list.at(-1),content=broadcastCard(latest),key=JSON.stringify([code(),room()?.state?.match_no,latest.id,content]);
+ // Never remove/reinsert the same publication during routine polling.
+ if(previous?.dataset.broadcastKey===key)return;
+ const e=document.createElement('div');e.id='igr49PublicBroadcast';e.className='igr49-public-live';e.dataset.broadcastKey=key;
+ e.innerHTML='<div class="igr49-live-kicker">'+esc(copy('PUBLIC · VISIBLE PAR TOUS','PUBLIC · VISIBLE TO EVERYONE'))+'</div>'+content;
+ if(previous)previous.replaceWith(e);else host.insertAdjacentElement('afterend',e);
+}
 
 function archiveHtml(){const list=broadcasts();if(!list.length)return'';return `<section class="igr49-archive"><div class="igr49-archive-head"><span>${esc(copy('PUBLICATIONS COMMUNES','SHARED PUBLICATIONS'))}</span><small>${list.length}</small></div>${list.map(broadcastCard).join('')}</section>`}
 function addSuspectArchive(html){if(role()!=='suspect'||S()?.tab!=='chronology'||!broadcasts().length)return html;const archive=archiveHtml();if(String(html).includes('igr49-archive'))return html;const marker='<div class="v42-private-note">';return String(html).includes(marker)?String(html).replace(marker,archive+marker):String(html)+archive}
