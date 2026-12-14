@@ -183,7 +183,7 @@ try{
  await recovered.page.locator('summary').click();await recovered.page.locator('[name=recovery]').fill(hostId.roomId+':'+hostId.sessionToken);await recovered.page.locator('[data-casino-form=recover] button').click();
  await recovered.page.locator('[data-casino-tab=network]').waitFor();await recovered.page.locator('[data-casino-tab=network]').click();
  assert((await recovered.page.locator('body').textContent()).includes(savedChips+' jetons'));
- await recovered.page.reload();await recovered.page.evaluate(()=>window.IGR_CASINO_CLIENT.open());await recovered.page.locator('[data-casino-tab=network]').waitFor();
+ await recovered.page.reload();await recovered.page.evaluate(()=>window.IGR_CASINO_CLIENT.open());await recovered.page.locator('[data-casino-action=resume]').click();await recovered.page.locator('[data-casino-tab=network]').waitFor();
  checks.push('Reprise avec la clé personnelle sur un autre appareil simulé, puis après fermeture de la page');
  // Background screen catches up as soon as it reconnects. Its own draft is
  // kept while a different participant makes a committed decision.
@@ -296,7 +296,7 @@ try{
  await interrupted.page.locator('[data-casino-form=create] button').click();await interrupted.page.locator('[data-casino-action=retry]').waitFor();
  const candidate=await interrupted.page.evaluate(()=>JSON.parse(localStorage.getItem('igr_casino_identity_v1_pending')));
  const committed=await storage.read(candidate.roomId);assert(committed);
- await interrupted.page.unroute('**/api/casino');await interrupted.page.reload();await interrupted.page.evaluate(()=>window.IGR_CASINO_CLIENT.open());
+ await interrupted.page.unroute('**/api/casino');await interrupted.page.reload();await interrupted.page.evaluate(()=>window.IGR_CASINO_CLIENT.open());await interrupted.page.locator('[data-casino-action=resume]').click();
  await interrupted.page.locator('.casino-roster-disclosure').waitFor();const recoveredCreation=await storageIdentity(interrupted.page);
  assert.equal(recoveredCreation.roomId,candidate.roomId);assert.equal((await storage.read(recoveredCreation.roomId)).state.members.length,1);
  const interruptedJoin=await context({width:820,height:1180});await interruptedJoin.page.evaluate(()=>window.IGR_CASINO_CLIENT.open({fresh:true,mode:'join'}));let droppedJoin=false;
@@ -307,7 +307,7 @@ try{
  await interruptedJoin.page.locator('[name=inviteCode]').fill(committed.inviteCode);
  await interruptedJoin.page.locator('[data-casino-form=join] [name=name]').fill('Reprise arrivée');await interruptedJoin.page.locator('[data-casino-form=join] button').click();
  await interruptedJoin.page.locator('[data-casino-action=retry]').waitFor();await interruptedJoin.page.unroute('**/api/casino');
- await interruptedJoin.page.reload();await interruptedJoin.page.evaluate(()=>window.IGR_CASINO_CLIENT.open());await interruptedJoin.page.locator('.casino-roster-disclosure').waitFor();
+ await interruptedJoin.page.reload();await interruptedJoin.page.evaluate(()=>window.IGR_CASINO_CLIENT.open());await interruptedJoin.page.locator('[data-casino-action=resume]').click();await interruptedJoin.page.locator('.casino-roster-disclosure').waitFor();
  assert.equal((await storage.read(recoveredCreation.roomId)).state.members.length,2);
  checks.push('Création et arrivée reprises après perte de leur première réponse et fermeture, sans nouvelle identité');
  assert.deepEqual(errors,[],'No browser runtime errors');
