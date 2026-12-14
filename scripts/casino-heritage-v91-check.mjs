@@ -6,7 +6,7 @@ const root=process.cwd(),dir=path.resolve(process.argv[2]||'dist');
 const j=await readFile(path.join(dir,'heritage-casino-v91.js'),'utf8');
 const c=await readFile(path.join(dir,'heritage-casino-v91.css'),'utf8');
 assert.match(j,/LES PORTES DE L’IMPÉRIAL/);assert.match(j,/LA CHUTE DE L’IMPÉRIAL/);assert.match(j,/LE DERNIER DRAGON/);
-assert.match(j,/launchReady:true/);assert.match(j,/data-casino-live>JOUER LA CAMPAGNE/);
+assert.match(j,/launchReady:true/);assert.match(j,/data-casino-live>ACCÉDER À LA CAMPAGNE/);
 assert.match(j,/data-casino-live data-casino-join="1"/,'Every Casino campaign button must expose the join route');assert.doesNotMatch(j,/LANCEMENT INDISPONIBLE|INTRIGUES EN VALIDATION/);
 assert.match(j,/data-casino-nav/);assert.match(j,/hplay-hub-grid/);
 assert.doesNotMatch(j,/18[,.]4|Sang du Dragon|Double Livre|Pacte Brisé|answerKey|CREATE\s+POLICY/);
@@ -41,6 +41,13 @@ for(const p of ['index.html','en.html']){
   assert(html.includes('casino-client-v105.js?v=105.13')&&html.includes('casino-client-v105.css?v=105.13'),'Updated Casino client version must load in '+p);
 }
 const clientSource=await readFile(path.join(dir,'casino-client-v105.js'),'utf8');
+assert.match(clientSource,/function open\(entry\)\{[\s\S]*?deactivate\(\);[\s\S]*?render\(\);scrollToCasinoTop\(\);/,'Opening must display entry before any request');
+const openSource=clientSource.slice(clientSource.indexOf('function open(entry)'),clientSource.indexOf('function close()'));
+assert.doesNotMatch(openSource,/credentials\s*=\s*load\(|sync\(true\)/,'Opening cannot consume saved credentials');
+assert.match(clientSource,/case 'resume':await resume\(load\(\)\)/,'Resuming must be explicit');
+assert.match(clientSource,/if\(active&&!current\(\)\)deactivate\(\)/,'Navigation invalidates pending Casino responses');
+assert.match(clientSource,/if\(epoch!==generation\|\|!current\(\)\|\|busy\|\|credentials!==identity\)return/,'Stale polling cannot replace a new screen or mutation');
+assert.match(clientSource,/const lobbyScroll=sameView\?window.scrollY:null/,'Preserve scroll on all same-screen updates');
 const clientCss=await readFile(path.join(dir,'casino-client-v105.css'),'utf8');
 assert(clientSource.includes('shell(casinoMarkup,false)'),'Opening Casino must retain the shared app shell');
 assert(clientSource.includes("behavior:'instant'"),'Opening Casino must reset the previous campaign scroll offset');
