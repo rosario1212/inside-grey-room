@@ -16,7 +16,7 @@
      const seconds=Math.max(0,Math.ceil((Number(display.dataset.casinoPhaseClock)-Date.now())/1000));
      const value=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
      if(display.textContent!==value)display.textContent=value;
-     display.dataset.complete=seconds===0?'true':'false';
+     const complete=seconds===0?'true':'false';if(display.dataset.complete!==complete)display.dataset.complete=complete;
    }
  }
  function decorate(screen,state,tab){
