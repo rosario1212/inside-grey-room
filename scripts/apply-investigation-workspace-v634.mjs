@@ -337,3 +337,19 @@ try{
  if(!sw.includes('/app-v11.js?v='+v875Version))sw=sw.replace('const SHELL=[',"const SHELL=[\n  '/app-v11.js?v="+v875Version+"',");
  await writeFile(filename,sw,'utf8');
 }catch(error){if(error?.code!=='ENOENT')throw error}
+
+
+// V876: final asset freshness for display deduplication and stable reading.
+const v876Version='v876-display-deduplication-20261214';
+const v876Assets=['common-dossier-v106.js','public-broadcasts-v49.js','interview-evidence-v830.js','psychological-noir-v841.js'];
+const v876Url=source=>source.replace(/(common-dossier-v106\.js|public-broadcasts-v49\.js|interview-evidence-v830\.js|psychological-noir-v841\.js)\?v=[A-Za-z0-9._-]+/g,(_,asset)=>asset+'?v='+v876Version);
+for(const page of ['index.html','en.html']){
+ const filename=path.join(target,page);
+ await writeFile(filename,v876Url(await readFile(filename,'utf8')),'utf8');
+}
+try{
+ const filename=path.join(target,'service-worker.js');
+ let sw=v876Url(await readFile(filename,'utf8'));
+ for(const asset of v876Assets)if(!sw.includes('/'+asset+'?v='+v876Version))sw=sw.replace('const SHELL=[',"const SHELL=[\n  '/"+asset+"?v="+v876Version+"',");
+ await writeFile(filename,sw,'utf8');
+}catch(error){if(error?.code!=='ENOENT')throw error}

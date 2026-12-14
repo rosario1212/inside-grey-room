@@ -145,6 +145,14 @@ function titleOf(block){
 function copyKey(block){
  const clone=block.cloneNode(true);
  for(const node of clone.querySelectorAll(titleNodes))if(kind(norm(node.textContent)))node.remove();
+ // A shortened lead followed by its own full text is one authored passage.
+ // Compare the full text, never merely the teaser or a similarity score.
+ for(const detail of clone.querySelectorAll('details.igr774-detail')){
+  const full=detail.querySelector('p'),lead=detail.previousElementSibling;
+  if(!full||!lead?.matches('p'))continue;
+  const prefix=norm(lead.textContent).replace(/…$|\.\.\.$/,'').trim();
+  if(prefix&&norm(full.textContent).startsWith(prefix)){lead.replaceWith(full.cloneNode(true));detail.remove()}
+ }
  for(const icon of clone.querySelectorAll('svg,[aria-hidden="true"]'))icon.remove();
  return norm(clone.textContent);
 }

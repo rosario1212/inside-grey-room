@@ -15,7 +15,7 @@ if(syntax.status!==0)throw new Error(`public-broadcasts-v49.js syntax error: ${s
 const js=await readFile(runtime,'utf8');
 const sql=await readFile(migration,'utf8');
 const md=await readFile(audit,'utf8');
-for(const marker of ['breaking_news','expert_public','Présenter publiquement','PUBLIC · VISIBLE PAR TOUS','igr_v49_publish_expert_result','igr_v49_expert_public_state','Chronologie'])if(!js.includes(marker))throw new Error(`v49 runtime marker missing: ${marker}`);
+for(const marker of ['breaking_news','expert_public','Présenter publiquement','Dernière publication · ','igr_v49_publish_expert_result','igr_v49_expert_public_state','Chronologie'])if(!js.includes(marker))throw new Error(`v49 runtime marker missing: ${marker}`);
 for(const marker of ["'breaking_news',\n    'public'","'expert_public',\n    'public'",'public_broadcast','igr_v49_publish_expert_result','igr_v49_expert_public_state'])if(!sql.includes(marker))throw new Error(`v49 SQL marker missing: ${marker}`);
 for(const marker of ['v49_public_broadcast_tests_ok','Breaking News','Expertise publique','Chronologie','Éléments d’enquête'])if(!md.includes(marker))throw new Error(`v49 audit marker missing: ${marker}`);
 for(const page of ['index.html','en.html']){

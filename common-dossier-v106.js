@@ -121,16 +121,41 @@ function expandableCopy(full,brief,kind='evidence'){
 
 let cache={key:'',data:null,last:0,busy:false,err:false};
 function key(){const d=game();return d?.room?.code&&S()?.token?d.room.code+':'+d.player.id+':'+String(d.room.state?.match_no||1):''}
+// V876: preserve open documents by authoritative event id, not list index.
+function updateDossierMarkup(root,html){
+ if(!root||root._igr876Markup===html)return;
+ const draft=typeof captureDrafts==='function'?captureDrafts():null;
+ const open=new Map();
+ const rows=root.querySelectorAll('[data-igr-event-id],[data-igr771-vote]');
+ for(const row of rows){
+  const id=row.dataset.igrEventId||row.dataset.igr771Vote;
+  const holder=row.matches('[data-igr771-vote]')?row.closest('.igr771-option'):row;
+  if(holder)open.set(String(id),[...holder.querySelectorAll('details')].map(x=>x.open));
+ }
+ root.innerHTML=html;root._igr876Markup=html;
+ const defaults=new Map([...root.querySelectorAll('details')].map(x=>[x,x.open]));
+ if(draft&&typeof restoreDrafts==='function')restoreDrafts(draft);
+ for(const row of root.querySelectorAll('[data-igr-event-id],[data-igr771-vote]')){
+  const states=open.get(String(row.dataset.igrEventId||row.dataset.igr771Vote));
+  const holder=row.matches('[data-igr771-vote]')?row.closest('.igr771-option'):row;
+  if(holder)[...holder.querySelectorAll('details')].forEach((x,i)=>{x.open=states&&i<states.length?states[i]:defaults.get(x)||false});
+ }
+ if(draft&&typeof restoreDrafts==='function'){
+  // Position after restoring event-specific open states, without a second field restore.
+  for(const p of draft.panels||[]){const el=document.querySelectorAll('#app '+p.selector)[p.index];if(el){el.scrollTop=p.top;el.scrollLeft=p.left}}
+  if(Number.isFinite(draft.scroll)&&Math.abs(window.scrollY-draft.scroll)>1)window.scrollTo({top:draft.scroll,left:0,behavior:'instant'});
+ }
+}
 function visibleTab(id){if(id==='chronology')return false;if(id==='investigation')return isInquiry();return true}
 function sanitizeTab(){const state=S();if(state&&!visibleTab(state.tab))state.tab='timeline'}
 async function syncPublic(force=false){
  const d=game(),k=key();if(!k||!d||d.room.status==='lobby')return;
  if(cache.key!==k)cache={key:k,data:null,last:0,busy:false,err:false};
  if(cache.busy||(!force&&Date.now()-cache.last<2600))return;
- cache.busy=true;cache.last=Date.now();
+ const requestCache=cache;cache.busy=true;cache.last=Date.now();
  try{
   const result=await rpc('igr_v106_common_dossier',{p_code:d.room.code,p_player_token:S().token});
-  if(k!==key())return;
+  if(k!==key()||cache!==requestCache)return;
   if(!result||result.room_code!==d.room.code||!Array.isArray(result.events))throw Error('Invalid public dossier response');
   const previous=cache.data;
   const changed=JSON.stringify(previous)!==JSON.stringify(result);
@@ -139,16 +164,18 @@ async function syncPublic(force=false){
   window.IGR_NOTIFICATIONS?.refreshBadges?.();
   if(changed&&S()?.view==='game'&&S()?.tab==='timeline'){
    const root=document.querySelector('#app .game-panel-v11');
-   if(root)root.innerHTML=publicHtml();
+   if(root)updateDossierMarkup(root,publicHtml());
   }
  }catch(error){if(k===key()){cache.err=true;console.warn('[IGR v106] public dossier unavailable',error?.message||error)}}
- finally{cache.busy=false}
+ finally{requestCache.busy=false}
 }
 /* The public RPC is the single source of truth for all dossier counters.
    Avoid repeating the opening context when it has already been printed as premise. */
 function publicEntries(data){
  const context=String(data?.context||'').trim().replace(/\s+/g,' ').normalize('NFKC').toLocaleLowerCase();
+ const seen=new Set();
  return (Array.isArray(data?.events)?data.events:[]).filter(e=>{
+   const id=e?.id==null?'':String(e.id);if(id&&seen.has(id))return false;if(id)seen.add(id);
    const normalized=String(e?.text||'').trim().replace(/\s+/g,' ').normalize('NFKC').toLocaleLowerCase();
    const title=String(e?.title||'').trim().toLocaleLowerCase();
    const sameOpening=e?.event_type==='context'&&((context&&normalized===context)||title==='contexte');
@@ -238,6 +265,7 @@ if(origCard){const wrapper=function(){
 /* v771: two distinct investigators must authorize a public release. */
 let disclosure={key:'',data:null,last:0,busy:false,error:false};
 function disclosureRows(){
+ if(disclosure.key!==key())return '<p class="igr771-status">'+esc(tr('Recherche des éléments autorisés…','Loading eligible findings…'))+'</p>';
  if(disclosure.error)return '<p class="igr771-status">'+esc(tr('Propositions indisponibles. Réessai automatique.','Proposals unavailable. Retrying.'))+'</p>';
  if(!disclosure.data)return '<p class="igr771-status">'+esc(tr('Recherche des éléments autorisés…','Loading eligible findings…'))+'</p>';
  const rows=(disclosure.data.candidates||[]).filter(x=>!x.published).slice(0,6);
@@ -256,25 +284,26 @@ function disclosurePanel(){
 }
 function renderDisclosure(){
  const el=document.querySelector('#app .igr771-options');
- if(el){const h=disclosureRows();if(el.innerHTML!==h)el.innerHTML=h}
+ if(el){const h=disclosureRows();updateDossierMarkup(el,h)}
 }
 async function syncDisclosure(force=false){
  const d=game(),k=key();
  if(!isInquiry()||!d||d.room.status!=='playing'||!k)return;
  if(disclosure.key!==k)disclosure={key:k,data:null,last:0,busy:false,error:false};
  if(disclosure.busy||(!force&&Date.now()-disclosure.last<8500))return;
- disclosure.busy=true;disclosure.last=Date.now();
+ const requestDisclosure=disclosure;disclosure.busy=true;disclosure.last=Date.now();
  try{
   const r=await rpc('igr_v771_dossier_candidates',{p_code:d.room.code,p_player_token:S().token});
-  if(k!==key())return;
+  if(k!==key()||disclosure!==requestDisclosure)return;
   if(!r||!Array.isArray(r.candidates))throw Error('Invalid disclosure response');
   disclosure.data=r;disclosure.error=false;renderDisclosure();
  }catch(err){if(k===key()){disclosure.error=true;renderDisclosure();console.warn('[IGR v771] candidates',err?.message||err)}}
- finally{disclosure.busy=false}
+ finally{requestDisclosure.busy=false}
 }
 window.igr771Vote=async function(id){
  const d=game(),k=key(),eventId=Number(id);
  if(!isInquiry()||!d||d.room.status!=='playing'||!Number.isSafeInteger(eventId)||eventId<1)return;
+ if(disclosure.key!==k)return;
  const c=(disclosure.data?.candidates||[]).find(x=>Number(x.id)===eventId);
  if(!c||c.published)return;
  const required=Number(c.required_votes)===1?1:2;
@@ -317,7 +346,12 @@ if(origRender){const wrapper=function(){
  sanitizeTab();const result=origRender.apply(this,arguments);
  try{
   const d=game(),main=document.querySelector('#app .game-v11'),tabs=main?.querySelector('.tabs-v11');
-  if(main&&tabs&&d?.room?.status==='playing'){
+  if(main&&tabs){
+   const actionNodes=[...main.querySelectorAll(':scope > .igr106-action-panel')],teaserNodes=[...main.querySelectorAll(':scope > .igr106-public-teaser')];
+   const priorAction=actionNodes.shift(),priorTeaser=teaserNodes.shift();
+   actionNodes.forEach(n=>n.remove());teaserNodes.forEach(n=>n.remove());
+   if(d?.room?.status!=='playing'){priorAction?.remove();priorTeaser?.remove()}
+   else{
    const aside=document.createElement('details');aside.className='igr106-action-panel';
    const phase=d.room.phase||'';
    const important=['interrogation','interrogation_select','provisional_lock','defense','locking','cycle_debrief','event_select'].includes(phase);
@@ -333,7 +367,17 @@ if(origRender){const wrapper=function(){
    }
    aside.appendChild(summary);
    const content=document.createElement('div');content.className='igr106-actions-inner';content.innerHTML=actionHtml();aside.appendChild(content);
-   tabs.before(aside);
+   const scope=typeof draftScope==='function'?draftScope():JSON.stringify([key(),phase,S()?.tab]);
+   const actionKey=JSON.stringify([scope,aside.innerHTML]);
+   aside.dataset.igr876Key=actionKey;
+   let anchor=tabs;
+   if(isInquiry())priorAction?.remove();
+   else if(priorAction?.dataset.igr876Key===actionKey)anchor=priorAction;
+   else{
+    if(priorAction){if(priorAction.dataset.igr876Scope===scope)aside.open=priorAction.open;priorAction.replaceWith(aside)}
+    else tabs.before(aside);
+    aside.dataset.igr876Scope=scope;anchor=aside;
+   }
    // Public information only: the private state is never used in this banner.
    if(S()?.tab!=='timeline'){
     const teaser=document.createElement('aside');
@@ -346,10 +390,14 @@ if(origRender){const wrapper=function(){
     const go=document.createElement('button');go.type='button';go.className='igr106-public-open';
     go.textContent=tr('Voir les faits partagés','See shared facts');
     go.addEventListener('click',()=>setTab('timeline'));
-    teaser.append(title,paragraph,go);aside.before(teaser);
+    teaser.append(title,paragraph,go);
+    const teaserKey=JSON.stringify([key(),d.room.scenario_id,concise]);
+    teaser.dataset.igr876Key=teaserKey;
+    if(priorTeaser?.dataset.igr876Key!==teaserKey){
+     if(priorTeaser)priorTeaser.replaceWith(teaser);else anchor.before(teaser);
+    }
+   }else priorTeaser?.remove();
    }
-   // The investigation workspace already provides the active actions. Do not duplicate them.
-   if(isInquiry())aside.remove();
   }
   if(S()?.tab==='timeline')void syncPublic();
   if(S()?.tab==='investigation'&&isInquiry())void syncDisclosure();
