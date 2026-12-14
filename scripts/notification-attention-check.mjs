@@ -74,6 +74,36 @@ export async function runNotificationChecks({page,read,check,css}){
    assert.equal(await enq.locator('.igr-notify-count').textContent(),'','A role switch clears the previous identity alerts');
    assert.equal(await enq.locator('.igr-event-alert').count(),0,'Queued banners cannot cross player identities');
   });
+  await check('v876-repeated-live-renders-and-document-disclosures',async()=>{
+   await page.setContent('<div id="app"><main class="game-v11"><div class="phase-strip"></div><div class="tabs-v11"></div><section class="game-panel-v11"></section></main></div>');
+   await page.addScriptTag({content:`
+     var STATE={view:'game',tab:'card',room:'QA',token:'test',sync:{room:{code:'QA',scenario_id:'001',status:'playing',phase:'interrogation',cycle:1,state:{match_no:1}},player:{id:'suspect',public_role:'suspect'},scenario:{context:'Contexte fictif'}}};
+     var publicEvents=[];var rpc=async()=>({room_code:'QA',context:'Contexte fictif',events:structuredClone(publicEvents)});
+     function renderGame(){};function renderGameTab(){return ''};function renderInvestigationTab(){return '<button>Action de test</button>'};function setTab(t){STATE.tab=t;renderGame()};function rolePhaseNotice(){return {text:'À toi de jouer'}};
+   `});
+   await page.addScriptTag({content:common});
+   const counts=await page.evaluate(()=>{
+    renderGame();const teaser=document.querySelector('.igr106-public-teaser'),action=document.querySelector('.igr106-action-panel');
+    action.open=false;
+    for(let i=0;i<12;i++)renderGame();
+    return {teasers:document.querySelectorAll('.igr106-public-teaser').length,actions:document.querySelectorAll('.igr106-action-panel').length,sameTeaser:teaser===document.querySelector('.igr106-public-teaser'),sameAction:action===document.querySelector('.igr106-action-panel'),closed:!action.open};
+   });
+   assert.deepEqual(counts,{teasers:1,actions:1,sameTeaser:true,sameAction:true,closed:true});
+   await page.evaluate(async()=>{
+    STATE.tab='timeline';renderGame();
+    publicEvents=[{id:40,event_type:'public_evidence',cycle:1,title:'Document initial',text:'Un texte de test détaillé. '.repeat(30)}];
+    await IGR_COMMON_DOSSIER_V106.syncPublic(true);
+   });
+   const old=page.locator('[data-igr-event-id="40"] details');await old.evaluate(el=>el.open=true);
+   await page.evaluate(async()=>{
+    publicEvents.push({id:41,event_type:'public_evidence',cycle:1,title:'Nouveau document',text:'Une deuxième pièce détaillée. '.repeat(30)},structuredClone(publicEvents[0]));
+    await IGR_COMMON_DOSSIER_V106.syncPublic(true);
+   });
+   assert.equal(await page.locator('[data-igr-event-id="40"]').count(),1);
+   assert.equal(await page.locator('[data-igr-event-id="40"] details').evaluate(el=>el.open),true);
+   assert.equal(await page.locator('[data-igr-event-id="41"] details').evaluate(el=>el.open),false);
+   assert.equal(await page.locator('.igr106-public-teaser').count(),0);
+  });
   await check('local-history-never-reveals-future-clues',async()=>{
    const start=modes.indexOf('function localFindingKind('),end=modes.indexOf('function renderLocalCycle(',start);assert(start>=0&&end>start);
    const history=modes.slice(start,end);await page.setContent('<main></main>');
