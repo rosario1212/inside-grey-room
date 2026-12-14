@@ -195,21 +195,32 @@
     catch(e){console.error(e);toast('Révocation impossible.')}
   };
 
-  async function enterRoomState(out,code,pseudo,isHost){
+  async function enterRoomState(out,code,pseudo,isHost,scenarioId=null){
+    if(!out?.player_token||!out?.player_id||(isHost&&!out?.host_token))throw new Error('invalid_room_confirmation');
     STORAGE.setItem('igr_v9_last_pseudo',pseudo);saveProfileData({pseudo});
-    Object.assign(STATE,{view:'lobby',room:out.room_code||code,token:out.player_token,hostToken:isHost?out.host_token:null,playerId:out.player_id,playerPseudo:pseudo,role:'en_attente',tab:'card',sync:null,syncSig:''});
-    saveSession();await pushProfileAvatar();await pushProfileCosmetics();await syncNow(true);startRoomWatcher();renderLobby();
+    Object.assign(STATE,{view:'lobby',scenarioId:scenarioId||null,room:out.room_code||code,token:out.player_token,hostToken:isHost?out.host_token:null,playerId:out.player_id,playerPseudo:pseudo,role:'en_attente',tab:'card',sync:null,syncSig:''});
+    saveSession();startRoomWatcher();
+    const fresh=await syncNow(true,true);
+    if(fresh?.room?.status==='lobby'&&!byId('app')?.querySelector('.lobby-v11'))renderLobby(fresh);
+    else if(!fresh)pendingRoomSyncPanel();
+    void pushProfileAvatar().catch(error=>console.warn('avatar upload',error));
+    void pushProfileCosmetics().catch(error=>console.warn('profile cosmetics',error));
   }
   const baseCreateRoom=createRoom;
+  let omertaCreateBusy=false;
   createRoom=async function(){
     if(!isOmerta(STATE.selectedScenario))return baseCreateRoom();
+    if(omertaCreateBusy||STATE.view!=='create-confirm')return;
+    const key=String(STATE.selectedScenario),active=()=>STATE.view==='create-confirm'&&String(STATE.selectedScenario)===key;
     primeNarrationFromGesture();wakeAudioFromGesture().catch?.(()=>{});
     const pseudo=(byId('createPseudo')?.value||'').trim();if(!pseudo)return toast('Entre ton pseudo.');
+    saveProfileData({pseudo});omertaCreateBusy=true;
     try{
-      const id=await ensureIdentity();const status=await accessStatus(true);if(!status.active){toast('Accès OMERTÀ requis.');return window.igrOmertaOpenAccess()}
-      let out=null,code=null;for(let attempt=0;attempt<5;attempt++){code=newCode();try{out=await rpc('igr_omerta_create_room',{p_code:code,p_scenario_id:STATE.selectedScenario,p_pseudo:pseudo,p_profile_id:id.id,p_profile_token:id.token});break}catch(e){if(e.code!=='23505'||attempt===4)throw e}}
-      await enterRoomState(out,code,pseudo,true);
-    }catch(e){console.error(e);toast(e.message==='profile_pseudo_required'?'Enregistre d’abord ton pseudo dans le profil.':'Création OMERTÀ impossible. Vérifie ton accès.')}
+      const id=await ensureIdentity();if(!active())return;
+      let out=null,code=null;for(let attempt=0;attempt<5;attempt++){if(!active())return;code=newCode();try{out=await rpc('igr_omerta_create_room',{p_code:code,p_scenario_id:key,p_pseudo:pseudo,p_profile_id:id.id,p_profile_token:id.token});break}catch(e){if(e.code!=='23505'||attempt===4)throw e}}
+      if(!active())return;
+      await enterRoomState(out,code,pseudo,true,key);
+    }catch(e){console.error(e);if(active()||STATE.view==='lobby')toast(/locked|access required|premium/i.test(String(e?.message||''))?'Accès OMERTÀ requis.':'Création OMERTÀ non confirmée. Vérifie ton profil ou ta connexion.')}finally{omertaCreateBusy=false}
   };
 
   joinRoom=async function(){

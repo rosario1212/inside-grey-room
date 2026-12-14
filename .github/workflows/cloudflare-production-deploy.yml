@@ -67,6 +67,7 @@ jobs:
           node scripts/v701-global-audit-check.mjs dist
           node scripts/cartel031-check.mjs dist
           node scripts/cartel-launch-integrity-20261214-check.mjs
+          node scripts/dlc-lobby-creation-20261214-check.mjs
           node scripts/v280-006-mountain-ui-release-check.mjs dist
           node scripts/v284-006-detailed-ui-check.mjs dist
           node scripts/v287-five-case-ui-release-check.mjs dist

@@ -10,7 +10,8 @@
   const REGIME_IDS=new Set(['032','033','034']);
   const PREMIUM_IDS=new Set(['026','027','028','029','030','031','032','033','034']);
   const DLC_IDS=new Set(['021','022','023','024','025','026','027','028','029','030','031','032','033','034']);
-  const DLC_ACCESS={loaded:false,items:{},loading:null};
+  const DLC_ACCESS={loaded:false,items:{},loading:null,error:null};
+  let dlcCreateBusy=false,selectionGeneration=0;
 
   // v752: catalogue-only public hooks, never replacing full dossier contexts.
   // v755: all 14 DLC previews share two severe, spoiler-safe sentences (60–67 FR characters).
@@ -134,7 +135,7 @@
   }
   async function dlcAccessStatus(force=false){
     if(DLC_ACCESS.loading)return DLC_ACCESS.loading;
-    if(DLC_ACCESS.loaded&&!force)return DLC_ACCESS;
+    if(DLC_ACCESS.loaded&&!DLC_ACCESS.error&&!force)return DLC_ACCESS;
     DLC_ACCESS.loading=(async()=>{
       let id=identity();
       if(!id?.id||!id?.token){
@@ -143,9 +144,9 @@
       if(!id?.id||!id?.token){DLC_ACCESS.loaded=true;DLC_ACCESS.items={};return DLC_ACCESS}
       try{
         const out=await rpc('igr_dlc_access_status',{p_profile_id:id.id,p_profile_token:id.token});
-        DLC_ACCESS.loaded=true;DLC_ACCESS.items=out||{};
+        DLC_ACCESS.loaded=true;DLC_ACCESS.items=out||{};DLC_ACCESS.error=null;
       }catch(error){
-        console.warn('DLC access',error);DLC_ACCESS.loaded=true;DLC_ACCESS.items={};
+        console.warn('DLC access',error);DLC_ACCESS.error=error; // Preserve last confirmed licence status.
       }
       return DLC_ACCESS;
     })();
@@ -373,13 +374,14 @@
   }
 
 
-  async function enterRoomState(out,code,pseudo,host){
+  async function enterRoomState(out,code,pseudo,host,scenarioId=null){
+    if(!out?.player_token||!out?.player_id||(host&&!out?.host_token))throw new Error('invalid_room_confirmation');
     STORAGE.setItem('igr_v9_last_pseudo',pseudo);saveProfileData({pseudo});
-    Object.assign(STATE,{view:'lobby',room:out.room_code||code,token:out.player_token,hostToken:host?out.host_token:null,playerId:out.player_id,playerPseudo:pseudo,role:'en_attente',tab:'card',sync:null,syncSig:''});
+    Object.assign(STATE,{view:'lobby',scenarioId:scenarioId||null,room:out.room_code||code,token:out.player_token,hostToken:host?out.host_token:null,playerId:out.player_id,playerPseudo:pseudo,role:'en_attente',tab:'card',sync:null,syncSig:''});
     saveSession();
     // Optional appearance uploads must never delay an authoritative lobby mount.
     startRoomWatcher();
-    const fresh=await syncNow(true);
+    const fresh=await syncNow(true,true);
     if(fresh?.room?.status==='lobby'&&!byId('app')?.querySelector('.lobby-v11'))renderLobby(fresh);
     else if(!fresh)pendingRoomSyncPanel();
     void pushProfileAvatar().catch(error=>console.warn('avatar upload',error));
@@ -387,26 +389,38 @@
   }
 
   async function createDlcRoom(){
+    if(dlcCreateBusy)return;
     primeNarrationFromGesture();wakeAudioFromGesture().catch?.(()=>{});
     const pseudo=(byId('createPseudo')?.value||'').trim();
     if(!pseudo)return toast('Entre ton pseudo.');
+    const key=String(STATE.selectedScenario||'');
+    if(!PREMIUM_IDS.has(key)||STATE.view!=='create-confirm')return;
     saveProfileData({pseudo});
-    const sc=scenario(STATE.selectedScenario),key=String(sc?.id||''),collection=collectionForScenario(key);
+    const active=()=>STATE.view==='create-confirm'&&String(STATE.selectedScenario)===key;
+    dlcCreateBusy=true;
     try{
       const id=await ensureIdentity();
-      await dlcAccessStatus(true);
-      if(!hasAccess(collection))return toast(`Ce profil ne détient pas le DLC ${collection==='terror'?'TERREUR':collection==='cartel'?'CARTEL':'LE RÉGIME'}.`);
+      if(!active())return;
+      // The creation RPC checks the actual entitlement atomically.
+      // Never block an authorized host on a redundant status request.
       let out=null,code=null;
       for(let attempt=0;attempt<5;attempt++){
+        if(!active())return;
         code=newCode();
         try{out=await rpc('igr_dlc_create_room',{p_code:code,p_scenario_id:key,p_pseudo:pseudo,p_profile_id:id.id,p_profile_token:id.token});break}
         catch(e){if(e.code!=='23505'||attempt===4)throw e}
       }
-      await enterRoomState(out,code,pseudo,true);
+      if(!active())return;
+      await enterRoomState(out,code,pseudo,true,key);
     }catch(e){
       console.error('DLC create',e);
-      toast(/dlc_locked/i.test(String(e?.message||''))?'Ce profil ne détient pas ce DLC.':'Création non confirmée. Vérifie ta connexion avant de réessayer.');
-    }
+      if(!active()&&STATE.view!=='lobby')return;
+      const detail=String(e?.message||'');
+      if(/dlc_locked/i.test(detail))toast('Ce profil ne détient pas ce DLC.');
+      else if(/unauthoriz|invalid.*(profile|token)|profile.*(invalid|not found)/i.test(detail))toast('Profil non reconnu. Vérifie ton accès DLC dans le profil.');
+      else if(/invalid scenario|invalid_dlc_scenario/i.test(detail))toast('Ce dossier est momentanément indisponible.');
+      else toast('Création non confirmée. Vérifie ta connexion avant de réessayer.');
+    }finally{dlcCreateBusy=false}
   }
 
   const baseCreateRoom=createRoom;
@@ -418,14 +432,16 @@
 
   const baseSelectScenario=selectScenario;
   selectScenario=async function(id){
-    const key=String(id||'');
+    const key=String(id||''),request=++selectionGeneration;
+    const initialView=STATE.view;
     // Clear the previous DLC theme before rendering the next scenario, preventing
     // a one-frame (or persistent) carry-over when leaving an OMERTÀ room.
     clearDlcVisualState(key);
     if(PREMIUM_IDS.has(key)){
       await dlcAccessStatus();
+      if(request!==selectionGeneration||STATE.view!==initialView)return;
       const collection=collectionForScenario(key);
-      if(!hasAccess(collection)){if(typeof toast==='function')toast('Ce profil ne détient pas ce DLC.');updateBodyTheme();return}
+      if(!hasAccess(collection)&&!DLC_ACCESS.error){if(typeof toast==='function')toast('Ce profil ne détient pas ce DLC.');updateBodyTheme();return}
     }
     const result=baseSelectScenario(id);
     queueMicrotask(updateBodyTheme);
