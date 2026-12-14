@@ -25,6 +25,12 @@ function scoped(){
  return k;
 }
 function card(p,history){const c=el('div',undefined,'private-block');c.style.margin='8px 0';if(history)c.append(el('small',tr('Cycle ','Cycle ')+p.cycle+' · '+p.target+' · '+p.ordinal+'/2'));c.append(el('strong',p.title),el('p',p.text));return c}
+function updateSelection(panel,select){
+ const preview=panel.querySelector('[data-igr876-preview]'),button=panel.querySelector('[data-igr876-submit]');
+ const piece=data?.available?.find(x=>x.id===select.value);
+ if(preview){preview.replaceChildren();if(piece)preview.append(card(piece,false))}
+ if(button)button.disabled=writing||!canSend(data,select.value);
+}
 function mount(){
  if(!scoped()||!data||(!data.active&&!data.history)||(data.history&&!data.presented.length)){document.getElementById(ID)?.remove();signature='';return}
  const host=document.querySelector('.phase-strip');if(!host)return;
@@ -43,11 +49,13 @@ function mount(){
    const select=el('select');select.id='igr830EvidenceSelect';const placeholder=el('option',tr('Sélectionner…','Select…'));placeholder.value='';select.append(placeholder);
    for(const p of data.available){const o=el('option',p.title);o.value=p.id;select.append(o)}
    if(!data.available.some(x=>x.id===selected))selected='';
-   select.value=selected;select.disabled=writing;select.onchange=()=>{selected=select.value;opened=true;signature='';mount()};
+   select.value=selected;select.disabled=writing;
    body.append(label,select);
-   const piece=data.available.find(x=>x.id===selected);if(piece)body.append(card(piece,false));
+   const preview=el('div');preview.dataset.igr876Preview='1';body.append(preview);
    const button=el('button',writing?tr('Envoi…','Sending…'):tr('Présenter officiellement','Present officially'),'btn primary');
-   button.type='button';button.disabled=writing||!canSend(data,selected);button.onclick=()=>{if(!writing&&canSend(data,selected))void request(selected)};body.append(button);
+   button.type='button';button.dataset.igr876Submit='1';button.onclick=()=>{if(!writing&&canSend(data,selected))void request(selected)};body.append(button);
+   updateSelection(panel,select);
+   select.onchange=()=>{selected=select.value;opened=true;updateSelection(panel,select);signature=JSON.stringify([key,data,selected,writing,opened,message])};
   }
  }
  if(message)body.append(el('p',message));
@@ -58,9 +66,8 @@ function mount(){
  if(priorPicker&&freshPicker&&priorPicker.innerHTML===freshPicker.innerHTML){
   const focused=document.activeElement===priorPicker;
   priorPicker.value=freshPicker.value;priorPicker.disabled=freshPicker.disabled;
-  priorPicker.onchange=freshPicker.onchange;
   // Handler must read the retained element, not the detached fresh picker.
-  priorPicker.onchange=()=>{selected=priorPicker.value;opened=true;signature='';mount()};
+  priorPicker.onchange=()=>{selected=priorPicker.value;opened=true;updateSelection(panel,priorPicker);signature=JSON.stringify([key,data,selected,writing,opened,message])};
   freshPicker.replaceWith(priorPicker);
   if(prev)prev.replaceWith(panel);else host.after(panel);
   if(focused&&!priorPicker.disabled)priorPicker.focus({preventScroll:true});
