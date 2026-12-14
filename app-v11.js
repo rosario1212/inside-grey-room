@@ -615,7 +615,7 @@ function sessionKey(){return'igr_v11_session'}
 function storeKey(){return`igr_v11_notes_${STATE.room}`}
 function readStore(){try{return JSON.parse(STORAGE.getItem(storeKey())||'null')||{cycle:1,events:[],notes:{},timerEndsAt:null,breaking:0}}catch{return{cycle:1,events:[],notes:{},timerEndsAt:null,breaking:0}}}
 function writeStore(x){STORAGE.setItem(storeKey(),JSON.stringify(x))}
-function saveSession(){if(!STATE.room||!STATE.token)return;STORAGE.setItem(sessionKey(),JSON.stringify({view:STATE.view,selectedScenario:STATE.selectedScenario,scenarioId:STATE.scenarioId,room:STATE.room,token:STATE.token,hostToken:STATE.hostToken,playerId:STATE.playerId,playerPseudo:STATE.playerPseudo,role:STATE.role,tab:STATE.tab}))}
+function saveSession(){if(!STATE.room||!STATE.token)return;const next=JSON.stringify({view:STATE.view,selectedScenario:STATE.selectedScenario,scenarioId:STATE.scenarioId,room:STATE.room,token:STATE.token,hostToken:STATE.hostToken,playerId:STATE.playerId,playerPseudo:STATE.playerPseudo,role:STATE.role,tab:STATE.tab});if(STORAGE.getItem(sessionKey())!==next)STORAGE.setItem(sessionKey(),next)}
 function clearSession(){STORAGE.removeItem(sessionKey())}
 function newCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let x='';for(let i=0;i<5;i++)x+=c[Math.floor(Math.random()*c.length)];return x}
 function headers(){return{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json'}}
@@ -2954,7 +2954,27 @@ function renderChannelTab(){
  return `<div class="channel-v11">${canInv?`<div class="channel-box"><div class="section-title"><h2>Canal Enquête 🔒</h2><span>200 caractères</span></div><div class="message-list">${renderMessages('investigation')}</div><div class="message-compose"><input id="invMsg" maxlength="200" placeholder="Observation courte"><button onclick="sendMessage('investigation')">Envoyer</button></div></div>`:''}<div class="channel-box"><div class="section-title"><h2>Messages privés</h2><span>${role==='journaliste'?'libres':'centrés sur l’Enquêteur'}</span></div>${targets.length?`<div class="field"><label for="privateTarget">Destinataire</label><select id="privateTarget">${targets.map(p=>`<option value="${p.id}">${h(p.pseudo)} · ${h(publicRoleLabel(p.public_role))}</option>`).join('')}</select></div><div class="message-list">${renderMessages('private')}</div><div class="message-compose"><input id="privateMsg" maxlength="200" placeholder="Message privé"><button onclick="sendMessage('private')">Envoyer</button></div>`:`<p>Aucun destinataire disponible.</p>`}</div></div>`;
 }
 function renderMessages(channel){return (STATE.sync.events||[]).filter(e=>e.event_type==='message'&&e.payload?.channel===channel).slice(-12).map(e=>`<div class="msg"><b>${h(e.payload?.author||'')}</b>${e.payload?.to?` → ${h(e.payload.to)}`:''}<span>${h(e.payload?.text||'')}</span></div>`).join('')||'<div class="empty-state">Aucun message.</div>'}
-async function sendMessage(channel){const input=byId(channel==='investigation'?'invMsg':'privateMsg'),text=(input?.value||'').trim();if(!text)return;const target=channel==='private'?byId('privateTarget')?.value:null;try{await rpc('igr_v4_send_message',{p_code:STATE.room,p_player_token:STATE.token,p_channel:channel,p_target:target||null,p_text:text});if(input)input.value='';await syncNow(true)}catch(e){console.error(e);const m=String(e?.message||'');toast(m.includes('blocked')?'Message bloqué par un réglage de sécurité.':m.includes('content')||m.includes('links')||m.includes('spam')?'Message refusé par le filtre de sécurité.':'Message non autorisé dans cette phase ou pour ce rôle.')}}
+const IGR875_MESSAGE_PENDING=new Map();
+async function sendMessage(channel){
+ const id=channel==='investigation'?'invMsg':'privateMsg',input=byId(id),raw=input?.value||'',text=raw.trim();
+ if(!text||!STATE.room||!STATE.token)return;
+ const room=STATE.room,token=STATE.token,target=channel==='private'?byId('privateTarget')?.value:null;
+ const key=JSON.stringify([room,token,channel]);
+ if(IGR875_MESSAGE_PENDING.has(key))return;
+ const ticket={};IGR875_MESSAGE_PENDING.set(key,ticket);
+ const same=()=>STATE.room===room&&STATE.token===token;
+ try{
+  await rpc('igr_v4_send_message',{p_code:room,p_player_token:token,p_channel:channel,p_target:target||null,p_text:text});
+  if(!same())return;
+  // A new draft typed while the previous request was in flight belongs to the player.
+  const current=byId(id);if(current&&current.value===raw)current.value='';
+  await syncNow(true);
+ }catch(e){
+  if(!same())return;
+  console.error(e);const m=String(e?.message||'');
+  toast(m.includes('blocked')?'Message bloqué par un réglage de sécurité.':m.includes('content')||m.includes('links')||m.includes('spam')?'Message refusé par le filtre de sécurité.':'Envoi non confirmé. Vérifie le canal avant de réessayer.');
+ }finally{if(IGR875_MESSAGE_PENDING.get(key)===ticket)IGR875_MESSAGE_PENDING.delete(key)}
+}
 function renderTimelineTab(){const role=STATE.sync?.player?.public_role||STATE.role;const events=(STATE.sync.events||[]).filter(e=>e.event_type!=='trame'||canInvestigationChannel(role));return `<div class="timeline timeline-v11">${events.slice().reverse().map(e=>`<div class="event ${e.event_type==='trame'?'trame':e.event_type==='breaking_news'?'news':e.event_type==='reveal'?'urgent':''}"><div class="event-head">${h(e.payload?.title||e.event_type)} · ${clock(e.created_at)}</div><div class="event-body">${h(e.payload?.text||e.payload?.summary||'')}</div></div>`).join('')||'<div class="empty-state">Le fil se remplira pendant la partie.</div>'}</div>`}
 function clock(iso){try{return new Date(iso).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}catch{return'--:--'}}
 
