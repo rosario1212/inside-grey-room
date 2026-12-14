@@ -157,6 +157,38 @@ export async function runFluidityChecks({page,css,app,read,check,report}){
     if(width===390)await page.screenshot({path:path.join(report,'game-navigation.png')});
   });
 
+  await check('v875-stable-live-render-and-message-patch',async()=>{
+    await page.setViewportSize({width:390,height:844});
+    await page.setContent('<div id="app"></div>');
+    await page.addScriptTag({content:`var STATE={view:'game',tab:'channel',sync:{room:{code:'QA',scenario_id:'001',cycle:1,phase:'interrogation',phase_started_at:'one',state:{match_no:1,current_target:'A'}},player:{id:'one',public_role:'enqueteur'}}};var byId=id=>document.getElementById(id);\n${app.slice(draftStart,draftEnd)}`});
+    const outcome=await page.evaluate(()=>{
+      const markup=(clock,message,option='A')=>'<main class="game-v11"><div class="phase-clock" id="phaseClock">'+clock+'</div><div class="channel-v11"><div class="message-list"><p>'+message+'</p></div><input id="draft"><select><option>'+option+'</option></select></div></main>';
+      const root=byId('app');root.innerHTML=markup('01:00','Premier');
+      const main=root.firstElementChild;main.dataset.igrViewScope=draftScope();main._igr875Markup=markup('01:00','Premier');
+      const input=byId('draft');input.value='Brouillon en cours';input.focus();input.setSelectionRange(2,5);
+      const extension=document.createElement('button');extension.id='extension-owned';main.append(extension);
+      const same=mountStableLiveMarkup('main.game-v11',markup('00:59','Premier'),true);
+      const changed=mountStableLiveMarkup('main.game-v11',markup('00:58','Second'),true);
+      const safeFallback=!mountStableLiveMarkup('main.game-v11',markup('00:57','Second','B'),true);
+      const retained=byId('draft')===input&&document.activeElement===input&&input.value==='Brouillon en cours'&&input.selectionStart===2&&input.selectionEnd===5&&byId('extension-owned')===extension;
+      STATE.sync.room.state.current_target='B';
+      const newTarget=!mountStableLiveMarkup('main.game-v11',markup('00:58','Second'),true);
+      return {same,changed,safeFallback,retained,newTarget,text:main.querySelector('.message-list').textContent};
+    });
+    assert.deepEqual(outcome,{same:true,changed:true,safeFallback:true,retained:true,newTarget:true,text:'Second'});
+  });
+  await check('v875-message-concurrency',async()=>{
+    const start=app.indexOf('const IGR875_MESSAGE_PENDING='),end=app.indexOf('function renderTimelineTab(',start);
+    assert(start>=0&&end>start);
+    let release,calls=0,syncs=0;const input={value:'Premier message'},STATE={room:'QA',token:'one'};
+    const scope={STATE,byId:id=>id==='invMsg'?input:null,rpc:()=>{calls++;return new Promise(resolve=>release=resolve)},syncNow:async()=>{syncs++},toast(){},console};
+    vm.createContext(scope);vm.runInContext(app.slice(start,end),scope);
+    const first=scope.sendMessage('investigation');await scope.sendMessage('investigation');assert.equal(calls,1);
+    input.value='Nouveau brouillon';release();await first;assert.equal(input.value,'Nouveau brouillon');assert.equal(syncs,1);
+    const second=scope.sendMessage('investigation');STATE.room='OTHER';STATE.token='two';release();await second;
+    assert.equal(input.value,'Nouveau brouillon');assert.equal(syncs,1,'Old-room responses must not modify the current session');
+  });
+
   await check('unchanged-sync-skips-draft-capture',async()=>{
     const start=app.indexOf('async function performSync('),end=app.indexOf('function routeFromServer(',start);
     assert(start>=0&&end>start);
