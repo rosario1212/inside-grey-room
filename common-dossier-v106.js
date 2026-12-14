@@ -133,16 +133,17 @@ function updateDossierMarkup(root,html){
   if(holder)open.set(String(id),[...holder.querySelectorAll('details')].map(x=>x.open));
  }
  root.innerHTML=html;root._igr876Markup=html;
+ const defaults=new Map([...root.querySelectorAll('details')].map(x=>[x,x.open]));
  if(draft&&typeof restoreDrafts==='function')restoreDrafts(draft);
  for(const row of root.querySelectorAll('[data-igr-event-id],[data-igr771-vote]')){
   const states=open.get(String(row.dataset.igrEventId||row.dataset.igr771Vote));
   const holder=row.matches('[data-igr771-vote]')?row.closest('.igr771-option'):row;
-  if(states&&holder)[...holder.querySelectorAll('details')].forEach((x,i)=>{if(i<states.length)x.open=states[i]});
+  if(holder)[...holder.querySelectorAll('details')].forEach((x,i)=>{x.open=states&&i<states.length?states[i]:defaults.get(x)||false});
  }
  if(draft&&typeof restoreDrafts==='function'){
   // Position after restoring event-specific open states, without a second field restore.
   for(const p of draft.panels||[]){const el=document.querySelectorAll('#app '+p.selector)[p.index];if(el){el.scrollTop=p.top;el.scrollLeft=p.left}}
-  if(Math.abs(window.scrollY-draft.scroll)>1)window.scrollTo({top:draft.scroll,left:0,behavior:'instant'});
+  if(Number.isFinite(draft.scroll)&&Math.abs(window.scrollY-draft.scroll)>1)window.scrollTo({top:draft.scroll,left:0,behavior:'instant'});
  }
 }
 function visibleTab(id){if(id==='chronology')return false;if(id==='investigation')return isInquiry();return true}
@@ -264,6 +265,7 @@ if(origCard){const wrapper=function(){
 /* v771: two distinct investigators must authorize a public release. */
 let disclosure={key:'',data:null,last:0,busy:false,error:false};
 function disclosureRows(){
+ if(disclosure.key!==key())return '<p class="igr771-status">'+esc(tr('Recherche des éléments autorisés…','Loading eligible findings…'))+'</p>';
  if(disclosure.error)return '<p class="igr771-status">'+esc(tr('Propositions indisponibles. Réessai automatique.','Proposals unavailable. Retrying.'))+'</p>';
  if(!disclosure.data)return '<p class="igr771-status">'+esc(tr('Recherche des éléments autorisés…','Loading eligible findings…'))+'</p>';
  const rows=(disclosure.data.candidates||[]).filter(x=>!x.published).slice(0,6);
@@ -301,6 +303,7 @@ async function syncDisclosure(force=false){
 window.igr771Vote=async function(id){
  const d=game(),k=key(),eventId=Number(id);
  if(!isInquiry()||!d||d.room.status!=='playing'||!Number.isSafeInteger(eventId)||eventId<1)return;
+ if(disclosure.key!==k)return;
  const c=(disclosure.data?.candidates||[]).find(x=>Number(x.id)===eventId);
  if(!c||c.published)return;
  const required=Number(c.required_votes)===1?1:2;
