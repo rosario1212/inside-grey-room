@@ -117,7 +117,31 @@
 
   if(typeof chooseRandomLobbyRole==='function'){
     chooseRandomLobbyRole=async function(){
-      const d=STATE?.sync;if(!d)return;
+      const d=STATE?.sync;if(!d||STATE.view!=='lobby'||d.room?.status!=='lobby')return;
+      // Cartel has a server-authoritative roster with player-count thresholds.
+      // Reserve a random role atomically, instead of drawing from a stale UI list.
+      if(['029','030','031'].includes(String(d.room.scenario_id))){
+        const room=STATE.room,token=STATE.token;
+        try{
+          const out=await rpc('igr_v4_choose_random_role',{p_code:room,p_player_token:token});
+          if(STATE.room!==room||STATE.token!==token||STATE.view!=='lobby')return;
+          const fresh=await syncNow(true,true);
+          if(STATE.room!==room||STATE.token!==token||STATE.view!=='lobby')return;
+          if(!fresh&&out?.ok&&out.role&&STATE.sync?.room?.code===room){
+            const meId=String(STATE.sync.player?.id||'');
+            for(const p of [STATE.sync.player,...(STATE.sync.players||[])]){
+              if(p&&String(p.id)===meId)p.preferred_role=out.role;
+            }
+            renderLobby(STATE.sync);
+          }
+        }catch(e){
+          if(STATE.room!==room||STATE.token!==token||STATE.view!=='lobby')return;
+          await syncNow(true,true).catch(()=>null);
+          if(STATE.room===room&&STATE.token===token&&STATE.view==='lobby')
+            toast('Tirage non confirmé : vérifie la connexion ou les rôles disponibles.');
+        }
+        return;
+      }
       const sc=scenario(d.room.scenario_id),count=d.players.length,current=myPreferredRole();
       const choices=roleChoiceSummary(sc,count,d.players);
       let available=choices.filter(x=>x.taken<x.cap||current===x.id).map(x=>x.id);
