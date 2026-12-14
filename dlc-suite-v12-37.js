@@ -380,11 +380,11 @@
     STORAGE.setItem('igr_v9_last_pseudo',pseudo);saveProfileData({pseudo});
     Object.assign(STATE,{view:'lobby',scenarioId:scenarioId||null,room:out.room_code||code,token:out.player_token,hostToken:host?out.host_token:null,playerId:out.player_id,playerPseudo:pseudo,role:'en_attente',tab:'card',sync:null,syncSig:''});
     saveSession();
-    // Optional appearance uploads must never delay an authoritative lobby mount.
-    startRoomWatcher();
     // A confirmed room must never leave the player on the creation form.
     pendingRoomSyncPanel();
     const room=STATE.room,token=STATE.token;
+    // Optional appearance uploads must never delay an authoritative lobby mount.
+    startRoomWatcher();
     const fresh=await syncNow(true,true);
     if(STATE.room!==room||STATE.token!==token||STATE.view!=='lobby')return;
     // A renderer can fail after core sync stores a valid snapshot.

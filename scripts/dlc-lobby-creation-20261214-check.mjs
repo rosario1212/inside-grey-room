@@ -43,6 +43,6 @@ for(const [src,next] of [[d,'  async function createDlcRoom'],[o,'  const baseCr
  const enter=new Function('STATE','STORAGE','saveProfileData','stopRoomWatcher','saveSession','startRoomWatcher','pendingRoomSyncPanel','syncNow','byId','renderLobby','pushProfileAvatar','pushProfileCosmetics','console',entry+';return enterRoomState')(
  S,{setItem(){}},()=>{},()=>order.push('stop'),()=>order.push('save'),()=>order.push('watch'),()=>order.push('pending'),async()=>{order.push('sync');S.sync={room:{code:'NEWXX',status:'lobby'},player:{id:'id'}};return null},()=>({querySelector:()=>null}),()=>order.push('mount'),async()=>{},async()=>{},{warn(){}});
  await enter({room_code:'NEWXX',player_id:'id',player_token:'token',host_token:'host'},'NEWXX','QA',true,'032');
- assert.deepEqual(order,['stop','save','watch','pending','sync','mount']);
+ assert.deepEqual(order,src===d?['stop','save','pending','watch','sync','mount']:['stop','save','watch','pending','sync','mount']);
 }
 console.log('PASS DLC lobby navigation: authenticated unlock, stale snapshot isolation, confirmed room recovery and two-player icon.');
