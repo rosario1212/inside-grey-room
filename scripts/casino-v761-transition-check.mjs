@@ -89,9 +89,9 @@ export async function runCasinoV761TransitionChecks({page,css,read,check}){
 
   });
  }
- // A saved room must NEVER show the creation form while the first
- // authoritative sync is still outstanding. Reproduce a slow response.
- await check('casino-v763-no-intermediate-form-on-resume',async()=>{
+ // A saved room must never resume until explicitly requested. The entry screen
+ // stays stable and disabled while the authoritative response is outstanding.
+ await check('casino-explicit-resume-no-unrequested-room',async()=>{
   await page.setViewportSize({width:393,height:852});
   // Storage is unavailable on an about:blank setContent document. Serve the
   // synthetic HTML from a routed HTTPS origin, exactly like the real PWA.
@@ -115,18 +115,22 @@ export async function runCasinoV761TransitionChecks({page,css,read,check}){
    window.IGR_CASINO_HERITAGE.open();
   });
   await page.locator('.casino-launch-button[data-casino-live]').click();
+  await page.waitForSelector('#casino-live-v105 .casino-entry-tabs');
+  await page.waitForTimeout(1400);
+  assert.equal(await page.evaluate(()=>window.__casinoFetchCalls),0,'Opening Casino never consumes saved credentials');
+  await page.locator('[data-casino-action=resume]').click();
   await page.waitForFunction(()=>typeof window.__casinoDeliver==='function');
   await page.waitForTimeout(750);
   const before=await page.evaluate(()=>({
    campaign:document.querySelectorAll('.casino-page[data-casino-page="campaign"]').length,
    live:document.querySelectorAll('#casino-live-v105').length,
    unwanted:document.querySelectorAll('.casino-entry-options,.casino-entry-tabs').length,
-   busy:document.querySelector('.casino-launch-button')?.getAttribute('aria-busy'),
-   disabled:document.querySelector('.casino-launch-button')?.disabled
+   busy:document.querySelector('#casino-live-v105')?.getAttribute('aria-busy'),
+   disabled:document.querySelector('.casino-content')?.disabled
   }));
-  assert.equal(before.campaign,1,'Keep the original campaign while resuming the saved room');
-  assert.equal(before.live,0,'No Casino lobby or temporary room form before server confirmation');
-  assert.equal(before.unwanted,0,'Never flash the Create/Join screen during resume');
+  assert.equal(before.campaign,0,'Campaign already gave way to the deliberate entry screen');
+  assert.equal(before.live,1,'Keep one stable screen until server confirmation');
+  assert.equal(before.unwanted,2,'Entry form and tabs stay in place while resuming');
   assert.equal(before.busy,'true','A discreet busy signal remains on the clicked button');
   assert(before.disabled,'Repeated clicks cannot create duplicate opens');
   await page.evaluate(()=>{
@@ -162,6 +166,8 @@ export async function runCasinoV761TransitionChecks({page,css,read,check}){
   });
   await page.locator('.casino-launch-button[data-casino-live]').click();
   await page.waitForSelector('#casino-live-v105 .casino-entry-tabs');
+  await page.locator('[data-casino-action=resume]').click();
+  await page.waitForSelector('#casino-live-v105 .casino-error');
   assert.equal(await page.locator('#casino-live-v105 .casino-error').count(),1,
    'Failed room verification should visibly offer recovery, not trap the user');
   await page.evaluate(()=>{
@@ -174,5 +180,5 @@ export async function runCasinoV761TransitionChecks({page,css,read,check}){
  });
 
  console.log('PASS CASINO v762: actual campaign Create/Join clicks, compact form, no connection noise and aligned frame');
- console.log('PASS CASINO v763: saved room opens atomically without a temporary form, including slow sync and failure fallback');
+ console.log('PASS Casino: explicit recovery only, stable entry, slow sync and failure fallback');
 }

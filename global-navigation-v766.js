@@ -60,7 +60,7 @@ function routeChanged(){
  const restoringScenarios=next==='scenarios:list'&&(old.startsWith('scenarios:dossier:')||old==='base:lobby'||old.startsWith('local:'));
  // Switching between tabs inside a live game is not page navigation.
  // Forcing scrollTo(0) here made every tap jump vertically on iPhone.
- const switchingGameTab=old.startsWith('base:game:')&&next.startsWith('base:game:');
+ const switchingGameTab=(old.startsWith('base:game:')&&next.startsWith('base:game:'))||(old.startsWith('casino:play:')&&next.startsWith('casino:play:'));
  if(!restoringScenarios&&!switchingGameTab)noSmoothTop();
  if(old!=='join'&&next==='join')returnRoute=old;
  if(old==='join'&&next!=='join')returnRoute='';
