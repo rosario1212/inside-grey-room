@@ -90,9 +90,9 @@ export async function runNotificationChecks({page,read,check,css}){
    });
    assert.deepEqual(counts,{teasers:1,actions:1,sameTeaser:true,sameAction:true,closed:true});
    await page.evaluate(async()=>{
-    STATE.tab='timeline';renderGame();
+    STATE.tab='timeline';
     publicEvents=[{id:40,event_type:'public_evidence',cycle:1,title:'Document initial',text:'Un texte de test détaillé. '.repeat(30)}];
-    await IGR_COMMON_DOSSIER_V106.syncPublic(true);
+    await IGR_COMMON_DOSSIER_V106.syncPublic(true);renderGame();
    });
    const old=page.locator('[data-igr-event-id="40"] details');await old.evaluate(el=>el.open=true);
    await page.evaluate(async()=>{
