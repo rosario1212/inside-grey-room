@@ -615,7 +615,7 @@ function sessionKey(){return'igr_v11_session'}
 function storeKey(){return`igr_v11_notes_${STATE.room}`}
 function readStore(){try{return JSON.parse(STORAGE.getItem(storeKey())||'null')||{cycle:1,events:[],notes:{},timerEndsAt:null,breaking:0}}catch{return{cycle:1,events:[],notes:{},timerEndsAt:null,breaking:0}}}
 function writeStore(x){STORAGE.setItem(storeKey(),JSON.stringify(x))}
-function saveSession(){if(!STATE.room||!STATE.token)return;STORAGE.setItem(sessionKey(),JSON.stringify({view:STATE.view,selectedScenario:STATE.selectedScenario,scenarioId:STATE.scenarioId,room:STATE.room,token:STATE.token,hostToken:STATE.hostToken,playerId:STATE.playerId,playerPseudo:STATE.playerPseudo,role:STATE.role,tab:STATE.tab}))}
+function saveSession(){if(!STATE.room||!STATE.token)return;const next=JSON.stringify({view:STATE.view,selectedScenario:STATE.selectedScenario,scenarioId:STATE.scenarioId,room:STATE.room,token:STATE.token,hostToken:STATE.hostToken,playerId:STATE.playerId,playerPseudo:STATE.playerPseudo,role:STATE.role,tab:STATE.tab});if(STORAGE.getItem(sessionKey())!==next)STORAGE.setItem(sessionKey(),next)}
 function clearSession(){STORAGE.removeItem(sessionKey())}
 function newCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let x='';for(let i=0;i<5;i++)x+=c[Math.floor(Math.random()*c.length)];return x}
 function headers(){return{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json'}}
@@ -625,7 +625,7 @@ async function rpc(name,payload){
   const r=await fetch(`${API}/rpc/${name}`,{method:'POST',headers:headers(),body:JSON.stringify(payload),signal:ctl.signal});
   if(!r.ok){const body=await r.json().catch(()=>({}));const e=new Error(body.message||`Erreur ${r.status}`);e.code=body.code;e.status=r.status;throw e}
   const data=await r.json();
-  if((name==='igr_v4_sync'||name==='igr_omerta_standalone_safe_sync')&&data.server_now)STATE.serverOffset=Date.parse(data.server_now)-(started+Date.now())/2;
+  if((name==='igr_v4_sync'||name==='igr_omerta_standalone_safe_sync')&&data.server_now&&payload.p_code===STATE.room&&payload.p_player_token===STATE.token)STATE.serverOffset=Date.parse(data.server_now)-(started+Date.now())/2;
   return data;
  }finally{clearTimeout(timer)}
 }
@@ -1117,7 +1117,7 @@ function syncSignature(d){
  // scenario/role data even when event counts and the last event ID stay equal.
  return JSON.stringify([d.room,d.player,d.players,d.events,d.my_actions,d.pending_requests,d.scenario,d.suspects]);
 }
-function draftScope(){return [STATE.sync?.room?.code,STATE.sync?.room?.state?.match_no,STATE.sync?.player?.id,STATE.view,STATE.tab,STATE.sync?.room?.phase].join(':')}
+function draftScope(){const r=STATE.sync?.room,p=STATE.sync?.player;return JSON.stringify([r?.code,r?.scenario_id,r?.state?.match_no,p?.id,p?.public_role,STATE.view,STATE.tab,r?.cycle,r?.phase,r?.phase_started_at,r?.state?.current_target])}
 // V873: remember disclosure state and the actual iOS reading surface, not just window.scrollY.
 function liveDisclosureEntries(root){
  const counts=new Map();
@@ -1141,7 +1141,7 @@ function restoreDrafts(draft){
  const disclosures=new Map((draft.disclosures||[]).map(d=>[d.key,d.open]));
  for(const {el,key} of liveDisclosureEntries(root))if(disclosures.has(key)&&el.open!==disclosures.get(key))el.open=disclosures.get(key);
  for(const f of draft.fields){const el=byId(f.id);if(el){if(el.tagName!=='SELECT'||[...el.options].some(option=>option.value===f.value))el.value=f.value;el.checked=f.checked}}
- const el=byId(draft.focus);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(draft.start,draft.end)}catch{}}
+ const el=byId(draft.focus);if(el){if(document.activeElement!==el)el.focus({preventScroll:true});try{if(el.selectionStart!==draft.start||el.selectionEnd!==draft.end)el.setSelectionRange(draft.start,draft.end)}catch{}}
  // Role updates preserve the mobile viewport, avoiding a redundant scroll.
  if(!(draft.lobbyNode?.isConnected&&draft.lobbyNode===byId('app').querySelector('.lobby-v11'))){
  if(Number.isFinite(draft.scroll)&&Math.abs(window.scrollY-draft.scroll)>1){
@@ -1159,6 +1159,31 @@ function finishSameLiveScreen(selector,draft){
  const main=byId('app').querySelector(selector);
  if(main)main.dataset.igrViewScope=draftScope();
  if(draft)restoreDrafts(draft);
+}
+// V875: identical canonical content retains actual DOM nodes, including
+// extension-owned controls, keyboard focus, video surfaces and disclosure state.
+// For the communications view, update only the authorized message lists if
+// everything else (destinations, permissions, controls, phase) is unchanged.
+function mountStableLiveMarkup(selector,markup,allowMessages=false){
+ const root=byId('app'),main=root.querySelector(selector),scope=draftScope();
+ if(main?.dataset.igrViewScope!==scope||typeof main._igr875Markup!=='string')return false;
+ const normalize=html=>html.replace(/(<div class="phase-clock" id="phaseClock">)[^<]*(<\/div>)/g,'$1$2');
+ const before=normalize(main._igr875Markup),after=normalize(markup);
+ if(before===after){main._igr875Markup=markup;return true}
+ if(!allowMessages)return false;
+ const make=html=>{const t=document.createElement('template');t.innerHTML=html;return t.content};
+ const old=make(before),fresh=make(after);
+ const oldLists=[...old.querySelectorAll('.channel-v11 .message-list')],newLists=[...fresh.querySelectorAll('.channel-v11 .message-list')];
+ const liveLists=[...main.querySelectorAll('.channel-v11 .message-list')];
+ if(!oldLists.length||oldLists.length!==newLists.length||oldLists.length!==liveLists.length)return false;
+ const next=newLists.map(n=>n.innerHTML),prior=oldLists.map(n=>n.innerHTML);
+ for(const n of [...oldLists,...newLists])n.replaceChildren();
+ const serialize=fragment=>{const t=document.createElement('template');t.content.append(fragment);return t.innerHTML};
+ if(serialize(old)!==serialize(fresh))return false;
+ for(let i=0;i<next.length;i++)if(next[i]!==prior[i]){
+  const el=liveLists[i],top=el.scrollTop;el.innerHTML=next[i];el.scrollTop=top;
+ }
+ main._igr875Markup=markup;return true;
 }
 function connectionStatus(failed){
  let el=byId('connectionStatus');
@@ -1221,6 +1246,7 @@ async function performSync(force=false){
     d.player.spy_stage_status=null; // Fail closed; a stale browser cannot authorize an action.
    }
   }
+  if(STATE.room!==room||STATE.token!==token)return null;
   STATE.syncFailures=0;
   STATE.lastSyncFailure=null;
   connectionStatus(false);
@@ -1998,8 +2024,11 @@ function renderRole(){
  const d=STATE.sync;if(!d)return;
  const liveDraft=captureSameLiveScreen('.role-card-v11');
  const me=(d.players||[]).find(x=>x.id===d.player.id),ready=!!me?.ready;
- byId('app').innerHTML=shell(`<main class="page"><section class="role-card role-card-v11">${privateCardHtml()}${ready?`<div class="waiting-pulse">Carte validée. En attente des autres joueurs…</div>`:`<button class="btn primary block" onclick="ackRole()">J’ai compris · verrouiller ma carte</button>`}</section>${liveSessionControls()}</main>`);
- mountLiveSessionControls();
+ const markup=`<main class="page"><section class="role-card role-card-v11">${privateCardHtml()}${ready?`<div class="waiting-pulse">Carte validée. En attente des autres joueurs…</div>`:`<button class="btn primary block" onclick="ackRole()">J’ai compris · verrouiller ma carte</button>`}</section>${liveSessionControls()}</main>`;
+ if(!mountStableLiveMarkup('.role-card-v11',markup)){
+  byId('app').innerHTML=shell(markup);mountLiveSessionControls();
+  const main=byId('app').querySelector('.role-card-v11');if(main)main._igr875Markup=markup;
+ }
  if(SOUND.enabled)ensureAmbient(currentScenario().sound);
  finishSameLiveScreen('.role-card-v11',liveDraft);
 }
@@ -2175,8 +2204,11 @@ function gameTabs(){const role=STATE.sync?.player?.public_role||STATE.role;retur
 function renderGame(){
  const d=STATE.sync;if(!d)return;const liveDraft=captureSameLiveScreen('main.game-v11');const sc=scenario(d.room.scenario_id),role=d.player.public_role||STATE.role;
  document.documentElement.classList.remove('home-locked');document.body.classList.remove('home-locked');
- byId('app').innerHTML=shell(`<main class="page game-v11"><div class="page-head game-head-v11"><div><div class="kicker">Dossier ${h(sc.id)} · ${d.room.cycle?`cycle ${d.room.cycle}/3`:'préparation'}</div><h1>${h(sc.title)}</h1><div class="game-player-ident">${avatarHtml(d.player.id,d.player.pseudo,'avatar-game')}<div class="game-ident-text"><div class="role-chip">${h(displayRole(role,d.player.pseudo))}</div></div></div></div></div><div class="phase-strip"><div><small>PHASE</small><strong>${h(phaseLabel(d.room.phase))}</strong>${(d.pending_requests||[]).length?'<small class="igr-pending-request-status" role="status">Demande du Procureur · à traiter dans Actions</small>':''}</div><div class="server-authority">MJ AUTOMATIQUE</div><div class="phase-timer-box"><div class="phase-clock" id="phaseClock">${fmtSeconds(phaseSeconds())}</div><div class="phase-host-actions">${phaseTimerControl()}<button type="button" class="phase-exit-btn" onclick="confirmLeaveGame(event)" aria-label="Quitter la partie">✕ Quitter</button></div></div></div><div class="tabs tabs-v11">${gameTabs().map(x=>`<button class="tab ${STATE.tab===x.id?'active':''}" data-view="${h(x.id)}" onclick="setTab('${x.id}')">${h(x.label)}</button>`).join('')}</div><section class="panel game-panel-v11">${renderGameTab()}</section>${liveSessionControls()}</main>`);
- mountLiveSessionControls();
+ const markup=`<main class="page game-v11"><div class="page-head game-head-v11"><div><div class="kicker">Dossier ${h(sc.id)} · ${d.room.cycle?`cycle ${d.room.cycle}/3`:'préparation'}</div><h1>${h(sc.title)}</h1><div class="game-player-ident">${avatarHtml(d.player.id,d.player.pseudo,'avatar-game')}<div class="game-ident-text"><div class="role-chip">${h(displayRole(role,d.player.pseudo))}</div></div></div></div></div><div class="phase-strip"><div><small>PHASE</small><strong>${h(phaseLabel(d.room.phase))}</strong>${(d.pending_requests||[]).length?'<small class="igr-pending-request-status" role="status">Demande du Procureur · à traiter dans Actions</small>':''}</div><div class="server-authority">MJ AUTOMATIQUE</div><div class="phase-timer-box"><div class="phase-clock" id="phaseClock">${fmtSeconds(phaseSeconds())}</div><div class="phase-host-actions">${phaseTimerControl()}<button type="button" class="phase-exit-btn" onclick="confirmLeaveGame(event)" aria-label="Quitter la partie">✕ Quitter</button></div></div></div><div class="tabs tabs-v11">${gameTabs().map(x=>`<button class="tab ${STATE.tab===x.id?'active':''}" data-view="${h(x.id)}" onclick="setTab('${x.id}')">${h(x.label)}</button>`).join('')}</div><section class="panel game-panel-v11">${renderGameTab()}</section>${liveSessionControls()}</main>`;
+ if(!mountStableLiveMarkup('main.game-v11',markup,STATE.tab==='channel')){
+  byId('app').innerHTML=shell(markup);mountLiveSessionControls();
+  const main=byId('app').querySelector('main.game-v11');if(main)main._igr875Markup=markup;
+ }
  if(SOUND.enabled)ensureAmbient(sc.sound);updatePhaseClock();
  finishSameLiveScreen('main.game-v11',liveDraft);
 }
@@ -2922,7 +2954,27 @@ function renderChannelTab(){
  return `<div class="channel-v11">${canInv?`<div class="channel-box"><div class="section-title"><h2>Canal Enquête 🔒</h2><span>200 caractères</span></div><div class="message-list">${renderMessages('investigation')}</div><div class="message-compose"><input id="invMsg" maxlength="200" placeholder="Observation courte"><button onclick="sendMessage('investigation')">Envoyer</button></div></div>`:''}<div class="channel-box"><div class="section-title"><h2>Messages privés</h2><span>${role==='journaliste'?'libres':'centrés sur l’Enquêteur'}</span></div>${targets.length?`<div class="field"><label for="privateTarget">Destinataire</label><select id="privateTarget">${targets.map(p=>`<option value="${p.id}">${h(p.pseudo)} · ${h(publicRoleLabel(p.public_role))}</option>`).join('')}</select></div><div class="message-list">${renderMessages('private')}</div><div class="message-compose"><input id="privateMsg" maxlength="200" placeholder="Message privé"><button onclick="sendMessage('private')">Envoyer</button></div>`:`<p>Aucun destinataire disponible.</p>`}</div></div>`;
 }
 function renderMessages(channel){return (STATE.sync.events||[]).filter(e=>e.event_type==='message'&&e.payload?.channel===channel).slice(-12).map(e=>`<div class="msg"><b>${h(e.payload?.author||'')}</b>${e.payload?.to?` → ${h(e.payload.to)}`:''}<span>${h(e.payload?.text||'')}</span></div>`).join('')||'<div class="empty-state">Aucun message.</div>'}
-async function sendMessage(channel){const input=byId(channel==='investigation'?'invMsg':'privateMsg'),text=(input?.value||'').trim();if(!text)return;const target=channel==='private'?byId('privateTarget')?.value:null;try{await rpc('igr_v4_send_message',{p_code:STATE.room,p_player_token:STATE.token,p_channel:channel,p_target:target||null,p_text:text});if(input)input.value='';await syncNow(true)}catch(e){console.error(e);const m=String(e?.message||'');toast(m.includes('blocked')?'Message bloqué par un réglage de sécurité.':m.includes('content')||m.includes('links')||m.includes('spam')?'Message refusé par le filtre de sécurité.':'Message non autorisé dans cette phase ou pour ce rôle.')}}
+const IGR875_MESSAGE_PENDING=new Map();
+async function sendMessage(channel){
+ const id=channel==='investigation'?'invMsg':'privateMsg',input=byId(id),raw=input?.value||'',text=raw.trim();
+ if(!text||!STATE.room||!STATE.token)return;
+ const room=STATE.room,token=STATE.token,target=channel==='private'?byId('privateTarget')?.value:null;
+ const key=JSON.stringify([room,token,channel]);
+ if(IGR875_MESSAGE_PENDING.has(key))return;
+ const ticket={};IGR875_MESSAGE_PENDING.set(key,ticket);
+ const same=()=>STATE.room===room&&STATE.token===token;
+ try{
+  await rpc('igr_v4_send_message',{p_code:room,p_player_token:token,p_channel:channel,p_target:target||null,p_text:text});
+  if(!same())return;
+  // A new draft typed while the previous request was in flight belongs to the player.
+  const current=byId(id);if(current&&current.value===raw)current.value='';
+  await syncNow(true);
+ }catch(e){
+  if(!same())return;
+  console.error(e);const m=String(e?.message||'');
+  toast(m.includes('blocked')?'Message bloqué par un réglage de sécurité.':m.includes('content')||m.includes('links')||m.includes('spam')?'Message refusé par le filtre de sécurité.':'Envoi non confirmé. Vérifie le canal avant de réessayer.');
+ }finally{if(IGR875_MESSAGE_PENDING.get(key)===ticket)IGR875_MESSAGE_PENDING.delete(key)}
+}
 function renderTimelineTab(){const role=STATE.sync?.player?.public_role||STATE.role;const events=(STATE.sync.events||[]).filter(e=>e.event_type!=='trame'||canInvestigationChannel(role));return `<div class="timeline timeline-v11">${events.slice().reverse().map(e=>`<div class="event ${e.event_type==='trame'?'trame':e.event_type==='breaking_news'?'news':e.event_type==='reveal'?'urgent':''}"><div class="event-head">${h(e.payload?.title||e.event_type)} · ${clock(e.created_at)}</div><div class="event-body">${h(e.payload?.text||e.payload?.summary||'')}</div></div>`).join('')||'<div class="empty-state">Le fil se remplira pendant la partie.</div>'}</div>`}
 function clock(iso){try{return new Date(iso).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}catch{return'--:--'}}
 

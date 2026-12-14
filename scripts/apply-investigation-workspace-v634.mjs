@@ -322,3 +322,18 @@ try{
  }
  await writeFile(filename,sw,'utf8');
 }catch(error){if(error?.code!=='ENOENT')throw error}
+
+
+// V875: final app asset version; both language shells and the installed PWA.
+const v875Version='v875-live-stability-20261214';
+const v875Url=source=>source.replace(/app-v11\.js\?v=[A-Za-z0-9._-]+/g,'app-v11.js?v='+v875Version);
+for(const page of ['index.html','en.html']){
+ const filename=path.join(target,page);
+ await writeFile(filename,v875Url(await readFile(filename,'utf8')),'utf8');
+}
+try{
+ const filename=path.join(target,'service-worker.js');
+ let sw=v875Url(await readFile(filename,'utf8'));
+ if(!sw.includes('/app-v11.js?v='+v875Version))sw=sw.replace('const SHELL=[',"const SHELL=[\n  '/app-v11.js?v="+v875Version+"',");
+ await writeFile(filename,sw,'utf8');
+}catch(error){if(error?.code!=='ENOENT')throw error}
