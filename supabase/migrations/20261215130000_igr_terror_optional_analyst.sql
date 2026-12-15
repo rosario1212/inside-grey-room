@@ -28,6 +28,24 @@ BEGIN
  replacement:=$new$('temoin'),('don'),('bras_droit'),('officier_liaison')) as q(role)$new$;
  IF position(anchor IN fn)=0 THEN RAISE EXCEPTION 'random role anchor changed'; END IF;
  EXECUTE replace(fn,anchor,replacement);
+ -- Dossier 027: keep the two axes distinct even with only one investigator.
+ SELECT pg_get_functiondef('public.igr_v33_terror_rate(text,uuid,text,text)'::regprocedure) INTO fn;
+ anchor:=$old$if p.public_role<>'analyste' then raise exception 'analyste only'; end if;$old$;
+ replacement:=$new$if p.public_role<>'analyste' AND NOT (p.public_role='enqueteur' AND NOT EXISTS (SELECT 1 FROM public.igr_v4_players x WHERE x.room_code=r.code AND x.public_role='analyste')) then raise exception 'assessment role only'; end if;$new$;
+ IF position(anchor IN fn)=0 THEN RAISE EXCEPTION 'terror sincerity anchor changed'; END IF;
+ fn:=replace(fn,anchor,replacement);
+ anchor:=$old$actor_label:='L’Analyste';$old$;
+ replacement:=$new$actor_label:=CASE WHEN p.public_role='enqueteur' THEN 'L’Enquêteur' ELSE 'L’Analyste' END;$new$;
+ IF position(anchor IN fn)=0 THEN RAISE EXCEPTION 'terror assessment label anchor changed'; END IF;
+ EXECUTE replace(fn,anchor,replacement);
+
+ -- The current UI grants this abstract recommendation to the Investigator.
+ -- Preserve any historical inspector permissions in already-started rooms.
+ SELECT pg_get_functiondef('public.igr_v33_terror_decide_027(text,uuid,text)'::regprocedure) INTO fn;
+ anchor:=$old$p.public_role<>'inspecteur' or r.phase<>'locking'$old$;
+ replacement:=$new$p.public_role NOT IN ('inspecteur','enqueteur') or r.phase<>'locking'$new$;
+ IF position(anchor IN fn)=0 THEN RAISE EXCEPTION 'terror recommendation anchor changed'; END IF;
+ EXECUTE replace(fn,anchor,replacement);
 END $patch$;
 
 DO $verify$
