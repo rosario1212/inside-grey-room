@@ -118,12 +118,12 @@ function roleAgencyHtml(global=false){
  ];
  if(!global&&['026','027','028'].includes(String(room()?.scenario_id||''))){
    cards.splice(2,4,
-     ruleCard(copy('TERREUR : six rôles uniquement','TERROR: six roles only'),
-       copy('Une partie TERREUR réunit <b>un Enquêteur, un Analyste, un Officier et trois suspects</b>. L’Inspecteur, l’Expert et le Procureur ne sont pas attribués. Les découvertes de terrain et les renseignements scénarisés restent accessibles dans l’enquête.',
-            'A TERROR game has <b>one Investigator, one Analyst, one Officer and three suspects</b>. The Inspector, Expert and Prosecutor are not assigned. Scripted field findings and intelligence remain available through the investigation.'),'TERREUR'),
+     ruleCard(copy('TERREUR : cinq ou six joueurs','TERROR: five or six players'),
+       copy('Une partie TERREUR réunit <b>un Enquêteur, un Officier et trois suspects</b>. À six joueurs, un Analyste rejoint le camp Enquête. L’Inspecteur, l’Expert et le Procureur ne sont pas attribués. Les découvertes de terrain et les renseignements scénarisés restent accessibles dans l’enquête.',
+            'A TERROR game has <b>one Investigator, one Officer and three suspects</b>. At six players, an Analyst joins the investigation team. The Inspector, Expert and Prosecutor are not assigned. Scripted field findings and intelligence remain available through the investigation.'),'TERREUR'),
      ruleCard(copy('Verdict du camp Enquête','Investigation verdict'),
-       copy('Dans TERREUR, <b>l’Enquêteur et l’Analyste votent chacun</b> sur les responsabilités. Leur accord fait la majorité ; un désaccord laisse le verdict du suspect indéterminé. L’Officier garde ses décisions militaires sans voter sur les responsabilités. Niveaux : <b>0 : aucune, 1 : secondaire, 2 : principale</b>.',
-            'In TERROR, <b>the Investigator and Analyst both vote</b> on responsibility. Their agreement forms a majority; disagreement leaves that suspect’s verdict unresolved. The Officer controls military orders but does not vote on responsibilities. Levels: <b>0: none, 1: secondary, 2: primary</b>.'),'VERDICT'));
+       copy('À cinq joueurs, <b>l’Enquêteur décide seul</b> des responsabilités. À six, l’Enquêteur et l’Analyste votent chacun ; leur accord fait la majorité, sinon le verdict du suspect reste indéterminé. L’Officier garde ses décisions militaires sans voter sur les responsabilités. Niveaux : <b>0 : aucune, 1 : secondaire, 2 : principale</b>.',
+            'With five players, <b>the Investigator alone decides</b> responsibility. With six, the Investigator and Analyst each vote; agreement forms a majority, otherwise that suspect’s verdict remains unresolved. The Officer controls military orders but does not vote on responsibilities. Levels: <b>0: none, 1: secondary, 2: primary</b>.'),'VERDICT'));
  }
  return '<section class="igr51-section igr696-new-rules"><div class="igr51-section-head"><span>05</span><div><small>'+
   copy('POUVOIRS ACTUALISÉS','UPDATED POWERS')+'</small><h2>'+
