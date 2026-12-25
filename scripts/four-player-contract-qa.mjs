@@ -111,7 +111,44 @@ for(const id of traditional4.filter(id=>!['001','004'].includes(id))){
 assert(!source.includes('fourModePanel')&&!source.includes('Composition à 4 joueurs'),'Redundant manual composition panel returned');
 assert(source.includes('igr_v4_choose_role'),'Authoritative role-choice RPC missing');
 const local=readFileSync('play-modes-v13-8.js','utf8');
-assert(local.includes("['001','004','009'].includes(id)&&count===4&&mode==='team'"),'Local mode roster absent');
+// Execute the actual local player builder against the actual online roster
+// function. A cached online room must not affect a new one-device game.
+const localStart=local.indexOf('function buildLocalPlayers(');
+const localEnd=local.indexOf('function pickTrames(',localStart);
+assert(localStart>=0&&localEnd>localStart,'Local player builder missing');
+const localBuilder=local.slice(localStart,localEnd);
+function actualLocalPlayers(id,count,mode,onlineMode){
+ const context={
+  SCENARIO_ROLES:roleMap,
+  ROLE_LABEL_TO_ID:{'Enquêteur':'enqueteur','Analyste':'analyste','Suspect':'suspect','suspect':'suspect','suspects':'suspect'},
+  STATE:{sync:{room:{state:{four_player_mode:onlineMode},min_players:4,max_players:5}}},
+  scenarioObj:id=>scById[id],
+  shuffle:items=>[...items],
+  genericCard:()=>({}),
+  igrLocalNonplayerLabel:()=> 'Archived witness',
+  secureIndex:()=>0
+ };
+ const names=Array.from({length:count},(_,i)=>'T'+(i+1));
+ const pack={suspects:[{},{},{}],relations:{},role_notes:{}};
+ const result=vm.runInNewContext(rosterFns+'\n'+localBuilder+'\n buildLocalPlayers('+JSON.stringify(id)+','+JSON.stringify(pack)+','+JSON.stringify(names)+','+JSON.stringify(mode)+')',context);
+ return JSON.parse(JSON.stringify(result));
+}
+for(const id of ['001','004','009'])for(const onlineMode of ['classic','team',undefined]){
+ for(const mode of ['classic','team']){
+  const result=actualLocalPlayers(id,4,mode,onlineMode);
+  const expected=mode==='team'?['enqueteur','analyste','suspect','suspect']:['enqueteur','suspect','suspect','suspect'];
+  assert.deepEqual(result.map(x=>x.role).sort(),expected.sort(),`Local ${id}/${mode} inherited online ${onlineMode}`);
+  const slots=result.filter(x=>x.role==='suspect').map(x=>x.slot).sort();
+  assert.deepEqual(slots,mode==='team'?[1,2]:[1,2,3],`Wrong local suspect slots for ${id}/${mode}`);
+ }
+ const five=actualLocalPlayers(id,5,'classic',onlineMode);
+ assert.deepEqual(five.map(x=>x.role).sort(),['enqueteur','analyste','suspect','suspect','suspect'].sort());
+}
+for(const id of ['003','005','006']){
+ const result=actualLocalPlayers(id,4,'classic','team');
+ assert.deepEqual(result.map(x=>x.role).sort(),['enqueteur','suspect','suspect','suspect'].sort());
+}
+console.log('PASS: local four-player compositions are isolated from previous online rooms');
 assert(local.includes('IGR_001_ARCHIVED_WITNESS')&&local.includes('IGR_004_ARCHIVED_WITNESS')&&local.includes('IGR_009_ARCHIVED_WITNESS'),'Local witness statements missing');
 const migration=readFileSync('supabase/migrations/20261120230000_igr_v800_team4_001.sql','utf8');
 for(const expected of ['igr_v800_set_four_player_mode','igr_v800_role_for_seat',
