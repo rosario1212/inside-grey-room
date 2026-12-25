@@ -192,10 +192,11 @@ function igrLocalNonplayerLabel(id){return id==='001'?'Le client de l’hôtel (
 function buildLocalPlayers(id,pack,names,mode='classic'){
   const sc=scenarioObj(id),count=names.length;
   let slots=[];
-  if(['001','004','009'].includes(id)&&count===4&&mode==='team')
-    slots=['enqueteur','analyste','suspect','suspect'];
-  else if(id==='009'&&count===4)
-    slots=['enqueteur','suspect','suspect','suspect'];
+  // Local composition must never inherit a previous online room's Team-4 state.
+  if(['001','004','009'].includes(id)&&count===4)
+    slots=mode==='team'
+      ?['enqueteur','analyste','suspect','suspect']
+      :['enqueteur','suspect','suspect','suspect'];
   else try{slots=lobbyRoleSlots(sc,count)}catch{}
   if(!slots.length){slots=['enqueteur',...Array(Math.max(0,count-1)).fill('suspect')]}
   slots=shuffle(slots);
