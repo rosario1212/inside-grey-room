@@ -26,3 +26,9 @@
 
 @media(max-width:640px){.igr-premium-head,.igr-premium-locked{flex-direction:column}.igr-premium-access-pill{align-self:flex-start}.igr-premium-footer{align-items:flex-start;flex-direction:column}.igr-premium-manage{width:100%}.igr-premium-locked:before{font-size:42px}.igr-premium-dlc-section--omerta .igr-premium-locked:before{font-size:46px}.page-create-v10-13 .igr-filter-chip{min-height:36px!important;padding-inline:11px!important}}
 @media(max-width:410px){.igr-profile-dlc-grid{grid-template-columns:1fr}.igr-dlc-owned-card.heritage{grid-column:auto}}
+/* Purchase unavailability is a readable status, not the tiny ownership badge. */
+.igr-premium-locked .igr-premium-access-pill[role="status"]{
+  box-sizing:border-box;min-width:0;max-width:min(100%,260px);
+  white-space:normal;overflow-wrap:anywhere;letter-spacing:0;
+  font:600 12px/1.5 'IBM Plex Sans',sans-serif;border-radius:10px;
+}
