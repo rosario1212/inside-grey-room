@@ -61,13 +61,15 @@ The default public version is `1.0.0` and the build code is derived from the int
 Output:
 `android/app/build/outputs/bundle/release/app-release.aab`
 
-For Google Play the upload bundle must be signed. The repository contains a manual GitHub Actions workflow `Android Play Bundle` that signs the AAB when these repository secrets exist:
+For Google Play the upload bundle must be signed. The repository contains a manual GitHub Actions workflow `Android Play Bundle` that signs and checks the AAB. Configure the protected GitHub environment `mobile-beta-signing` with owner approval and restricted reviewed branches (`main` and `chalet/beta-2027-01-candidate`), then add these environment secrets:
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-Never commit the keystore or its passwords.
+Never commit the keystore or its passwords or paste them into chat. Reuse the registered upload key if the app is already enrolled in Play App Signing; do not create a replacement unless following Google's upload-key reset process.
+
+The workflow is manual, never uploads to Google, and retains the AAB and `android-release-manifest.json` in `inside-grey-room-play-aab`. Confirm the full source commit, public version, build number and SHA-256 before uploading manually to the Play Console internal test track. For a matched iPhone/Android beta, the iOS and Android manifests must identify the same reviewed commit and release version/build. No paid release is authorized by this test signing flow.
 
 ## Create an upload key
 Example on a trusted computer:
