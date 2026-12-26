@@ -61,8 +61,11 @@ requireMatch('scripts/prepare-ios.mjs', /IOS_MARKETING_VERSION/, 'must allow the
 requireMatch('scripts/prepare-android.mjs', /compileSdkVersion\s*=\s*36/, 'must compile against Android API 36');
 requireMatch('scripts/prepare-android.mjs', /targetSdkVersion\s*=\s*36/, 'must target Android API 36');
 requireMatch('scripts/prepare-android.mjs', /minSdkVersion\s*=\s*24/, 'must retain Android minSdk 24 unless intentionally changed');
-requireMatch('scripts/prepare-android.mjs', /usesCleartextTraffic=\"false\"/, 'must disable cleartext Android traffic');
-requireMatch('scripts/prepare-android.mjs', /allowBackup=\"false\"/, 'must disable Android application backup for private game/session data');
+requireMatch('scripts/prepare-android.mjs', /'usesCleartextTraffic':'false'/, 'must disable cleartext Android traffic');
+requireMatch('scripts/prepare-android.mjs', /'allowBackup':'false'/, 'must disable Android application backup for private game/session data');
+requireMatch('scripts/prepare-android.mjs', /'fullBackupContent':'false'/, 'must disable legacy Android full backup');
+requireMatch('scripts/prepare-android.mjs', /'dataExtractionRules':'@xml\/igr_data_extraction_rules'/, 'must attach Android 12+ extraction rules');
+requireFile('scripts/native-package-qa.py', 'compiled native package QA present');
 requireMatch('scripts/prepare-ios.mjs', /15\.0/, 'must retain iOS deployment target 15.0 unless intentionally changed');
 requireMatch('APP-STORE-RELEASE.md', /Xcode 26\+\s*\/\s*iOS 26 SDK\+/, 'must document the current Apple submission toolchain');
 requireMatch('PLAY_STORE_RELEASE.md', /compile\/target SDK 36/, 'must document Android API 36');
