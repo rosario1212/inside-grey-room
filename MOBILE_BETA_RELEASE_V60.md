@@ -36,6 +36,12 @@ IOS_MARKETING_VERSION=1.0.0 IOS_BUILD_NUMBER=121100 npm run ios:open
 
 Sélectionner la Team propriétaire pour `com.insidegreyroom.game`, puis **Product → Archive → Distribute App → App Store Connect**. Dans App Store Connect, créer la fiche, compléter confidentialité/classification, distribuer d’abord aux testeurs internes TestFlight, puis soumettre au Beta App Review pour les testeurs externes. Les builds CI sans signature prouvent la compilation ; ils ne sont pas des IPA distribuables.
 
+## Vérification des binaires avant toute distribution
+
+- CI compare les fichiers du bundle web validé avec les données réellement embarquées dans l’APK, l’AAB et les applications iOS compilées (empreintes SHA-256, modules interdits absents). Le workflow IPA refait le contrôle après export ; le workflow AAB le refait après signature.
+- Android : le manifeste de l'APK et le manifeste de release produit par Gradle doivent correspondre à la version, au SDK et aux protections attendues. Les sauvegardes et transferts Android des données privées sont explicitement exclus, y compris les domaines protégés par l'appareil sur Android 12+ ; l'efficacité sur un appareil réel reste à tester. La reconnexion doit utiliser les droits serveur, pas une restauration de session locale.
+- Les artefacts CI Android de test portent chacun leur manifeste de version, commit et empreinte SHA-256. Un APK de débogage ou un AAB non signé ne doit pas être présenté comme une release commerciale. Pour comparer les testeurs, conserver le manifeste du fichier installé, puis noter version, build et commit source dans le rapport.
+
 ## Critères avant sortie publique
 
 | Contrôle | Exigence |
@@ -59,4 +65,6 @@ Dans Support : indiquer version/build, appareil/OS, mode court/long, nombre de j
 
 Sources officielles :
 - https://developer.apple.com/app-store/review/guidelines/ (bêtas via TestFlight, accès reviewer, modération)
+- https://developer.android.com/identity/data/autobackup (exclusions cloud et transfert de données)
+- https://developer.android.com/tools/apkanalyzer (manifeste de l’APK compilé)
 - https://support.google.com/googleplay/android-developer/answer/14151465 (conditions de test des nouveaux comptes personnels)
