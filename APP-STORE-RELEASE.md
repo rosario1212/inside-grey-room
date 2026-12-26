@@ -48,6 +48,25 @@ IOS_MARKETING_VERSION=1.0.0 IOS_BUILD_NUMBER=121100 IOS_TEAM_ID=YOUR_TEAM_ID npm
 
 You can also use **Product > Archive** in Xcode and then **Distribute App > App Store Connect**.
 
+## Manual signed TestFlight candidate (GitHub Actions)
+
+The `iOS TestFlight Candidate` workflow creates a signed, checked IPA and release manifest; it **never uploads** to Apple or enables payments. The existing unsigned iOS CI continues to run without signing credentials.
+
+Before running it:
+
+1. Activate the Apple Developer membership, register the explicit App ID `com.insidegreyroom.game`, and create the corresponding App Store Connect app.
+2. On a trusted Mac, export the Apple Distribution certificate **with its private key** as a password-protected P12 and download an App Store Connect distribution provisioning profile for that exact app/team. Keep a secure offline copy.
+3. In GitHub Settings → Environments, configure `mobile-beta-signing` with approval by the owner and allowed branches restricted to reviewed `main` and `chalet/beta-2027-01-candidate`. Add the environment secrets:
+   - `IOS_DISTRIBUTION_CERT_P12_BASE64` (base64 P12)
+   - `IOS_DISTRIBUTION_CERT_PASSWORD`
+   - `IOS_APP_STORE_PROFILE_BASE64` (base64 .mobileprovision)
+   - `IOS_TEAM_ID` (10-character Apple Team ID)
+4. Do not paste or commit any certificate, profile, password or private key into chat or source. The manual workflow must first exist on the default GitHub branch; the candidate PR does not authorize that merge.
+5. Run Actions → **iOS TestFlight Candidate** on the reviewed commit. Set public version `1.0.0` and the next unused build number (`121100` only if it has not yet been uploaded). The workflow checks the profile's app ID, team, expiration, certificate match and distribution entitlements, then verifies the exported IPA's signature and metadata.
+6. Download `inside-grey-room-testflight-ipa`; compare `ios-release-manifest.json` with the Android manifest (same source commit, public version and build for the group test). Verify SHA-256. Upload the IPA manually to App Store Connect with Apple's Transporter or Xcode Organizer, then assign the build in TestFlight. External testers may require Beta App Review.
+
+The first real signing run and store acceptance remain unverified until owner-supplied credentials and a physical device are available. See [Apple's provisioning profile guide](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/) and [GitHub's signing guidance](https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms/sign-xcode-applications).
+
 ## Premium content / StoreKit blocker
 
 Inside Grey Room already contains premium DLC/access states. The private web/PWA beta may use owner-issued tester codes, but those controls are removed from the Capacitor native bundle.
