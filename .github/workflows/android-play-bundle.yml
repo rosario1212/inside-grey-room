@@ -53,6 +53,7 @@ jobs:
           console.log('ANDROID_VERSION_CODE='+r.build);
           NODE
           node scripts/mobile-artifact-manifest-qa.mjs
+          python3 scripts/native-package-contract-qa.py
 
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
@@ -65,6 +66,9 @@ jobs:
       - name: Build release App Bundle
         working-directory: android
         run: ./gradlew bundleRelease
+
+      - name: Verify release package before signing
+        run: python3 scripts/native-package-qa.py aab android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Require signing secrets
         env:
@@ -83,6 +87,7 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$signing/upload-keystore.jks"
           artifact=android/app/build/outputs/bundle/release/app-release.aab
           bash scripts/sign-android-aab.sh "$artifact" "$signing/upload-keystore.jks" "$KEY_ALIAS"
+          python3 scripts/native-package-qa.py aab "$artifact"
           node scripts/mobile-artifact-manifest.mjs android "$artifact" build/distribution/android-release-manifest.json
 
       - name: Upload signed AAB
