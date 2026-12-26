@@ -73,6 +73,8 @@ jobs:
         run: |
           python3 scripts/ios-signing-profile-qa.py
           node scripts/mobile-artifact-manifest-qa.mjs
+          xcodebuild -help > "$RUNNER_TEMP/igr-xcode-help.txt" 2>&1
+          grep -F 'app-store-connect' "$RUNNER_TEMP/igr-xcode-help.txt" >/dev/null
       - name: Validate JavaScript runtime
         run: |
           node --check app-v11.js
