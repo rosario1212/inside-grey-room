@@ -72,6 +72,7 @@ jobs:
       - name: Validate signing and artifact contracts without credentials
         run: |
           python3 scripts/ios-signing-profile-qa.py
+          python3 scripts/native-package-contract-qa.py
           node scripts/mobile-artifact-manifest-qa.mjs
           xcodebuild -help > "$RUNNER_TEMP/igr-xcode-help.txt" 2>&1
           grep -F 'app-store-connect' "$RUNNER_TEMP/igr-xcode-help.txt" >/dev/null
@@ -118,7 +119,7 @@ jobs:
       - name: Resolve Swift package dependencies with bounded retries
         run: |
           for attempt in 1 2 3; do
-            if xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App; then
+            if xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App -derivedDataPath "$RUNNER_TEMP/igr-ios"; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 15))"; fi
@@ -126,6 +127,10 @@ jobs:
           echo "::error::Swift package dependency resolution failed after three attempts"
           exit 1
       - name: Compile release for iOS Simulator
-        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -derivedDataPath "$RUNNER_TEMP/igr-ios" -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
       - name: Compile release for iPhone device without signing
-        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -derivedDataPath "$RUNNER_TEMP/igr-ios" -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Verify compiled Simulator and iPhone application payloads
+        run: |
+          python3 scripts/native-package-qa.py ios-app "$RUNNER_TEMP/igr-ios/Build/Products/Release-iphonesimulator/App.app"
+          python3 scripts/native-package-qa.py ios-app "$RUNNER_TEMP/igr-ios/Build/Products/Release-iphoneos/App.app"
