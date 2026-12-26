@@ -94,6 +94,10 @@ jobs:
           node --check ui-polish-v12.js
           node --check omerta-v12.js
           node scripts/ui-regression-check.mjs
+      - name: Verify native package contracts with disposable fixtures
+        run: |
+          python3 scripts/native-package-contract-qa.py
+          node scripts/mobile-artifact-manifest-qa.mjs
       - name: Build production web bundle
         run: npm run mobile:build
       - name: Create Android shell
@@ -108,17 +112,27 @@ jobs:
       - name: Compile release AAB
         working-directory: android
         run: ./gradlew bundleRelease
+      - name: Verify compiled APK and AAB payloads
+        run: |
+          python3 scripts/native-package-qa.py apk android/app/build/outputs/apk/debug/app-debug.apk
+          python3 scripts/native-package-qa.py aab android/app/build/outputs/bundle/release/app-release.aab
+          node scripts/mobile-artifact-manifest.mjs android android/app/build/outputs/apk/debug/app-debug.apk build/distribution/android-debug-manifest.json debug-apk
+          node scripts/mobile-artifact-manifest.mjs android android/app/build/outputs/bundle/release/app-release.aab build/distribution/android-unsigned-manifest.json unsigned-aab
       - name: Verify AAB signing using temporary CI key only
         run: bash scripts/android-signing-smoke.sh android/app/build/outputs/bundle/release/app-release.aab
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
           name: inside-grey-room-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            build/distribution/android-debug-manifest.json
           if-no-files-found: error
       - name: Upload unsigned release AAB
         uses: actions/upload-artifact@v7
         with:
           name: inside-grey-room-unsigned-aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            build/distribution/android-unsigned-manifest.json
           if-no-files-found: error
