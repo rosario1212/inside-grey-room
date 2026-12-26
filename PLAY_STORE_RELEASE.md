@@ -69,7 +69,7 @@ For Google Play the upload bundle must be signed. The repository contains a manu
 
 Never commit the keystore or its passwords or paste them into chat. Reuse the registered upload key if the app is already enrolled in Play App Signing; do not create a replacement unless following Google's upload-key reset process.
 
-The workflow is manual, never uploads to Google, and retains the AAB and `android-release-manifest.json` in `inside-grey-room-play-aab`. Confirm the full source commit, public version, build number and SHA-256 before uploading manually to the Play Console internal test track. For a matched iPhone/Android beta, the iOS and Android manifests must identify the same reviewed commit and release version/build. No paid release is authorized by this test signing flow.
+The unsigned Android CI also signs a disposable copy of its AAB with a short-lived synthetic key, checks the signature and manifest, then deletes both key and copy without altering or uploading the original test artifacts. This does not verify your real upload key. The workflow is manual, never uploads to Google, and retains the AAB and `android-release-manifest.json` in `inside-grey-room-play-aab`. Confirm the full source commit, public version, build number and SHA-256 before uploading manually to the Play Console internal test track. For a matched iPhone/Android beta, the iOS and Android manifests must identify the same reviewed commit and release version/build. No paid release is authorized by this test signing flow.
 
 ## Create an upload key
 Example on a trusted computer:
