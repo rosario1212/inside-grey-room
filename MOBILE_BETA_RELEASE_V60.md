@@ -8,7 +8,7 @@ Statut : corrections préparées pour distribution de test. La validation physiq
 - Distribution iOS : TestFlight. Distribution Android : test interne, puis test fermé.
 - Interrogatoire : 6 minutes dans les deux modes. Les estimations court/long s’adaptent à la composition des rôles et excluent pauses et attentes manuelles.
 - Juge : six protections par partie, contrôlées côté serveur ; utiliser une quatrième protection n’entraîne pas automatiquement de défaite.
-- Paiements natifs : non activés. Les extensions ne doivent pas être vendues dans cette bêta sans intégration StoreKit/Play Billing, validation serveur et restauration. Les droits de test préexistants restent contrôlés par le serveur ; aucun déverrouillage global n’a été ajouté.
+- Paiements natifs : non activés. Les extensions verrouillées indiquent explicitement que les achats sont indisponibles, sans bouton d'achat inopérant ni prix fictif. Les droits de test préexistants restent contrôlés par le serveur ; aucun déverrouillage global n’a été ajouté. Le contrôle `npm run store:check` valide la bêta ; `npm run store:commercial-check` bloque délibérément toute version payante tant que StoreKit/Play Billing, la validation serveur et la restauration n'ont pas été intégrés et éprouvés.
 - Signaler un problème : lien en bas de l’application vers le support. Ne transmettre aucune clé privée, jeton, carte secrète ou information personnelle d’un autre joueur.
 
 ## Construire et distribuer
