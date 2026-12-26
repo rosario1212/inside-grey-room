@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import './beta-commercial-readiness-qa.mjs';
+import './mobile-artifact-manifest-qa.mjs';
 
 const root = process.cwd();
 const failures = [];
