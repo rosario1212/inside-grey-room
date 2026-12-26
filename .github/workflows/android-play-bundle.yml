@@ -82,11 +82,7 @@ jobs:
           trap 'rm -rf "$signing"' EXIT
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$signing/upload-keystore.jks"
           artifact=android/app/build/outputs/bundle/release/app-release.aab
-          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
-            -keystore "$signing/upload-keystore.jks" \
-            -storepass:env STORE_PASS -keypass:env KEY_PASS "$artifact" "$KEY_ALIAS"
-          jarsigner -J-Duser.language=en -J-Duser.country=US -verify "$artifact" > "$signing/verify.txt"
-          grep -Fx 'jar verified.' "$signing/verify.txt" >/dev/null || (echo 'AAB signature was not verified' && exit 1)
+          bash scripts/sign-android-aab.sh "$artifact" "$signing/upload-keystore.jks" "$KEY_ALIAS"
           node scripts/mobile-artifact-manifest.mjs android "$artifact" build/distribution/android-release-manifest.json
 
       - name: Upload signed AAB
