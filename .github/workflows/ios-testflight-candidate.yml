@@ -48,6 +48,7 @@ jobs:
           console.log('IOS_BUILD_NUMBER='+r.build);
           NODE
           python3 scripts/ios-signing-profile-qa.py
+          python3 scripts/native-package-contract-qa.py
           node scripts/mobile-artifact-manifest-qa.mjs
           xcodebuild -version
 
@@ -134,6 +135,7 @@ jobs:
           codesign --verify --deep --strict "${apps[0]}"
           codesign -d --entitlements :- "${apps[0]}" > "$signing/ipa-entitlements.plist"
           python3 scripts/ios-signing-profile.py ipa "${apps[0]}/Info.plist" "$signing/ipa-entitlements.plist" "$IOS_TEAM_ID" "$IOS_MARKETING_VERSION" "$IOS_BUILD_NUMBER"
+          python3 scripts/native-package-qa.py ios-app "${apps[0]}"
           node scripts/mobile-artifact-manifest.mjs ios build/distribution/InsideGreyRoom.ipa build/distribution/ios-release-manifest.json
 
       - name: Retain verified IPA and manifest
