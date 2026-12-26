@@ -625,7 +625,10 @@ async function rpc(name,payload){
   const r=await fetch(`${API}/rpc/${name}`,{method:'POST',headers:headers(),body:JSON.stringify(payload),signal:ctl.signal});
   if(!r.ok){const body=await r.json().catch(()=>({}));const e=new Error(body.message||`Erreur ${r.status}`);e.code=body.code;e.status=r.status;throw e}
   const data=await r.json();
-  if((name==='igr_v4_sync'||name==='igr_omerta_standalone_safe_sync')&&data.server_now&&payload.p_code===STATE.room&&payload.p_player_token===STATE.token)STATE.serverOffset=Date.parse(data.server_now)-(started+Date.now())/2;
+  if((name==='igr_v4_sync'||name==='igr_omerta_standalone_safe_sync')&&data.server_now&&payload.p_code===STATE.room&&payload.p_player_token===STATE.token){
+   const serverTime=Date.parse(data.server_now);
+   if(Number.isFinite(serverTime))STATE.serverOffset=serverTime-(started+Date.now())/2;
+  }
   return data;
  }finally{clearTimeout(timer)}
 }
@@ -659,7 +662,13 @@ function renderHome(){
   </div>`,true);
  if(SOUND.enabled)ensureAmbient('menu');
 }
+function roomSyncContextMatches(room,token,epoch){
+ return STATE.room===room&&STATE.token===token&&Number(STATE.roomSyncEpoch||0)===epoch;
+}
 function pauseRoomSyncForNavigation(){
+ // A retained resume credential does not authorize an older request to navigate.
+ STATE.roomSyncEpoch=Number(STATE.roomSyncEpoch||0)+1;
+ STATE.syncQueued=false;STATE.syncForce=false;
  hideAudioWakePrompt();
  // Keep the resume credential, but stop the live game watcher while browsing.
  // Otherwise a stale cell can repaint the catalog or show a false outage.
@@ -1048,7 +1057,7 @@ function previewSound(){
 // Preserve the issued credentials and show a recovery panel instead of leaving the
 // user looking at a stale entry form or suggesting their valid room is missing.
 function pendingRoomSyncPanel(){
- if(!STATE.room||!STATE.token||STATE.sync)return;
+ if(!STATE.room||!STATE.token||STATE.sync||!['lobby','briefing','role','game'].includes(STATE.view))return;
  const target=byId('app');if(!target)return;
  target.innerHTML=shell(`<main class="page igr-room-sync-pending" role="status">
   <section class="panel">
@@ -1194,29 +1203,31 @@ function connectionStatus(failed){
 }
 async function syncNow(force=false,fresh=false){
  if(!STATE.room||!STATE.token)return null;
+ const room=STATE.room,token=STATE.token,epoch=Number(STATE.roomSyncEpoch||0);
  if(STATE.syncPromise){
   // A mutation or invalidation received after a fetch began needs another snapshot.
   // Merge concurrent requests without forcing unchanged screens to render again.
-  if(force||fresh||STATE.syncRoom!==STATE.room||STATE.syncToken!==STATE.token){STATE.syncQueued=true;STATE.syncForce=STATE.syncForce||force}
-  return STATE.syncPromise;
+  if(force||fresh||STATE.syncRoom!==room||STATE.syncToken!==token||STATE.syncRequestEpoch!==epoch){STATE.syncQueued=true;STATE.syncForce=STATE.syncForce||force}
+  const result=await STATE.syncPromise;
+  return roomSyncContextMatches(room,token,epoch)?result:null;
  }
  const pending=(async()=>{
   let render=force,result=null;
   do{
-   STATE.syncQueued=false;STATE.syncForce=false;STATE.syncRoom=STATE.room;STATE.syncToken=STATE.token;
+   STATE.syncQueued=false;STATE.syncForce=false;STATE.syncRoom=STATE.room;STATE.syncToken=STATE.token;STATE.syncRequestEpoch=Number(STATE.roomSyncEpoch||0);
    result=await performSync(render);
    // A failed RPC for the same session must release the promise, while
    // a pending request from an old room must not block the new room snapshot.
-   if(!result && STATE.syncRoom===STATE.room && STATE.syncToken===STATE.token)break;
+   if(!result && roomSyncContextMatches(STATE.syncRoom,STATE.syncToken,STATE.syncRequestEpoch))break;
    render=STATE.syncForce;
   }while(STATE.syncQueued&&STATE.room&&STATE.token);
   return result;
  })();STATE.syncPromise=pending;
- try{return await pending}finally{if(STATE.syncPromise===pending)STATE.syncPromise=null}
+ try{const result=await pending;return roomSyncContextMatches(room,token,epoch)?result:null}finally{if(STATE.syncPromise===pending)STATE.syncPromise=null}
 }
 async function performSync(force=false){
  if(!STATE.room||!STATE.token||STATE.syncBusy)return STATE.sync;
- STATE.syncBusy=true;const room=STATE.room,token=STATE.token;
+ STATE.syncBusy=true;const room=STATE.room,token=STATE.token,epoch=Number(STATE.roomSyncEpoch||0);
  try{
   // OMERTÀ standalone: the API removes all legacy-story metadata BEFORE
   // it reaches the client. Missing RPC (older server) uses historical sync,
@@ -1233,20 +1244,20 @@ async function performSync(force=false){
     else throw e;
    }
   }else d=await rpc('igr_v4_sync',params);
-  if(STATE.room!==room||STATE.token!==token)return null;
+  if(!roomSyncContextMatches(room,token,epoch))return null;
   // The server, not local browser storage, knows which private spy stages are sealed.
   // Fetch only the current player's boolean status; never expose chosen answers.
   if(d?.player?.secret_role==='espion'&&d?.room?.status==='playing'){
    try{
     const ownStatus=await rpc('igr_v787_spy_status',params);
-    if(STATE.room!==room||STATE.token!==token)return null;
+    if(!roomSyncContextMatches(room,token,epoch))return null;
     d.player.spy_stage_status=ownStatus?.ok===true?ownStatus:null;
    }catch(error){
     console.warn('spy stage status unavailable',error);
     d.player.spy_stage_status=null; // Fail closed; a stale browser cannot authorize an action.
    }
   }
-  if(STATE.room!==room||STATE.token!==token)return null;
+  if(!roomSyncContextMatches(room,token,epoch))return null;
   STATE.syncFailures=0;
   STATE.lastSyncFailure=null;
   connectionStatus(false);
@@ -1279,7 +1290,7 @@ async function performSync(force=false){
      if(STATE.lastEventId&&['trame','breaking_news','reveal'].includes(last.event_type))playCue(last.event_type==='breaking_news'?'news':last.event_type==='reveal'?'finale':'trame');
      STATE.lastEventId=last.id;
     }
-    setTimeout(()=>maybeShowRoleNotice(d),60);
+    setTimeout(()=>{if(roomSyncContextMatches(room,token,epoch)&&STATE.sync===d)maybeShowRoleNotice(d)},60);
    }catch(error){
     rendered=false;
     STATE.uiRenderFailed=true;
@@ -1294,24 +1305,25 @@ async function performSync(force=false){
   // Avatars are cosmetic: a slow image RPC must never hold a phase change or
   // prevent a newer gameplay snapshot from being fetched.
   void refreshAvatars(d,false).then(changed=>{
-   if(changed&&STATE.room===room&&STATE.token===token&&STATE.sync===d){const draft=captureDrafts();routeFromServer();restoreDrafts(draft)}
+   if(changed&&roomSyncContextMatches(room,token,epoch)&&STATE.sync===d){const draft=captureDrafts();routeFromServer();restoreDrafts(draft)}
   }).catch(e=>console.warn('avatars',e));
   return rendered?d:null;
  }catch(e){
-   if(STATE.room===room&&STATE.token===token){
+   if(roomSyncContextMatches(room,token,epoch)){
     // v706: a removed player must not keep polling an inaccessible lobby forever.
     // Verify on the server; never mistake a temporary network failure for exclusion.
     if((STATE.view==='lobby'||STATE.sync?.room?.status==='lobby')
        &&/unauthoriz|invalid (player|token|session)/i.test(String(e?.message||''))){
      try{
       const access=await rpc('igr_v706_lobby_session_status',{p_code:room,p_player_token:token});
-      if(access?.active===false&&STATE.room===room&&STATE.token===token){
+      if(access?.active===false&&roomSyncContextMatches(room,token,epoch)){
        leaveRoomLocal();
        toast('Ta session dans le lobby a été fermée ou retirée par l’hôte.');
        return null;
       }
      }catch(checkError){console.warn('lobby access verification unavailable',checkError)}
     }
+    if(!roomSyncContextMatches(room,token,epoch))return null;
     STATE.syncFailures=(STATE.syncFailures||0)+1;
     STATE.lastSyncFailure={room,token,error:e};
     connectionStatus(true);
@@ -1344,25 +1356,26 @@ function stopRoomWatcher(){
 // A token-authorized launch signal keeps each participant aligned with the
 // same server transition, without requiring a separate tap or refresh.
 async function probeLobbyLaunch(){
- const room=STATE.room,token=STATE.token;
- if(!room||!token||STATE.sync?.room?.status!=='lobby'
+ const room=STATE.room,token=STATE.token,epoch=Number(STATE.roomSyncEpoch||0);
+ if(!room||!token||STATE.view!=='lobby'||STATE.sync?.room?.status!=='lobby'
     ||document.visibilityState==='hidden'||navigator.onLine===false)return;
- if(STATE.launchProbePromise&&STATE.launchProbeRoom===room&&STATE.launchProbeToken===token)
+ if(STATE.launchProbePromise&&STATE.launchProbeRoom===room&&STATE.launchProbeToken===token&&STATE.launchProbeEpoch===epoch)
   return STATE.launchProbePromise;
- STATE.launchProbeRoom=room;STATE.launchProbeToken=token;
+ STATE.launchProbeRoom=room;STATE.launchProbeToken=token;STATE.launchProbeEpoch=epoch;
  const task=(async()=>{
   try{
    const signal=await rpc('igr_v833_launch_probe',{p_code:room,p_player_token:token});
-   if(STATE.room!==room||STATE.token!==token||STATE.sync?.room?.status!=='lobby')return;
+   if(!roomSyncContextMatches(room,token,epoch)||STATE.view!=='lobby'||STATE.sync?.room?.status!=='lobby')return;
    if(signal?.status==='playing'||signal?.status==='finished'){
     // Retrieve this player's private state from the authoritative server.
     hideIntroImmediately();
     const fresh=await syncNow(true,true);
-    if(fresh?.room?.status!=='lobby'&&STATE.launchWatcher){
+    if(fresh?.room&&fresh.room.status!=='lobby'&&roomSyncContextMatches(room,token,epoch)&&STATE.launchWatcher){
      clearInterval(STATE.launchWatcher);STATE.launchWatcher=null;
     }
    }
   }catch(error){
+   if(!roomSyncContextMatches(room,token,epoch))return;
    // Full-room polling remains an independent fallback.
    if(!STATE.launchProbeWarned){
     console.warn('Launch signal unavailable; fallback room sync active',error);
@@ -1376,8 +1389,9 @@ async function probeLobbyLaunch(){
 function startRoomWatcher(){
  stopRoomWatcher();
  const period=STATE.view==='lobby'?950:1100;
+ const room=STATE.room,token=STATE.token,epoch=Number(STATE.roomSyncEpoch||0);
  STATE.watcher=setInterval(()=>{
-  if(document.visibilityState==='hidden'||navigator.onLine===false)return;
+  if(!roomSyncContextMatches(room,token,epoch)||!['lobby','briefing','role','game'].includes(STATE.view)||document.visibilityState==='hidden'||navigator.onLine===false)return;
   const retries=Math.min(4,Math.max(0,Number(STATE.syncFailures||0)));
   const minGap=retries?Math.min(20000,period*2**retries):period;
   const now=Date.now();
@@ -2119,8 +2133,13 @@ function timerIsPaused(){
 }
 function phaseSeconds(){
  const room=STATE.sync?.room;if(!room)return null;
- if(timerIsPaused())return Math.max(0,+room.state?.timer_remaining_seconds||0);
- const end=room.phase_ends_at;if(!end||!Number.isFinite(Date.parse(end)))return null;return Math.max(0,Math.ceil((new Date(end).getTime()-(Date.now()+STATE.serverOffset))/1000));
+ if(timerIsPaused()){
+  const remaining=room.state?.timer_remaining_seconds;
+  return remaining!=null&&Number.isFinite(Number(remaining))?Math.max(0,Math.ceil(Number(remaining))):null;
+ }
+ const end=room.phase_ends_at,offset=STATE.serverOffset;
+ if(!end||!Number.isFinite(Date.parse(end))||!Number.isFinite(offset))return null;
+ return Math.max(0,Math.ceil((Date.parse(end)-(Date.now()+offset))/1000));
 }
 function fmtSeconds(s){if(s==null)return'—';return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
 function updatePhaseClock(){const el=byId('phaseClock');if(el)el.textContent=fmtSeconds(phaseSeconds())}
@@ -2129,9 +2148,54 @@ function phaseTimerControl(){
  if(!STATE.hostToken||!room||(!room.phase_ends_at&&!paused))return'';
  return `<button class="phase-timer-toggle ${paused?'paused':''}" onclick="togglePhaseTimer(${paused?'false':'true'})">${paused?'▶ Reprendre':'Ⅱ Pause'}</button>`;
 }
+// A delayed host action belongs to one room, player and exact phase instance.
+function phaseActionKey(room){
+ return JSON.stringify([room?.code,room?.scenario_id,room?.status,room?.cycle,room?.phase,
+  room?.phase_started_at,room?.state?.match_no,room?.state?.current_target]);
+}
+function capturePhaseAction(){
+ if(!STATE.room||!STATE.token||!STATE.hostToken||!STATE.sync?.room?.phase)return null;
+ return {room:STATE.room,token:STATE.token,hostToken:STATE.hostToken,view:STATE.view,
+  epoch:Number(STATE.roomSyncEpoch||0),key:phaseActionKey(STATE.sync.room)};
+}
+function phaseActionSessionMatches(ctx){
+ return !!ctx&&STATE.room===ctx.room&&STATE.token===ctx.token&&STATE.hostToken===ctx.hostToken
+  &&STATE.view===ctx.view&&Number(STATE.roomSyncEpoch||0)===ctx.epoch;
+}
+function phaseActionMatches(ctx){
+ return phaseActionSessionMatches(ctx)&&phaseActionKey(STATE.sync?.room)===ctx.key;
+}
+async function refreshPhaseAction(ctx){
+ if(!phaseActionMatches(ctx)){
+  if(phaseActionSessionMatches(ctx))toast('L’étape a changé. Vérifie la nouvelle phase avant de réessayer.');
+  return false;
+ }
+ const snapshot=await syncNow(false,true);
+ if(!phaseActionSessionMatches(ctx))return false;
+ if(!snapshot?.room){toast('État de la partie non confirmé. Reconnecte-toi puis réessaie.');return false}
+ if(!phaseActionMatches(ctx)||phaseActionKey(snapshot.room)!==ctx.key){
+  toast('L’étape a changé. Vérifie la nouvelle phase avant de réessayer.');return false;
+ }
+ return true;
+}
+let TIMER_ACTION_BUSY=false;
 async function togglePhaseTimer(pause){
- if(!STATE.hostToken)return;
- try{await rpc('igr_v4_timer_toggle',{p_code:STATE.room,p_host_token:STATE.hostToken,p_pause:!!pause});await syncNow(true)}catch(e){console.error(e);toast('Impossible de modifier ce chrono.')}
+ if(!STATE.hostToken||TIMER_ACTION_BUSY||ADVANCE_BUSY)return;
+ const ctx=capturePhaseAction(),paused=timerIsPaused();
+ if(!ctx||(!STATE.sync.room.phase_ends_at&&!paused)||paused===!!pause)return;
+ TIMER_ACTION_BUSY=true;
+ try{
+  if(!await refreshPhaseAction(ctx)||!phaseActionMatches(ctx))return;
+  if(timerIsPaused()===!!pause||(!STATE.sync.room.phase_ends_at&&!timerIsPaused()))return;
+  await rpc('igr_v4_timer_toggle',{p_code:ctx.room,p_host_token:ctx.hostToken,p_pause:!!pause});
+  if(phaseActionSessionMatches(ctx))await syncNow(true);
+ }catch(e){
+  console.error(e);
+  if(phaseActionSessionMatches(ctx)){
+   toast('Modification du chrono non confirmée. Vérifie son état avant de réessayer.');
+   void syncNow(true).catch(()=>{});
+  }
+ }finally{TIMER_ACTION_BUSY=false}
 }
 function phaseCanAdvance(){
  const room=STATE.sync?.room;
@@ -2154,26 +2218,34 @@ function liveSessionControls(){
 let ADVANCE_BUSY=false;
 async function advancePhaseNow(ev){
  try{ev?.preventDefault?.();ev?.stopPropagation?.()}catch{}
- if(!phaseCanAdvance()||ADVANCE_BUSY)return;
+ if(!phaseCanAdvance()||ADVANCE_BUSY||TIMER_ACTION_BUSY)return;
+ const ctx=capturePhaseAction();
+ if(!ctx)return;
  const ph=phaseLabel(STATE.sync?.room?.phase||'cette étape');
- const ok=await appConfirm({title:'Passer à l’étape suivante ?',text:`L’étape « ${ph} » sera terminée immédiatement pour tous les joueurs.`,confirmLabel:'Passer à la suite'});
- if(!ok)return;
  ADVANCE_BUSY=true;
- const buttons=[byId('phaseNextBtn'),byId('liveAdvanceBtn')].filter(Boolean);
- buttons.forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true');b.textContent='Passage…'});
+ let buttons=[];
  try{
+  const ok=await appConfirm({title:'Passer à l’étape suivante ?',text:`L’étape « ${ph} » sera terminée immédiatement pour tous les joueurs.`,confirmLabel:'Passer à la suite'});
+  if(!ok)return;
+  if(!await refreshPhaseAction(ctx)||!phaseActionMatches(ctx)||!phaseCanAdvance())return;
+  buttons=[byId('phaseNextBtn'),byId('liveAdvanceBtn')].filter(Boolean);
+  buttons.forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true');b.textContent='Passage…'});
   if(STATE.sync?.room?.phase==='briefing')cancelBriefingVoice();
   const before=STATE.sync?.room?.phase;
-  const out=await rpc('igr_v4_advance_phase',{p_code:STATE.room,p_host_token:STATE.hostToken});
-  await syncNow(true);
+  const out=await rpc('igr_v4_advance_phase',{p_code:ctx.room,p_host_token:ctx.hostToken});
+  if(!phaseActionSessionMatches(ctx))return;
+  const snapshot=await syncNow(true);
+  if(!phaseActionSessionMatches(ctx))return;
   const after=STATE.sync?.room?.phase;
-  if(before===after&&after!=='reveal')toast('Transition en cours…');
+  if(!snapshot?.room)toast('Transition non confirmée. Vérifie l’état de la partie avant de réessayer.');
+  else if(before===after&&after!=='reveal')toast('Transition en cours…');
   else if(out?.phase||after)toast(`Étape suivante : ${phaseLabel(out?.phase||after)}.`);
  }catch(e){
    console.error(e);
+   if(!phaseActionSessionMatches(ctx))return;
    const code=String(e?.message||'').toLowerCase(),current=STATE.sync?.room?.phase||'';
-   toast(/(network|fetch|timeout|connection)/.test(code)
-      ?'Connexion instable : aucune étape n’a été passée. Reconnecte-toi puis réessaie.'
+   toast(/(network|fetch|timeout|connection|abort)/.test(code)
+      ?'Transition non confirmée. Vérifie l’état de la partie avant de réessayer.'
       :['interrogation','event_confrontation'].includes(current)
        ?'Seul l’Enquêteur peut terminer cet échange ; l’hôte ne peut pas le passer.'
        :['interrogation_select','event_select'].includes(current)
@@ -2181,7 +2253,10 @@ async function advancePhaseNow(ev){
         :'Cette étape ne peut pas encore être passée. Vérifie la phase et les actions attendues.');
    void syncNow(true).catch(()=>{});
   }
- finally{ADVANCE_BUSY=false}
+ finally{
+  ADVANCE_BUSY=false;
+  buttons.forEach(b=>{if(b.isConnected&&b.textContent==='Passage…'){b.disabled=false;b.removeAttribute('aria-busy');b.textContent='Étape suivante →'}});
+ }
 }
 async function confirmLeaveGame(ev){
  try{ev?.preventDefault?.();ev?.stopPropagation?.()}catch{}
@@ -3545,15 +3620,18 @@ async function restore(){
   const saved=JSON.parse(STORAGE.getItem(sessionKey())||'null');
   if(!saved?.room||!saved?.token)return false;
   Object.assign(STATE,saved);
+  const room=STATE.room,token=STATE.token,epoch=Number(STATE.roomSyncEpoch||0);
   // iOS PWA may resume before connectivity is usable. Do not abandon the
   // saved room after a single transient failure.
   for(let attempt=0;attempt<3;attempt++){
+    if(!roomSyncContextMatches(room,token,epoch))return false;
     const snapshot=await syncNow(true,true);
+    if(!roomSyncContextMatches(room,token,epoch))return false;
     if(snapshot?.room&&snapshot?.player){startRoomWatcher();return true}
-    if(!STATE.room||!STATE.token)break;
     if(attempt<2)await new Promise(done=>setTimeout(done,450+attempt*650));
   }
   // Keep the saved credentials so Reprendre ma cellule works without rejoining.
+  if(!roomSyncContextMatches(room,token,epoch))return false;
   STATE.room=null;STATE.token=null;STATE.hostToken=null;STATE.sync=null;
   connectionStatus(false);
   return false;
@@ -3703,7 +3781,9 @@ async function resumeSession(){
  if(button){button.disabled=true;button.setAttribute('aria-busy','true');if(originalLabel!==null)label.nodeValue='Reconnexion…'}
  try{
   hideIntroImmediately();
+  const epoch=Number(STATE.roomSyncEpoch||0);
   const ok=await restore();
+  if(Number(STATE.roomSyncEpoch||0)!==epoch)return;
   // restore() only returns true after syncNow has mounted the authoritative room.
   // Do not mount it a second time or replay the entrance.
   if(!ok){

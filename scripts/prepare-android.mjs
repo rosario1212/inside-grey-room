@@ -1,5 +1,6 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { resolveNativeRelease } from './mobile-release-version.mjs';
 
 const root=process.cwd();
 const manifestPath=path.join(root,'android','app','src','main','AndroidManifest.xml');
@@ -9,11 +10,10 @@ const iconSource=path.join(root,'assets','icon-master-v14.jpg');
 const iconDir=path.join(root,'android','app','src','main','res','drawable-nodpi');
 const iconTarget=path.join(iconDir,'igr_icon_v14.jpg');
 const pkg=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
-const versionName=String(process.env.ANDROID_VERSION_NAME||pkg.version||'1.0.0').replace(/[^0-9A-Za-z._-]/g,'').slice(0,50)||'1.0.0';
-const parts=versionName.split('.').map(x=>Number.parseInt(x,10)||0);
-const derivedVersionCode=Math.max(1,(parts[0]||0)*10000+(parts[1]||0)*100+(parts[2]||0));
-const requestedCode=Number.parseInt(process.env.ANDROID_VERSION_CODE||'',10);
-const versionCode=Number.isFinite(requestedCode)&&requestedCode>0?requestedCode:derivedVersionCode;
+// ANDROID_VERSION_NAME and ANDROID_VERSION_CODE can override the shared store release profile.
+const release=resolveNativeRelease(pkg.version,'android');
+const versionName=release.marketingVersion;
+const versionCode=release.build;
 
 await mkdir(iconDir,{recursive:true});
 await copyFile(iconSource,iconTarget);
@@ -25,8 +25,28 @@ const permissions=[
   '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
 ];
 for(const p of permissions){if(!manifest.includes(p))manifest=manifest.replace(/<manifest([^>]*)>/,`<manifest$1>\n    ${p}`)}
-if(!/android:usesCleartextTraffic=/.test(manifest))manifest=manifest.replace('<application','<application android:usesCleartextTraffic="false"');
-if(!/android:allowBackup=/.test(manifest))manifest=manifest.replace('<application','<application android:allowBackup="false"');
+// Capacitor templates may already contain allowBackup="true". Replace any existing
+// value, not just missing attributes. Exclude all credential/device-protected
+// storage domains from Android 12+ cloud backup and device transfer as well.
+const application=manifest.match(/<application\b[^>]*>/g);
+if(!application||application.length!==1)throw new Error('Expected one Android application element');
+let appTag=application[0];
+for(const [key,value] of Object.entries({
+  'usesCleartextTraffic':'false',
+  'allowBackup':'false',
+  'fullBackupContent':'false',
+  'dataExtractionRules':'@xml/igr_data_extraction_rules'
+})){
+  const attr=new RegExp('\\s+android:'+key+'\\s*=\\s*(?:"[^"]*"|\'[^\']*\')','g');
+  appTag=appTag.replace(attr,'').replace('<application',`<application android:${key}="${value}"`);
+}
+manifest=manifest.replace(application[0],()=>appTag);
+const xmlDir=path.join(root,'android','app','src','main','res','xml');
+await mkdir(xmlDir,{recursive:true});
+const domains=['root','file','database','sharedpref','external','device_root','device_file','device_database','device_sharedpref'];
+const exclusions=domains.map(domain=>`        <exclude domain="${domain}" path="." />`).join('\n');
+await writeFile(path.join(xmlDir,'igr_data_extraction_rules.xml'),
+  `<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules>\n    <cloud-backup>\n${exclusions}\n    </cloud-backup>\n    <device-transfer>\n${exclusions}\n    </device-transfer>\n</data-extraction-rules>\n`);
 if(/android:icon="[^"]*"/.test(manifest))manifest=manifest.replace(/android:icon="[^"]*"/,'android:icon="@drawable/igr_icon_v14"');
 else manifest=manifest.replace('<application','<application android:icon="@drawable/igr_icon_v14"');
 if(/android:roundIcon="[^"]*"/.test(manifest))manifest=manifest.replace(/android:roundIcon="[^"]*"/,'android:roundIcon="@drawable/igr_icon_v14"');
@@ -47,4 +67,4 @@ appGradle=appGradle
   .replace(/versionName\s*(?:=\s*)?["'][^"']*["']/,`versionName "${versionName}"`);
 await writeFile(appGradlePath,appGradle);
 
-console.log(`Android hardened for Play Store: API 36, camera/mic permissions, cleartext disabled, v14 app icon installed, version ${versionName} (${versionCode}).`);
+console.log(`Android hardened for Play Store: API 36, camera/mic permissions, cleartext and backups disabled, cloud/transfer exclusions, v14 app icon installed, version ${versionName} (${versionCode}).`);

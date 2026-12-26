@@ -21,7 +21,9 @@ assert(app.includes("window.addEventListener('pageshow'")&&app.includes("window.
 const start=app.indexOf('function stopRoomWatcher()');
 const end=app.indexOf('function lobbyData()',start);
 assert(start>0&&end>start,'Watcher source boundaries missing');
-const source=app.slice(start,end);
+const helperStart=app.indexOf('function roomSyncContextMatches('),helperEnd=app.indexOf('function pauseRoomSyncForNavigation(',helperStart);
+assert(helperStart>=0&&helperEnd>helperStart,'Missing room navigation context guard');
+const source=app.slice(helperStart,helperEnd)+'\n'+app.slice(start,end);
 const factory=new Function('STATE','document','navigator','clearInterval','setInterval','syncNow','rpc','hideIntroImmediately','console',
  source+'return {startRoomWatcher,stopRoomWatcher,probeLobbyLaunch};');
 function phone(i,shared,{probeFailure=false,defer=false}={}){

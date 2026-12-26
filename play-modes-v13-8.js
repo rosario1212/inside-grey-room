@@ -192,10 +192,11 @@ function igrLocalNonplayerLabel(id){return id==='001'?'Le client de l’hôtel (
 function buildLocalPlayers(id,pack,names,mode='classic'){
   const sc=scenarioObj(id),count=names.length;
   let slots=[];
-  if(['001','004','009'].includes(id)&&count===4&&mode==='team')
-    slots=['enqueteur','analyste','suspect','suspect'];
-  else if(id==='009'&&count===4)
-    slots=['enqueteur','suspect','suspect','suspect'];
+  // Local composition must never inherit a previous online room's Team-4 state.
+  if(['001','004','009'].includes(id)&&count===4)
+    slots=mode==='team'
+      ?['enqueteur','analyste','suspect','suspect']
+      :['enqueteur','suspect','suspect','suspect'];
   else try{slots=lobbyRoleSlots(sc,count)}catch{}
   if(!slots.length){slots=['enqueteur',...Array(Math.max(0,count-1)).fill('suspect')]}
   slots=shuffle(slots);
@@ -310,7 +311,25 @@ function handleLocalSubmit(e){
   if(s.cycle<3){s.cycle++;s.trameOpen=false;s.stage='cycle'}else s.stage='verdict';
   saveLocal(s);renderStandardLocal();return;
  }
- if(e.target.id!=='localVerdictForm')return;e.preventDefault();const s=readLocal();if(!s)return;const verdict={};$$('[data-suspect-slot]',e.target).forEach(sel=>verdict[sel.dataset.suspectSlot]=Number(sel.value));s.verdict=verdict;s.stage='result';saveLocal(s);renderStandardLocal()}
+ if(e.target.id!=='localVerdictForm')return;
+ e.preventDefault();
+ const s=readLocal();
+ // As for the debrief, only the current phase and session may commit a verdict.
+ if(s?.stage!=='verdict'||e.target.dataset.session!==String(s.startedAt)||!e.target.reportValidity())return;
+ const expected=new Set(s.players.filter(p=>p.role==='suspect').map(p=>String(p.slot)));
+ const verdict={};
+ const fields=$$('[data-suspect-slot]',e.target);
+ if(!expected.size||fields.length!==expected.size)return;
+ for(const sel of fields){
+  const slot=sel.dataset.suspectSlot;
+  if(!expected.has(slot)||Object.hasOwn(verdict,slot)||!['0','1','2'].includes(sel.value))return;
+  verdict[slot]=Number(sel.value);
+ }
+ s.verdict=verdict;
+ s.stage='result';
+ saveLocal(s);
+ renderStandardLocal();
+}
 
 /* ------------------------------------------------------------------
    HÉRITAGE · LOCAL + ONLINE

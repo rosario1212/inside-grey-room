@@ -1,6 +1,7 @@
 import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { resolveNativeRelease } from './mobile-release-version.mjs';
 
 const root=process.cwd();
 const appDir=path.join(root,'ios','App','App');
@@ -12,11 +13,10 @@ const launchPath=path.join(appDir,'Base.lproj','LaunchScreen.storyboard');
 const iconSource=path.join(root,'assets','icon-master-v14.jpg');
 const iconTarget=path.join(appDir,'Assets.xcassets','AppIcon.appiconset','AppIcon-512@2x.png');
 const pkg=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
-const requestedVersion=String(process.env.IOS_MARKETING_VERSION||pkg.version||'1.0.0').trim();
-const version=/^\d+(?:\.\d+){1,2}$/.test(requestedVersion)?requestedVersion:'1.0.0';
-const parts=version.split('.').map(v=>Number.parseInt(v,10)||0);
-const calculatedBuild=(parts[0]||1)*10000+(parts[1]||0)*100+(parts[2]||0);
-const build=String(process.env.IOS_BUILD_NUMBER||calculatedBuild);
+// IOS_MARKETING_VERSION and IOS_BUILD_NUMBER can override the shared store release profile.
+const release=resolveNativeRelease(pkg.version,'ios');
+const version=release.marketingVersion;
+const build=String(release.build);
 const bundleId=String(process.env.IOS_BUNDLE_ID||'com.insidegreyroom.game');
 
 function plistEntry(key,valueXml){return `\n\t<key>${key}</key>\n\t${valueXml}\n`}

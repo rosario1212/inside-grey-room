@@ -37,6 +37,7 @@ function client(){
     update(revision){const topic=this.sent.find(x=>x.event==='phx_join').topic;this.message({topic,event:'postgres_changes',payload:{data:{type:'UPDATE',record:{signal_token:'signal',revision}}}})}
   }
   scope.WebSocket=Socket;vm.createContext(scope);
+  vm.runInContext(extract(app,'function roomSyncContextMatches(','function pauseRoomSyncForNavigation('),scope);
   vm.runInContext(extract(app,'async function syncNow(','function routeFromServer('),scope);
   const runTimer=async(max=20,min=0)=>{for(const [id,t] of timers){if(t.delay>=min&&t.delay<=max){timers.delete(id);t.fn();await flush();return true}}return false};
   return{scope,requests,renders,timers,intervals,listeners,Socket,runTimer,runInterval:async(ms)=>{for(const t of intervals.values())if(t.ms===ms){t.fn();await flush();return true}return false},loadLive:()=>{vm.runInContext(optimization,scope);vm.runInContext(live,scope)}};
@@ -71,7 +72,7 @@ await check('old room responses cannot repaint a different session',async()=>{
   const c=client(),pending=c.scope.syncNow(false);await flush();
   c.scope.STATE.room='OTHER';c.scope.STATE.token='other-token';const next=c.scope.syncNow(false);c.requests[0].resolve(data('old'));await flush();
   assert.equal(c.renders.length,0);assert.equal(c.requests.length,2);
-  const other=data('other');other.room.code='OTHER';c.requests[1].resolve(other);await Promise.all([pending,next]);assert.deepEqual(c.renders,['other']);
+  const other=data('other');other.room.code='OTHER';c.requests[1].resolve(other);const [stale,fresh]=await Promise.all([pending,next]);assert.equal(stale,null);assert.equal(fresh.room.code,'OTHER');assert.deepEqual(c.renders,['other']);
 });
 await check('all clients catch up when one already has a request in flight',async()=>{
   const clients=Array.from({length:3},()=>client());
