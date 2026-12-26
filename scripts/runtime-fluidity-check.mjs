@@ -195,7 +195,9 @@ export async function runFluidityChecks({page,css,app,read,check,report}){
     let captures=0,renders=0,signature='same';
     const data={room:{scenario_id:'001',cycle:1},player:{id:'one',pseudo:'QA',public_role:'expert'},players:[],events:[]};
     const scope={STATE:{room:'QA',token:'token',syncSig:'same'},rpc:async()=>data,syncSignature:()=>signature,captureDrafts:()=>{captures++;return{}},restoreDrafts(){},routeFromServer(){renders++},connectionStatus(){},saveSession(){},refreshAvatars:async()=>{},markGameStarted(){},markGameCompleted(){},manageVideoState(){},setTimeout(){},console};
-    vm.createContext(scope);vm.runInContext(app.slice(start,end),scope);
+    const contextStart=app.indexOf('function roomSyncContextMatches('),contextEnd=app.indexOf('function pauseRoomSyncForNavigation(',contextStart);
+    assert(contextStart>=0&&contextEnd>contextStart,'Missing shipped room context guard');
+    vm.createContext(scope);vm.runInContext(app.slice(contextStart,contextEnd),scope);vm.runInContext(app.slice(start,end),scope);
     await scope.performSync(false);assert.deepEqual([captures,renders],[0,0]);
     signature='changed';await scope.performSync(false);assert.deepEqual([captures,renders],[1,1]);
     await scope.performSync(true);assert.deepEqual([captures,renders],[2,2],'Explicit refresh must retain its canonical forced render');
