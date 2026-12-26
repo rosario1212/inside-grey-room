@@ -189,6 +189,25 @@ export async function runFluidityChecks({page,css,app,read,check,report}){
     assert.equal(input.value,'Nouveau brouillon');assert.equal(syncs,1,'Old-room responses must not modify the current session');
   });
 
+  await check('native-beta-purchase-status-readable',async()=>{
+    const purchaseSource=await read('premium-access-sync-v17.js'),premiumCss=await read('premium-access-sync-v17.css');
+    const extract=(start,end)=>{const a=purchaseSource.indexOf(start),b=purchaseSource.indexOf(end,a);assert(a>=0&&b>a);return purchaseSource.slice(a,b)};
+    const scope={location:{hostname:'insidegreyroom.local',protocol:'https:'},IGR_LOCALE:'fr'};scope.window=scope;
+    vm.createContext(scope);vm.runInContext(extract('  const nativeBuild=','  const store=')+extract('  function accessButton(','  function sectionHtml('),scope);
+    for(const width of [320,390,1366])for(const locale of ['fr','en']){
+      scope.IGR_LOCALE=locale;
+      const notice=scope.accessButton('terror',{active:false});
+      await page.setViewportSize({width,height:720});
+      await page.setContent('<!doctype html><html><head><style>'+css+premiumCss+'</style></head><body><div id="app"><main class="page page-create-v10-13"><section class="panel igr-premium-dlc-section igr-premium-dlc-section--terror"><div class="igr-premium-locked"><div><h2>TERREUR</h2><p>Le périmètre se referme.</p><small>Licence hôte · les invités rejoignent gratuitement</small></div>'+notice+'</div></section></main></div></body></html>');
+      const layout=await page.locator('[role="status"]').evaluate(el=>{
+        const r=el.getBoundingClientRect(),p=el.closest('.igr-premium-locked').getBoundingClientRect(),s=getComputedStyle(el);
+        return{left:r.left,right:r.right,outerLeft:p.left,outerRight:p.right,font:parseFloat(s.fontSize),whiteSpace:s.whiteSpace,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth};
+      });
+      assert(layout.font>=12&&layout.whiteSpace!=='nowrap','The beta availability notice must be readable and wrap');
+      assert(layout.left>=layout.outerLeft-1&&layout.right<=layout.outerRight+1&&layout.scrollWidth<=layout.clientWidth+1,'The beta availability notice must fit the panel');
+      assert.equal(await page.locator('.igr-premium-locked button').count(),0,'Do not offer a purchase button while billing is unconfigured');
+    }
+  });
   await check('unchanged-sync-skips-draft-capture',async()=>{
     const start=app.indexOf('async function performSync('),end=app.indexOf('function routeFromServer(',start);
     assert(start>=0&&end>start);
