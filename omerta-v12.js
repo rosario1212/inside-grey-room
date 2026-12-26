@@ -6,7 +6,9 @@
   const IDENTITY_KEY = 'igr_social_identity_v1';
   const ACCESS = { loaded:false, active:false, level:'none', expiresAt:null, loading:null };
   const nativeBuild=()=>window.IGR_NATIVE_STORE_BUILD===true||location.hostname==='insidegreyroom.local'||location.protocol==='capacitor:';
-  const omertaPrice=()=>window.IGR_STORE_COMMERCE?.displayPrice?.('omerta')||window.IGR_STORE_CATALOG?.product?.('omerta')?.fallbackPrice||'CHF 3.–';
+  const purchaseAvailable=()=>window.IGR_STORE_COMMERCE?.canPurchase?.('omerta')===true;
+  const purchaseUnavailable=()=>window.IGR_LOCALE==='en'?'Purchases unavailable in this test build.':'Achats indisponibles dans cette version de test.';
+  const omertaPrice=()=>nativeBuild()?(window.IGR_STORE_COMMERCE?.displayPrice?.('omerta')||''):(window.IGR_STORE_CATALOG?.product?.('omerta')?.fallbackPrice||'CHF 3.–');
   const ROLE_SETS = {
     '021':['enqueteur','analyste','suspect','associato','uomo_onore','contabile','caporegime','consigliere'],
     '022':['enqueteur','analyste','suspect','associato','uomo_onore','contabile','caporegime','consigliere'],
@@ -124,8 +126,8 @@
     root.querySelector('.omerta-dlc-section')?.remove();
     const section=document.createElement('section'); section.className='panel omerta-dlc-section';
     section.innerHTML=ACCESS.active
-      ? `<div class="omerta-head"><div><span class="omerta-eyebrow">DLC CONFIDENTIEL</span><h2>OMERTÀ</h2><p>5 dossiers liés. Une Famiglia. Jusqu’au Don.</p><small>Licence hôte · ${h(omertaPrice())} · les invités rejoignent gratuitement.</small></div><span class="omerta-access-pill">${h(accessLabel())}</span></div><div class="scenario-list scenario-list-v10-13 omerta-list">${omertaScenarios().map(dlcCard).join('')}</div><div class="omerta-footer"><span>Téléphones posés · décisions irréversibles · rôles Mafia facultatifs</span>${!nativeBuild()&&ACCESS.level==='owner'?'<button class="btn ghost small" onclick="igrOmertaOpenAccess()">Accès bêta</button>':''}</div>`
-      : `<div class="omerta-locked"><div><span class="omerta-eyebrow">DLC CONFIDENTIEL</span><h2>OMERTÀ</h2><p>Licence hôte permanente. Une seule personne achète OMERTÀ ; tous les invités rejoignent gratuitement sa cellule.</p><small>${h(omertaPrice())} · paiement unique</small></div><button class="btn primary" onclick="igrOmertaOpenAccess()">${nativeBuild()?`Acheter · ${h(omertaPrice())}`:'Accès bêta'}</button></div>`;
+      ? `<div class="omerta-head"><div><span class="omerta-eyebrow">DLC CONFIDENTIEL</span><h2>OMERTÀ</h2><p>5 dossiers liés. Une Famiglia. Jusqu’au Don.</p><small>Licence hôte${omertaPrice()?` · ${h(omertaPrice())}`:''} · les invités rejoignent gratuitement.</small></div><span class="omerta-access-pill">${h(accessLabel())}</span></div><div class="scenario-list scenario-list-v10-13 omerta-list">${omertaScenarios().map(dlcCard).join('')}</div><div class="omerta-footer"><span>Téléphones posés · décisions irréversibles · rôles Mafia facultatifs</span>${!nativeBuild()&&ACCESS.level==='owner'?'<button class="btn ghost small" onclick="igrOmertaOpenAccess()">Accès bêta</button>':''}</div>`
+      : `<div class="omerta-locked"><div><span class="omerta-eyebrow">DLC CONFIDENTIEL</span><h2>OMERTÀ</h2><p>Licence hôte permanente. Une seule personne achète OMERTÀ ; tous les invités rejoignent gratuitement sa cellule.</p><small>${nativeBuild()&&!purchaseAvailable()?h(purchaseUnavailable()):h(omertaPrice())+' · paiement unique'}</small></div>${nativeBuild()&&!purchaseAvailable()?'':`<button class="btn primary" onclick="igrOmertaOpenAccess()">${nativeBuild()?`Acheter · ${h(omertaPrice())}`:'Accès bêta'}</button>`}</div>`;
     root.appendChild(section);
   }
   const baseRenderCreateList=renderCreateList;
@@ -147,8 +149,8 @@
   }
   async function purchaseOmerta(){
     const store=window.IGR_STORE_COMMERCE;
-    if(!store?.isConfigured?.()){
-      try{toast('Les achats Store ne sont pas encore configurés sur cette version.')}catch{}
+    if(!purchaseAvailable()){
+      try{toast(purchaseUnavailable())}catch{}
       return;
     }
     try{
