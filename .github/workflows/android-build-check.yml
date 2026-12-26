@@ -108,6 +108,8 @@ jobs:
       - name: Compile release AAB
         working-directory: android
         run: ./gradlew bundleRelease
+      - name: Verify AAB signing using temporary CI key only
+        run: bash scripts/android-signing-smoke.sh android/app/build/outputs/bundle/release/app-release.aab
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
