@@ -15,13 +15,17 @@ Statut : corrections préparées pour distribution de test. La validation physiq
 
 ### Android
 
-1. Dans les secrets GitHub du dépôt, renseigner `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Conserver la clé de signature hors du dépôt et de la conversation.
+1. Dans l’environnement GitHub protégé `mobile-beta-signing`, renseigner `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Conserver la clé de signature hors du dépôt et de la conversation.
 2. Lancer **Android Play Bundle** sur le commit de release avec `version_name=1.0.0` et `version_code=121100` (ou un nombre supérieur déjà utilisé).
-3. Télécharger l’artefact signé `inside-grey-room-play-aab`, créer une application `com.insidegreyroom.game` dans Play Console et charger l’AAB sur la piste de test interne.
+3. Télécharger l’artefact signé `inside-grey-room-play-aab`, vérifier son manifeste (commit, version, build et SHA-256), créer une application `com.insidegreyroom.game` dans Play Console et charger l’AAB sur la piste de test interne.
 4. Remplir accès à l’application, sécurité des données, classification, confidentialité et suppression de compte avec le comportement réel. Donner au reviewer l’accès aux extensions qui doivent être testées.
 5. Passer au test fermé et réaliser les conditions de test applicables au compte avant de demander la production. Pour certains nouveaux comptes personnels : 12 testeurs inscrits pendant 14 jours continus.
 
 ### iOS
+
+Méthode CI préparée : workflow manuel **iOS TestFlight Candidate**, environnement protégé `mobile-beta-signing`. Fournir via GitHub (jamais dans la conversation) le certificat Apple Distribution au format P12, son mot de passe, le profil App Store Connect et le Team ID, selon `APP-STORE-RELEASE.md`. Le workflow doit exister sur la branche par défaut avant le premier lancement ; aucune fusion ou diffusion automatique n'est prévue. Il vérifie, exporte et conserve l'IPA et son manifeste sans aucun envoi à Apple. Comparer les manifestes Android/iOS pour valider un commit et numéro de build communs. La première signature réelle reste à tester avec les comptes du propriétaire.
+
+Alternative locale :
 
 Sur un Mac avec Xcode 26+/SDK iOS 26+, Node 22 et un compte Apple Developer :
 
