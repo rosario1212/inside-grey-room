@@ -17,6 +17,7 @@ Ne pas abaisser les minima des autres dossiers, forcer de licence, ou sélection
 
 ## Préparation
 
+- Pour le paquet Android installé, conserver le manifeste de l’artefact CI (version publique, build, commit, SHA-256). Pour iOS, noter le build TestFlight et le manifeste correspondant. Ne pas mélanger des builds différents au cours d’une partie.
 - Noter la version affichée, l'appareil / OS / navigateur de chacun et le type de réseau (pas d'identifiants de compte, jetons, codes de cellule ni adresses IP).
 - Ouvrir le jeu sur quatre téléphones indépendants, vérifier le chargement et les commandes tactiles. Prévoir Wi-Fi et réseau mobile fiables ; ne pas présumer que la PWA ou le mode local peut charger un scénario sans connexion.
 - Prévoir si possible des appareils iOS et Android. Ne pas forcer l'installation d'un paquet non signé.
