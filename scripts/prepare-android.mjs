@@ -1,5 +1,6 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { resolveNativeRelease } from './mobile-release-version.mjs';
 
 const root=process.cwd();
 const manifestPath=path.join(root,'android','app','src','main','AndroidManifest.xml');
@@ -9,11 +10,10 @@ const iconSource=path.join(root,'assets','icon-master-v14.jpg');
 const iconDir=path.join(root,'android','app','src','main','res','drawable-nodpi');
 const iconTarget=path.join(iconDir,'igr_icon_v14.jpg');
 const pkg=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
-const versionName=String(process.env.ANDROID_VERSION_NAME||pkg.version||'1.0.0').replace(/[^0-9A-Za-z._-]/g,'').slice(0,50)||'1.0.0';
-const parts=versionName.split('.').map(x=>Number.parseInt(x,10)||0);
-const derivedVersionCode=Math.max(1,(parts[0]||0)*10000+(parts[1]||0)*100+(parts[2]||0));
-const requestedCode=Number.parseInt(process.env.ANDROID_VERSION_CODE||'',10);
-const versionCode=Number.isFinite(requestedCode)&&requestedCode>0?requestedCode:derivedVersionCode;
+// ANDROID_VERSION_NAME and ANDROID_VERSION_CODE can override the shared store release profile.
+const release=resolveNativeRelease(pkg.version,'android');
+const versionName=release.marketingVersion;
+const versionCode=release.build;
 
 await mkdir(iconDir,{recursive:true});
 await copyFile(iconSource,iconTarget);

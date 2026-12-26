@@ -53,8 +53,10 @@ From Android Studio choose a physical Android device whenever possible and run t
 Local unsigned release bundle:
 
 ```bash
-ANDROID_VERSION_NAME=1.0.0 ANDROID_VERSION_CODE=1 npm run android:bundle
+ANDROID_VERSION_NAME=1.0.0 ANDROID_VERSION_CODE=121100 npm run android:bundle
 ```
+
+The default public version is `1.0.0` and the build code is derived from the internal game version (`121100` for 12.11.0); the shared `IGR_STORE_VERSION` / `IGR_STORE_BUILD` variables or platform-specific overrides may explicitly set them. Increase the code for each upload.
 
 Output:
 `android/app/build/outputs/bundle/release/app-release.aab`
@@ -92,7 +94,9 @@ Before selling any premium digital pack through the Google Play version:
 4. correctly handle pending, cancelled, refunded/revoked and duplicate purchases;
 5. test with Play license testers/internal testing, including reinstall/new-device restore.
 
-Do not re-enable the legacy DLC invitation/code input as an alternative commercial unlock path inside the Play-distributed app.
+Do not re-enable the legacy DLC invitation/code input as an alternative commercial unlock path inside the Play-distributed app. The native no-sale beta shows purchase unavailability rather than an inactive buy button. Existing authorized host/test licences remain valid. Only a complete adapter with a live localized Play price may enable purchase UI.
+
+`npm run store:check` validates the beta. `npm run store:commercial-check` deliberately fails until paid billing and receipt verification are implemented; this is a hard commercial-release gate, not a build failure for the free test programme.
 
 ## Play Console checklist
 ### App content

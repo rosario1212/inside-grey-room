@@ -31,22 +31,32 @@
 
   function product(key){return catalog()?.product?.(key)||null}
 
+  function isConfigured(a=adapter()){
+    return a?.configured===true&&['purchase','restore','refresh'].every(method=>typeof a[method]==='function');
+  }
+
+  // A native purchase must have an actual localized price returned by the store.
+  // The CHF catalogue targets are web/marketing reference prices, never a native offer.
   function displayPrice(key){
     key=String(key||'').trim().toLowerCase();
     const a=adapter();
-    const live=a?.products?.[key]||a?.productInfo?.[key]||null;
-    return live?.displayPrice||live?.formattedPrice||live?.priceString||product(key)?.fallbackPrice||'';
+    if(!isConfigured(a)||!productKeys().includes(key))return '';
+    const live=a.products?.[key]||a.productInfo?.[key]||null;
+    const price=live?.displayPrice||live?.formattedPrice||live?.priceString;
+    return typeof price==='string'?price.trim():'';
   }
+  function canPurchase(key){return !!displayPrice(key)}
 
   async function invoke(method,...args){
     const a=adapter();
-    if(!a||typeof a[method]!=='function')throw new Error('native_store_billing_not_configured');
+    if(!isConfigured(a))throw new Error('native_store_billing_not_configured');
     return a[method](...args);
   }
 
   async function purchase(key){
     key=String(key||'').trim().toLowerCase();
     if(!productKeys().includes(key))throw new Error('unknown_store_product');
+    if(!canPurchase(key))throw new Error('native_store_purchase_unavailable');
     const result=await invoke('purchase',key,product(key));
     window.dispatchEvent(new CustomEvent('igr:store-entitlement-changed',{detail:{key,action:'purchase'}}));
     return result;
@@ -71,7 +81,8 @@
     catalog:catalog(),
     product,
     displayPrice,
-    isConfigured:()=>Boolean(adapter()?.configured),
+    isConfigured,
+    canPurchase,
     purchase,
     restore,
     refresh

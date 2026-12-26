@@ -9,7 +9,7 @@ Bêta actuelle : version interne v12.11.0 ; version store 1.0.0, build initial 1
 - iOS deployment target: iOS 15.0+
 - Submission toolchain: Xcode 26+ / iOS 26 SDK+
 - First release target: iPhone (`TARGETED_DEVICE_FAMILY = 1`)
-- Internal version currently comes from `package.json`; the public store version can be overridden with `IOS_MARKETING_VERSION` and build number with `IOS_BUILD_NUMBER`
+- Internal version comes from `package.json`. The shared native release profile defaults to public version `1.0.0` and internal-derived build `121100` (for internal 12.11.0). Use `IGR_STORE_VERSION` / `IGR_STORE_BUILD` or the platform overrides `IOS_MARKETING_VERSION` / `IOS_BUILD_NUMBER`. Increase the build for every upload.
 - Camera and microphone usage strings are injected in `Info.plist`
 - `PrivacyInfo.xcprivacy` is included in the app resources
 - Standard Apple/WebKit encryption only; `ITSAppUsesNonExemptEncryption=false`
@@ -43,7 +43,7 @@ npm run ios:sim
 Example first public version:
 
 ```bash
-IOS_MARKETING_VERSION=1.0.0 IOS_BUILD_NUMBER=1 IOS_TEAM_ID=YOUR_TEAM_ID npm run ios:archive
+IOS_MARKETING_VERSION=1.0.0 IOS_BUILD_NUMBER=121100 IOS_TEAM_ID=YOUR_TEAM_ID npm run ios:archive
 ```
 
 You can also use **Product > Archive** in Xcode and then **Distribute App > App Store Connect**.
@@ -60,7 +60,9 @@ Before exposing paid premium content in a public App Store build:
 4. handle revoked/refunded transactions;
 5. test sandbox/TestFlight purchase and **Restore Purchases** on a second installation/device.
 
-Do not restore the legacy invite-code UI to the native app as an alternate premium unlock path.
+Do not restore the legacy invite-code UI to the native app as an alternate premium unlock path. In the no-sale beta, locked extensions explicitly show purchase unavailability and do not offer a clickable buy button or fallback CHF price. Existing server-authorized host/test licences remain available. Native purchase UI requires a complete configured adapter and a real localized store price.
+
+`npm run store:check` validates the test build. `npm run store:commercial-check` is intentionally RED for a paid release until the above billing and receipt-validation work is implemented and verified. Do not treat a green beta check as permission to start selling.
 
 ## App Store Connect — privacy answers
 

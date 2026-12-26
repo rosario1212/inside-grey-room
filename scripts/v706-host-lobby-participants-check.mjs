@@ -118,7 +118,7 @@ kicked.ctx.manageVideoState=()=>{};
 kicked.ctx.saveSession=()=>{};
 kicked.ctx.syncSignature=()=>null;
 kicked.ctx.refreshAvatars=async()=>{};
-vm.runInContext(extract('async function performSync(force=false){','function routeFromServer(){'),kicked.ctx);
+vm.runInContext(extract('function roomSyncContextMatches(','function pauseRoomSyncForNavigation(')+'\n'+extract('async function performSync(force=false){','function routeFromServer(){'),kicked.ctx);
 await kicked.ctx.performSync(true);
 assert.equal(kicked.state.room,null,'removed player is returned to home after verification');
 assert(notifications.some(x=>x.includes('retirée par l’hôte')),'removed player must receive clear feedback');
@@ -129,7 +129,7 @@ let checks=0;offline.ctx.rpc=async(name)=>{
  throw new Error('Failed to fetch');
 };
 offline.ctx.connectionStatus=()=>{};
-vm.runInContext(extract('async function performSync(force=false){','function routeFromServer(){'),offline.ctx);
+vm.runInContext(extract('function roomSyncContextMatches(','function pauseRoomSyncForNavigation(')+'\n'+extract('async function performSync(force=false){','function routeFromServer(){'),offline.ctx);
 await offline.ctx.performSync(true);
 assert.equal(offline.state.room,'K706A','temporary connectivity loss may not eject a player');
 assert.equal(checks,0,'no revocation status needed for a network error');

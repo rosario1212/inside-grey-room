@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import './beta-commercial-readiness-qa.mjs';
 
 const root = process.cwd();
 const failures = [];
@@ -143,7 +144,9 @@ if (appStoreDoc && version && !appStoreDoc.includes(`v${version}`)) {
 
 // Account-bound blocker: intentionally a warning during the playtest phase.
 // It becomes a hard release blocker before the first paid commercial submission.
-warnings.push('Commercial billing is intentionally not wired yet. Before store submission, connect StoreKit 2 and Google Play Billing to IGR_STORE_COMMERCE_ADAPTER, validate receipts server-side, grant premium entitlements from verified purchases, and provide Restore Purchases.');
+const billingBlocker='Commercial billing is intentionally not wired yet. Before paid store submission, connect StoreKit 2 and Google Play Billing to IGR_STORE_COMMERCE_ADAPTER, validate receipts server-side, grant premium entitlements from verified purchases, and provide Restore Purchases.';
+if(process.argv.includes('--commercial')) failures.push(billingBlocker);
+else warnings.push(billingBlocker);
 
 console.log('\nInside Grey Room — Store readiness gate');
 console.log('========================================');

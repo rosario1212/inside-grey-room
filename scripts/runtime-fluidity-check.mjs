@@ -189,13 +189,34 @@ export async function runFluidityChecks({page,css,app,read,check,report}){
     assert.equal(input.value,'Nouveau brouillon');assert.equal(syncs,1,'Old-room responses must not modify the current session');
   });
 
+  await check('native-beta-purchase-status-readable',async()=>{
+    const purchaseSource=await read('premium-access-sync-v17.js'),premiumCss=await read('premium-access-sync-v17.css');
+    const extract=(start,end)=>{const a=purchaseSource.indexOf(start),b=purchaseSource.indexOf(end,a);assert(a>=0&&b>a);return purchaseSource.slice(a,b)};
+    const scope={location:{hostname:'insidegreyroom.local',protocol:'https:'},IGR_LOCALE:'fr'};scope.window=scope;
+    vm.createContext(scope);vm.runInContext(extract('  const nativeBuild=','  const store=')+extract('  function accessButton(','  function sectionHtml('),scope);
+    for(const width of [320,390,1366])for(const locale of ['fr','en']){
+      scope.IGR_LOCALE=locale;
+      const notice=scope.accessButton('terror',{active:false});
+      await page.setViewportSize({width,height:720});
+      await page.setContent('<!doctype html><html><head><style>'+css+premiumCss+'</style></head><body><div id="app"><main class="page page-create-v10-13"><section class="panel igr-premium-dlc-section igr-premium-dlc-section--terror"><div class="igr-premium-locked"><div><h2>TERREUR</h2><p>Le périmètre se referme.</p><small>Licence hôte · les invités rejoignent gratuitement</small></div>'+notice+'</div></section></main></div></body></html>');
+      const layout=await page.locator('[role="status"]').evaluate(el=>{
+        const r=el.getBoundingClientRect(),p=el.closest('.igr-premium-locked').getBoundingClientRect(),s=getComputedStyle(el);
+        return{left:r.left,right:r.right,outerLeft:p.left,outerRight:p.right,font:parseFloat(s.fontSize),whiteSpace:s.whiteSpace,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth};
+      });
+      assert(layout.font>=12&&layout.whiteSpace!=='nowrap','The beta availability notice must be readable and wrap');
+      assert(layout.left>=layout.outerLeft-1&&layout.right<=layout.outerRight+1&&layout.scrollWidth<=layout.clientWidth+1,'The beta availability notice must fit the panel');
+      assert.equal(await page.locator('.igr-premium-locked button').count(),0,'Do not offer a purchase button while billing is unconfigured');
+    }
+  });
   await check('unchanged-sync-skips-draft-capture',async()=>{
     const start=app.indexOf('async function performSync('),end=app.indexOf('function routeFromServer(',start);
     assert(start>=0&&end>start);
     let captures=0,renders=0,signature='same';
     const data={room:{scenario_id:'001',cycle:1},player:{id:'one',pseudo:'QA',public_role:'expert'},players:[],events:[]};
     const scope={STATE:{room:'QA',token:'token',syncSig:'same'},rpc:async()=>data,syncSignature:()=>signature,captureDrafts:()=>{captures++;return{}},restoreDrafts(){},routeFromServer(){renders++},connectionStatus(){},saveSession(){},refreshAvatars:async()=>{},markGameStarted(){},markGameCompleted(){},manageVideoState(){},setTimeout(){},console};
-    vm.createContext(scope);vm.runInContext(app.slice(start,end),scope);
+    const contextStart=app.indexOf('function roomSyncContextMatches('),contextEnd=app.indexOf('function pauseRoomSyncForNavigation(',contextStart);
+    assert(contextStart>=0&&contextEnd>contextStart,'Missing shipped room context guard');
+    vm.createContext(scope);vm.runInContext(app.slice(contextStart,contextEnd),scope);vm.runInContext(app.slice(start,end),scope);
     await scope.performSync(false);assert.deepEqual([captures,renders],[0,0]);
     signature='changed';await scope.performSync(false);assert.deepEqual([captures,renders],[1,1]);
     await scope.performSync(true);assert.deepEqual([captures,renders],[2,2],'Explicit refresh must retain its canonical forced render');
