@@ -40,6 +40,16 @@ try{
   assert.equal((await worker.fetch(req(previews[0],previews[0],'POST'),{})).status,503,'Missing provider secrets fail closed');
 }finally{globalThis.fetch=originalFetch}
 console.log('PASS TURN approved previews only, room authorization, CORS, no-store, missing-secrets boundary');
+// A previous release hash must never cache the Cloudflare SPA HTML fallback.
+for(const name of ['igr-v702-js-0123456789abcdef.js','igr-v702-css-0123456789abcdef.css']){
+ const url='https://chalet-audit-followup-2027-01-inside-grey-room.alial-khafaji2002.workers.dev/'+name;
+ const missing=await worker.fetch(new Request(url),{ASSETS:{fetch:async()=>new Response('<!doctype html>',{headers:{'Content-Type':'text/html'}})}});
+ assert.equal(missing.status,404);assert.match(missing.headers.get('Cache-Control'),/no-store/);
+ const present=await worker.fetch(new Request(url),{ASSETS:{fetch:async()=>new Response('fixture',{headers:{'Content-Type':name.endsWith('.js')?'application/javascript':'text/css'}})}});
+ assert.equal(present.status,200);assert.match(present.headers.get('Cache-Control'),/immutable/);
+}
+console.log('PASS hashed runtime assets: valid content cached, stale HTML fallback denied');
+
 
 const source=readFileSync('video-v12-3.js','utf8');
 async function simulate(interval,{healthy=false,leaveAt=Infinity,changeAt=Infinity,diagnosticsHang=false}={}){

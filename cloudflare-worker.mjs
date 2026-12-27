@@ -134,6 +134,13 @@ export default {
     :url.pathname==='/en.html' ?'/en-latest-release.txt' : null;
   const assetRequest=shellPath?new Request(new URL(shellPath,url).toString(),req):req;
   const asset=await env.ASSETS.fetch(assetRequest);
+  // During a rolling deploy an old page can request a retired content hash.
+  // Cloudflare's SPA fallback must not return HTML as a cacheable JS/CSS bundle.
+  if(/^\/igr-v702-(?:js|css)-[a-f0-9]{16}\.(?:js|css)$/.test(url.pathname)){
+    const type=asset.headers.get('Content-Type')||'';
+    const matches=url.pathname.endsWith('.js')?/javascript|ecmascript/i.test(type):/text\/css/i.test(type);
+    if(!asset.ok||!matches)return new Response('Release asset unavailable. Reload the game.',{status:404,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff'}});
+  }
   const headers=new Headers(asset.headers);
   if(shellPath)headers.set('Content-Type','text/html; charset=utf-8');
   if(shellPath)headers.set('Cache-Control','no-store, max-age=0');
