@@ -75,7 +75,7 @@ const PACK=Object.freeze({
         ['CYCLE III · DEUX VOIX','L’accusation confronte les contradictions de la défense commune. Le Juge doit déterminer ce qui peut être attribué à chacun, séparément ; à 5 joueurs, l’Enquêteur porte les objections factuelles faute de Procureur dédié.']
       ],
       outcomes:[
-        {id:'separate',title:'RESPONSABILITÉS SÉPARÉES',detail:'La représentation commune prend fin : des conseils distincts peuvent demander que les actes et connaissances du Client et de l’Associé soient appréciés séparément.',reputation:'PRÉCIS',facts:[['individual_responsibility','Responsabilités individuelles distinctes','established']],relations:{associe:'strained'},trace:'La défense commune survit, mais les responsabilités ne peuvent plus être fondues en une seule histoire.'},
+        {id:'separate',title:'RESPONSABILITÉS SÉPARÉES',detail:'La représentation commune prend fin : des conseils distincts peuvent demander que les actes et connaissances du Client et de l’Associé soient appréciés séparément.',reputation:'PRÉCIS',facts:[['individual_responsibility','Responsabilités individuelles distinctes','established']],relations:{associe:'strained'},trace:'La défense commune prend fin ; les responsabilités devront désormais être appréciées séparément.'},
         {id:'common',title:'DÉFENSE COMMUNE MAINTENUE',detail:'Les deux mis en cause, s’ils y consentent et qu’aucun conflit incompatible ne subsiste, maintiennent une ligne factuelle cohérente. Cela ne prouve pas qu’ils avaient la même connaissance des faits.',reputation:'LOYAL',facts:[['common_defense','Version commune maintenue','established']],relations:{associe:'aligned'},trace:'Le Client et l’Associé ont choisi de rester juridiquement liés.'},
         {id:'fracture',title:'LA DÉFENSE SE FISSURE',detail:'Le conflit d’intérêts rend la défense commune impossible. L’Avocat cesse de représenter simultanément les deux clients ; une affirmation antérieure peut néanmoins être opposée lors du procès.',reputation:'RISQUÉ',facts:[['defense_fracture','Contradiction entre les deux mis en cause','established']],relations:{associe:'broken'},trace:'Une contradiction interne devient une pièce du futur procès.'}
       ]
@@ -115,3 +115,4 @@ const PACK=Object.freeze({
 
 window.IGR_HERITAGE_MAITRE_DATA=Object.freeze({META,VARIANTS,ROLES,PACK});
 })();
+

@@ -8,7 +8,7 @@ const version='v173-cartel031-negotiation';
 // cache revision so new scenario roles reach installed PWAs.
 const clientVersion='v833-four-device-launch-20261122';
 // Keep the installed web-app cache in sync with the v820 Heritage hub and mobile UI improvements.
-const pwaVersion='v833-four-device-launch-20261122';
+const pwaVersion='v833-four-device-launch-20261122-auditfix-20261227';
 await copyFile(path.resolve('cartel031-v171.js'),path.join(target,'cartel031-v171.js'));
 const nativeBundle=(await readFile(path.join(target,'index.html'),'utf8')).includes('native-store-boundary-v14.js');
 // Run after all historical patchers: none may restore an older app URL or cache.
@@ -50,3 +50,4 @@ console.log('CARTEL 030 release finalized: core application and PWA cache agree.
 const cartel031Payload=JSON.stringify({scenario:'031',version,commit,players:[6,7,8],variants:['A','B','C'],cycles:3,evidence_per_cycle:[4,5,4],private_votes:true,local_mode:true},null,2)+'\n';
 await writeFile(path.join(target,'cartel031-release.json'),cartel031Payload);
 await writeFile(path.join(target,`cartel031-release-${commit.slice(0,12)}.json`),cartel031Payload);
+

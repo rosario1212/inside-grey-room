@@ -6,18 +6,21 @@
    - collect privacy-minimal WebRTC stats server-side for QA (no IP addresses, no media)
 */
 (() => {
-  const REV = 'v12.3-video-vp8-health-20260928-1';
+  const REV = 'v12.3-video-health-stable-20261227';
   const OBSERVER_ROLES = new Set(['analyste','procureur','juge','inspecteur']);
 
   VIDEO.videoHealthTimers = VIDEO.videoHealthTimers || new Map();
   VIDEO.videoHealthRetries = VIDEO.videoHealthRetries || 0;
   VIDEO.videoDiagSeen = VIDEO.videoDiagSeen || new Set();
+  let healthSession = '';
+  const sessionIdentity = () => `${STATE.room||''}:${STATE.token||''}:${videoState()?.video_session||''}`;
 
   const interrogationActive = () =>
     STATE.sync?.room?.status === 'playing' &&
     STATE.sync?.room?.phase === 'interrogation' &&
     !!videoState()?.video_active &&
-    !!videoState()?.video_session;
+    !!videoState()?.video_session &&
+    !(videoState()?.video_cut_until && new Date(videoState().video_cut_until).getTime()>Date.now());
 
   const liveVideoTrack = () =>
     VIDEO.remoteStream?.getVideoTracks?.().find(t => t.readyState === 'live') || null;
@@ -33,15 +36,24 @@
   };
 
   const clearHealthTimers = (remoteId = null) => {
-    const clearList = timers => (timers || []).forEach(t => clearTimeout(t));
+    const clearRecord = record => (record?.timers || []).forEach(t => clearTimeout(t));
     if (remoteId == null) {
-      for (const timers of VIDEO.videoHealthTimers.values()) clearList(timers);
+      for (const record of VIDEO.videoHealthTimers.values()) clearRecord(record);
       VIDEO.videoHealthTimers.clear();
       return;
     }
     const key = String(remoteId);
-    clearList(VIDEO.videoHealthTimers.get(key));
+    clearRecord(VIDEO.videoHealthTimers.get(key));
     VIDEO.videoHealthTimers.delete(key);
+  };
+  const resetHealthSession = () => {
+    const current = sessionIdentity();
+    if (healthSession !== current) {
+      clearHealthTimers();
+      VIDEO.videoHealthRetries = 0;
+      healthSession = current;
+    }
+    return current;
   };
 
   const compactStats = async pc => {
@@ -185,15 +197,28 @@
   };
 
   const scheduleVideoHealth = (remoteId, pc) => {
+    if (!interrogationActive() || VIDEO.pcs.get(remoteId) !== pc) return;
+    const session = resetHealthSession();
     const key = String(remoteId);
+    const existing = VIDEO.videoHealthTimers.get(key);
+    // Repeated sync / ontrack events must not postpone an already scheduled probe.
+    // A replacement peer or changed room/session receives a fresh schedule.
+    if (existing?.pc === pc && existing.session === session) return;
     clearHealthTimers(remoteId);
-    const timers = [];
+    const record = {pc, session, timers: []};
+    VIDEO.videoHealthTimers.set(key, record);
+    const current = () => interrogationActive() &&
+      sessionIdentity() === session && VIDEO.pcs.get(remoteId) === pc &&
+      VIDEO.videoHealthTimers.get(key) === record;
 
     const probe = delay => setTimeout(async () => {
-      if (!interrogationActive() || VIDEO.pcs.get(remoteId) !== pc) return;
+      if (!current()) return;
       await nudgeRemotePlayback();
+      if (!current()) return;
       const good = await videoHasDecodedFrames(pc);
-      await reportDiag(good ? `viewer-video-ok-${delay}` : `viewer-video-black-${delay}`, pc);
+      if (!current()) return;
+      // Diagnostics must not delay or prevent recovery on a degraded network.
+      void reportDiag(good ? `viewer-video-ok-${delay}` : `viewer-video-black-${delay}`, pc);
       if (good) {
         VIDEO.videoHealthRetries = 0;
         clearHealthTimers(remoteId);
@@ -205,6 +230,8 @@
       if (VIDEO.videoHealthRetries >= 2) {
         const status = byId('videoConnectionStatus');
         if (status) { status.textContent='Vidéo non reçue · reconnexion nécessaire'; status.dataset.kind='error'; }
+        // Keep the record for this peer: sync must not restart exhausted probes.
+        record.timers.forEach(clearTimeout);
         return;
       }
       VIDEO.videoHealthRetries += 1;
@@ -212,8 +239,13 @@
       try { await joinVideoAsViewer(true, false); } catch (_) {}
     }, delay);
 
-    timers.push(probe(1800), probe(5500), probe(9000));
-    VIDEO.videoHealthTimers.set(key, timers);
+    record.timers.push(probe(1800), probe(5500), probe(9000));
+  };
+
+  const baseClosePeer = closePeer;
+  closePeer = function(remoteId, ...args) {
+    clearHealthTimers(remoteId);
+    return baseClosePeer.call(this, remoteId, ...args);
   };
 
   const baseNewPeer = newPeer;
@@ -267,14 +299,18 @@
     const enq = STATE.sync?.players?.find(p => p.public_role === 'enqueteur');
     if (!enq) return;
 
+    const session = resetHealthSession();
     if (fromUser) VIDEO.videoHealthRetries = 0;
 
     const audioOnly = !!liveAudioTrack() && !remoteVideoLooksRenderable();
-    if (audioOnly && !force) force = true;
+    // Automatic sync must not force endless audio-only reconnects. The health
+    // monitor owns the bounded retry budget; an explicit user retry can force.
+    if (audioOnly && !force && fromUser) force = true;
 
     if (force) clearHealthTimers(enq.id);
     const result = await baseJoinViewer(force, fromUser);
     setTimeout(() => {
+      if (sessionIdentity() !== session || !interrogationActive()) return;
       const pc = VIDEO.pcs.get(enq.id);
       if (pc && !remoteVideoLooksRenderable()) scheduleVideoHealth(enq.id, pc);
     }, 1300);
@@ -287,14 +323,22 @@
     const role = STATE.sync?.player?.public_role;
     if (!OBSERVER_ROLES.has(role) || !interrogationActive()) {
       clearHealthTimers();
+      healthSession = '';
+      VIDEO.videoHealthRetries = 0;
       return result;
     }
+    resetHealthSession();
 
     const enq = STATE.sync?.players?.find(p => p.public_role === 'enqueteur');
-    if (!enq) return result;
+    if (!enq) { clearHealthTimers(); return result; }
     const pc = VIDEO.pcs.get(enq.id);
-    if (pc && !remoteVideoLooksRenderable()) scheduleVideoHealth(enq.id, pc);
-    if (remoteVideoLooksRenderable()) nudgeRemotePlayback().catch(()=>{});
+    if (!pc) clearHealthTimers(enq.id);
+    else if (!remoteVideoLooksRenderable()) scheduleVideoHealth(enq.id, pc);
+    else {
+      clearHealthTimers(enq.id);
+      VIDEO.videoHealthRetries = 0;
+      nudgeRemotePlayback().catch(()=>{});
+    }
     return result;
   };
 
@@ -302,6 +346,8 @@
   stopLocalCapture = function(...args) {
     clearHealthTimers();
     VIDEO.videoHealthRetries = 0;
+    healthSession = '';
     return baseStopLocalCapture.apply(this, args);
   };
 })();
+
