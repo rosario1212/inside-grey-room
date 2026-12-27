@@ -43,6 +43,18 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Fail on high or critical production vulnerabilities
         run: npm audit --omit=dev --audit-level=high
+      - name: Inventory full dependency advisories (including development tools)
+        if: always()
+        run: |
+          npm audit --json > npm-audit-all.json || true
+          node --input-type=module -e "import {readFileSync} from 'node:fs'; const r=JSON.parse(readFileSync('npm-audit-all.json','utf8')); if(!r.metadata?.vulnerabilities || !r.vulnerabilities) throw Error('Full dependency audit unavailable'); console.log(JSON.stringify({counts:r.metadata.vulnerabilities,packages:Object.entries(r.vulnerabilities).map(([name,v])=>({name,severity:v.severity,range:v.range,direct:v.isDirect,fixAvailable:v.fixAvailable,advisories:v.via.filter(x=>typeof x==='object').map(x=>({title:x.title,url:x.url,severity:x.severity}))}))},null,2));"
+      - name: Upload complete dependency audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-npm-audit
+          path: npm-audit-all.json
+          if-no-files-found: warn
       - name: Verify API credentials cannot persist offline
         run: node scripts/v698-api-cache-and-turn-check.mjs
       - name: Check TURN room authorization and rate-limit boundary

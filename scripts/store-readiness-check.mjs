@@ -146,6 +146,30 @@ if (appStoreDoc && version && !appStoreDoc.includes(`v${version}`)) {
   warnings.push(`APP-STORE-RELEASE.md does not mention current internal package version v${version}`);
 }
 
+// IGR-01: check all shipped JS, including the immutable v702 concatenated
+// chunks and standalone copies. Report only asset names, never private text.
+// This is a known-pattern release guard, not proof of secrecy when it passes.
+const heritagePrivateMarkers = [
+  /\bconst\s+PACKS\s*=\s*\{[\s\S]*?\bsecrets\s*:\s*\{/,
+  /\bgrade\s*:\s*[012]\s*,\s*title\s*:/,
+  /\bIGR_HERITAGE_MAITRE_DATA\s*=\s*Object\.freeze\(\{META,VARIANTS,ROLES,PACK\}\)/,
+];
+const heritageLeakAssets=[];
+for (const dir of ['www','dist']) {
+  const folder=path.join(root,dir);
+  if(!fs.existsSync(folder))continue;
+  for(const entry of fs.readdirSync(folder,{withFileTypes:true})) {
+    if(!entry.isFile()||!entry.name.endsWith('.js'))continue;
+    const content=fs.readFileSync(path.join(folder,entry.name),'utf8');
+    if(heritagePrivateMarkers.some(rx=>rx.test(content)))heritageLeakAssets.push(dir+'/'+entry.name);
+  }
+}
+if(heritageLeakAssets.length) {
+  const blocker='HÉRITAGE online confidentiality: known client-side role/outcome data found in '+heritageLeakAssets.length+' built asset(s). Move online cards/results to authorized server projections and verify cross-role/phase isolation before commercial release.';
+  if(process.argv.includes('--commercial'))failures.push(blocker);
+  else warnings.push(blocker);
+}
+
 // Account-bound blocker: intentionally a warning during the playtest phase.
 // It becomes a hard release blocker before the first paid commercial submission.
 const billingBlocker='Commercial billing is intentionally not wired yet. Before paid store submission, connect StoreKit 2 and Google Play Billing to IGR_STORE_COMMERCE_ADAPTER, validate receipts server-side, grant premium entitlements from verified purchases, and provide Restore Purchases.';
