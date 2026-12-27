@@ -100,6 +100,7 @@ const context={
   console,Promise,Date,AbortController,setTimeout,clearTimeout,URL,
   window:{},SUPABASE_KEY:'sb_publishable_qa_test_only',
   STATE:{room:'QA701',token:'00000000-0000-4000-8000-000000000701',sync:null},
+  rpc:async()=>{}, // Fixture: the diagnostics RPC is deliberately offline.
   newPeer:()=>fakePlayer,
   ensureLocalVideo:async()=>{cameraCalls++;order.push('camera');return {};},
   startVideo:async()=>{videoStarts++},

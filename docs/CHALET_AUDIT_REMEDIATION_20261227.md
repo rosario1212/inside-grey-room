@@ -12,7 +12,7 @@ Baseline: frozen commit f102955fa8436d03b73ad8c1788e131172d9a44a. Working branch
 | IGR-01 Heritage | Commercial blocker; explicit known-pattern asset guard added | Move online private cards, conditional evidence and calculated outcomes to authorized server projections. Never send a whole online pack to guests. Separate licensed local Pass & Play; verify cache purge and asset access for public/guest/host. Existing beta must not be described as secure. |
 | IGR-02 native commerce | Commercial blocker remains | Store account/product setup, verified transactions and restoration in sandbox; do not accept real payments during playtest. |
 | IGR-05 Cartel 029 | No fabricated approvals | Independent narrative review and a complete 6–11-player run. |
-| IGR-09 dependencies/permissions | Re-audit pending | Run full and production-only npm audits; scoped RPC permission review, no blanket grant revocations. |
+| IGR-09 dependencies/permissions | Full dependency audit locally clean after pinned Capacitor 8.7.2 and in-range lock refresh (8 advisories → 0); production-only audit also clean. Native build CI pending. | Verify CI on new lock. RPCs without token parameters checked: four create/join/support functions rate-limited, one read-only catalogue status; remaining token-gated RPCs need granular verification, no blanket revocations. |
 | IGR-10 physical QA / staging | Pending | Test isolated rooms or separate staging database. Record pass/fail by device and network, not synthetic claims. |
 
 ## Chalet test protocol
