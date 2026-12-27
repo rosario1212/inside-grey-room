@@ -338,7 +338,7 @@ let syncRequest=0,lastAppliedRequest=0;
 let hWatcher=null,hLastSig='',hLastStage='',hVotePending=false,hFinishPending=false,hRolePending=false,hBrowsingLobby=false,hBrowseEpoch=0;
 function hSession(){return readJSON(HNET_KEY)}
 function saveHSession(v){writeJSON(HNET_KEY,v)}
-function clearHSession(){hBrowsingLobby=false;hBrowseEpoch++;del(HNET_KEY);hLastSig='';hLastStage='';if(hWatcher){clearInterval(hWatcher);hWatcher=null}}
+function clearHSession(){window.IGR_HERITAGE_PROJECTION_V1?.clear();hBrowsingLobby=false;hBrowseEpoch++;del(HNET_KEY);hLastSig='';hLastStage='';if(hWatcher){clearInterval(hWatcher);hWatcher=null}}
 function heritageMeta(campaign){return window.IGR_HERITAGE?.campaigns?.[campaign]}
 function heritageCarry(campaign){
   try{const s=window.IGR_HERITAGE?.get?.(campaign);if(!s)return[];if(campaign==='cendres'){return [`Crise : ${s.cendres?.crisis?.label||'SOUS CONTRÔLE'}`,`${s.cendres?.network?.nodes?.length||0} identités`,`${s.cendres?.network?.links?.length||0} connexions`]}return [`${(s.kuroi?.debts||[]).filter(d=>d.status==='due').length} dettes ouvertes`,`${s.kuroi?.chronicle?.length||0} faits dans la Chronique`]}catch{return[]}
@@ -390,7 +390,10 @@ async function syncHeritageOnline(force=false){
     const sig=JSON.stringify([d.room?.status,d.room?.stage,d.room?.phase_index,d.room?.decision_id,
       ballot?.vote_round,ballot?.votes_cast,ballot?.my_vote,(d.players||[]).map(p=>[p.id,p.ready,p.role_id,p.preferred_role])]);
     if(!force&&sig===hLastSig)return;
-    routeHOnline(d);hLastSig=sig;
+    let projected=true;
+    if(d.room?.stage==='role_reading'){try{await window.IGR_HERITAGE_PROJECTION_V1.load(d,s)}catch{projected=false}}
+    if(request<lastAppliedRequest||hBrowsingLobby||epoch!==hBrowseEpoch||hSession()?.token!==s.token)return;
+    routeHOnline(d);hLastSig=projected?sig:'';
   }catch(e){
     if(request<lastAppliedRequest||epoch!==hBrowseEpoch||hSession()?.token!==s.token)return;
     console.warn('heritage online sync',e.message);
@@ -491,7 +494,7 @@ async function startHeritageOnline(){
   await syncHeritageOnline(true).catch(()=>{});
  }
 }
-function bridgeBase(d,stage){const s=hSession(),players=(d.players||[]).map(p=>({id:p.id,name:p.pseudo,roleId:p.role_id}));return {version:2,online:true,campaignCarry:d.room.campaign_carry||null,campaignId:d.room.campaign_id,chapter:Number(d.room.chapter),players,revealIndex:Math.max(0,players.findIndex(p=>p.id===d.player.id)),revealed:[],phaseIndex:Number(d.room.phase_index||0),stage,decision:d.room.decision_id||null,result:d.room.decision_id?heritageResult(d.room.campaign_id,d.room.chapter,d.room.decision_id):null,practice:!!s?.practice,startedAt:new Date().toISOString(),finished:false}}
+function bridgeBase(d,stage){const s=hSession(),players=(d.players||[]).map(p=>({id:p.id,name:p.pseudo,roleId:p.role_id}));return {version:2,online:true,onlineRoomCode:d.room.code,campaignCarry:d.room.campaign_carry||null,campaignId:d.room.campaign_id,chapter:Number(d.room.chapter),players,revealIndex:Math.max(0,players.findIndex(p=>p.id===d.player.id)),revealed:[],phaseIndex:Number(d.room.phase_index||0),stage,decision:d.room.decision_id||null,result:d.room.decision_id?heritageResult(d.room.campaign_id,d.room.chapter,d.room.decision_id):null,practice:!!s?.practice,startedAt:new Date().toISOString(),finished:false}}
 function patchOnlineRoleScreen(d=null){if(!hSession()||!$('.hplay-reveal'))return;const head=$('.hplay-reveal .hplay-mode');if(head&&d)head.textContent=`EN LIGNE · ${d.players.filter(p=>p.ready).length}/${d.players.length} PRÊTS`;const quit=$('[data-hp-action="abort"]');if(quit)quit.textContent='← Quitter';const action=$('[data-hp-action="hide-next"]');if(action)action.textContent='J’AI LU · PRÊT';const pass=$('.hplay-private.is-closed .hplay-eyebrow');if(pass&&/PASSEZ LE TÉLÉPHONE/i.test(pass.textContent||''))pass.textContent='VOTRE CARTE PRIVÉE';const p=$('.hplay-private.is-closed p');if(p&&/Personne d’autre/i.test(p.textContent||''))p.textContent='Uniquement visible sur votre téléphone.'}
 function renderHRole(d){const live=bridgeBase(d,'reveal');writeJSON(HERITAGE_LIVE_KEY,live);window.IGR_HERITAGE_PLAY?.resume?.();setTimeout(()=>patchOnlineRoleScreen(d),0)}
 async function readyHeritageOnline(){const s=hSession();if(!s)return;try{await rpc('igr_heritage_online_ready',{p_code:s.code,p_player_token:s.token});await syncHeritageOnline(true)}catch(e){console.error(e);toastX('Impossible de valider la carte.')}}
@@ -668,7 +671,7 @@ function backHeritageLobby(to){
 function resumeHeritageOnline(){if(!hSession())return toastX('Aucune cellule HÉRITAGE à reprendre.');startHWatcher(true)}
 
 function interceptHeritageOnline(e){const s=hSession();if(!s)return;const hp=e.target.closest?.('[data-hp-action],[data-hp-option]');if(!hp)return;const a=hp.dataset.hpAction;if(a==='hide-next'){e.preventDefault();e.stopImmediatePropagation();readyHeritageOnline();return}if(a==='phase-next'||a==='decision'){e.preventDefault();e.stopImmediatePropagation();advanceHeritageOnline();return}if(a==='phase-prev'){e.preventDefault();e.stopImmediatePropagation();return}if(hp.dataset.hpOption){e.preventDefault();e.stopImmediatePropagation();decideHeritageOnline(hp.dataset.hpOption);return}if(a==='abort'||a==='session-menu'){e.preventDefault();e.stopImmediatePropagation();leaveHeritageOnline();return}if(a==='finish'){e.preventDefault();e.stopImmediatePropagation();if(!s.hostToken){clearHSession();del(HERITAGE_LIVE_KEY);renderHome();return}void finishHeritageOnlineHost();return}}
-async function handleHNetClick(e){const b=e.target.closest?.('[data-hnet]');if(!b)return;e.preventDefault();if(b.dataset.hnet==='copy-code'){const code=b.dataset.code||'';try{await navigator.clipboard.writeText(code);toastX('Code copié.')}catch{toastX('Code à partager : '+code)}return}if(b.dataset.hnet==='role'){if(b.dataset.random==='1'){void drawHeritageOnlineRole();return}if(b.getAttribute('aria-pressed')!=='true')void chooseHeritageRole(b.dataset.role||'');return}if(b.dataset.hnet==='start')startHeritageOnline();if(b.dataset.hnet==='leave')leaveHeritageOnline()}
+async function handleHNetClick(e){const b=e.target.closest?.('[data-hnet]');if(!b)return;e.preventDefault();if(b.dataset.hnet==='copy-code'){const code=b.dataset.code||'';try{await navigator.clipboard.writeText(code);toastX('Code copié.')}catch{toastX('Code à partager : '+code)}return}if(b.dataset.hnet==='role'){if(b.dataset.random==='1'){void drawHeritageOnlineRole();return}if(b.getAttribute('aria-pressed')!=='true')void chooseHeritageRole(b.dataset.role||'');return}if(b.dataset.hnet==='projection-retry'){void syncHeritageOnline(true);return}if(b.dataset.hnet==='start')startHeritageOnline();if(b.dataset.hnet==='leave')leaveHeritageOnline()}
 
 /* ------------------------------------------------------------------
    BOOT / WRAPPERS
@@ -690,3 +693,4 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
+

@@ -1,6 +1,6 @@
 // Roster layout hotfix: refresh the installed worker and re-cache the new stylesheet.
 // Kuroi artwork and stylesheet have independent versioned URLs; preserve the existing cache contract.
-const CACHE='igr-v833-four-device-launch-20261122-auditfix-20261227';
+const CACHE='igr-v833-four-device-launch-20261122-heritage-projection-20261227';
 const SHELL=[
   '/kuroi-irezumi-v1.css?v=20261126-5',
   '/cendres-classified-v1.css?v=20261126-1',

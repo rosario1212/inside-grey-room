@@ -10,7 +10,7 @@ ok(runtime.includes('À FAIRE MAINTENANT'),'v55 immediate role objective missing
 ok(runtime.includes('DÉLIBÉRATION COLLECTIVE')&&!runtime.includes('data-h55-decide'),'MAÎTRE majority vote must not be hijacked by the legacy audit overlay');
 ok(runtime.includes('DOSSIER VIVANT'),'v55 MAÎTRE compact dossier missing');
 ok(generic.includes('roleCard:(campaign,chapter,roleId)'),'CENDRES/KUROI safe role-card accessor missing');
-ok(maitre.includes("roleCard:(chapter,roleId,variantKey"),'MAÎTRE safe role-card accessor missing');
+ok(maitre.includes("IGR_HERITAGE_PROJECTION_V1?.read(d)")&&runtime.includes("IGR_HERITAGE_PROJECTION_V1?.read(d)")&&!maitre.includes("IGR_HERITAGE_MAITRE?.roleCard?."),'MAÎTRE online card must use the server-authenticated projection');
 ok(migration.includes("set role_id='avocat',ready=false"),'MAÎTRE host must become Avocat');
 ok(migration.includes("v_player.role_id<>'juge'"),'MAÎTRE judge-authority guard missing');
 ok(migration.includes('igr_heritage_online_decide_v55'),'v55 decision RPC missing');
@@ -25,3 +25,4 @@ try{
 }catch{}
 if(fail.length){console.error('\nHÉRITAGE v55 audit check FAILED:\n- '+fail.join('\n- '));process.exit(1)}
 console.log('HÉRITAGE v55 audit checks OK');
+

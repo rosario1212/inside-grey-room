@@ -5,7 +5,8 @@ const NATIVE=new Set(['https://insidegreyroom.local','http://insidegreyroom.loca
 // Explicitly approved preview hosts only; no wildcard and no arbitrary origin reflection.
 const PREVIEW_ORIGINS=new Set([
  'https://chalet-preview-2027-01-f102955-inside-grey-room.alial-khafaji2002.workers.dev',
- 'https://chalet-audit-fix-2027-01-inside-grey-room.alial-khafaji2002.workers.dev'
+ 'https://chalet-audit-fix-2027-01-inside-grey-room.alial-khafaji2002.workers.dev',
+ 'https://chalet-audit-followup-2027-01-inside-grey-room.alial-khafaji2002.workers.dev'
 ]);
 const ORIGINS=new Set([PROD_ORIGIN,...NATIVE]);
 const originAllowed=(req,origin)=>!origin||ORIGINS.has(origin)||

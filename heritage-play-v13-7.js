@@ -470,9 +470,10 @@ function startSession(id,n,names){
   saveLive(live);renderReveal(live,false);
 }
 function roleFor(id,roleId){return ROLES[id].find(r=>r.id===roleId)}
-function secretFor(live,roleId){return PACKS[live.campaignId].chapters[live.chapter].secrets[roleId]||['Aucune information supplémentaire.','Aider le groupe à recouper les faits.']}
+function secretFor(live,roleId){if(live.online){const card=window.IGR_HERITAGE_PROJECTION_V1?.readLive(live,roleId);return card?[card.secret,card.objective]:null}return PACKS[live.campaignId].chapters[live.chapter].secrets[roleId]||['Aucune information supplémentaire.','Aider le groupe à recouper les faits.']}
 function renderReveal(live,show){
-  const p=live.players[live.revealIndex],role=roleFor(live.campaignId,p.roleId),sec=secretFor(live,p.roleId),total=live.players.length;
+  const p=live.players?.[live.revealIndex],role=p?roleFor(live.campaignId,p.roleId):null,sec=p?secretFor(live,p.roleId):null,total=live.players?.length||0;
+  if(live.online&&(!role||!sec)){shellPut('<main class="page hplay hplay-reveal"><section class="hplay-private"><h1>Carte privée indisponible</h1><p>La fiche doit être confirmée par le serveur. Aucun contenu local ne la remplace.</p><button class="btn primary" data-hnet="projection-retry">RÉESSAYER</button><button class="btn" data-hnet="leave">QUITTER</button></section></main>');return}
   shellPut(`<main class="page hplay hplay-reveal hplay-theme-${live.campaignId}">
     <header class="hplay-top"><button class="hplay-back" data-hp-action="abort">× <span>Quitter</span></button><div class="hplay-mode">CARTE PRIVÉE ${live.revealIndex+1}/${total}</div></header>
     <section class="hplay-private ${show?'is-open':'is-closed'}">
@@ -808,3 +809,4 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
+

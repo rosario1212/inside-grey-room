@@ -9,7 +9,7 @@ const css=read('lobby-mobile-polish-v831.css'),ui=read('lobby-mobile-polish-v831
 const web=read('scripts/build-web.mjs'),mobile=read('scripts/build-mobile.mjs');
 const finalizer=read('scripts/finalize-cartel030-release.mjs');
 const revision='v833-four-device-launch-20261122';
-const pwaRevision='v833-four-device-launch-20261122-auditfix-20261227';
+const pwaRevision='v833-four-device-launch-20261122-heritage-projection-20261227';
 
 for(const file of ['app-v11.js','lobby-mobile-polish-v831.js'])
  execFileSync(process.execPath,['--check',file],{stdio:'pipe'});
@@ -125,3 +125,4 @@ assert(sw.includes("const CACHE='igr-"+pwaRevision+"'"));
 assert(finalizer.includes("const clientVersion='"+revision+"'"));
 assert(finalizer.includes("const pwaVersion='"+pwaRevision+"'"));
 console.log('PASS v831: compact roster, original actions, verified presence, proper door resume, accessible controls, web/native packaging.');
+
