@@ -9,7 +9,7 @@ Bêta actuelle : version interne v12.11.0 ; version store 1.0.0, build initial 1
 - iOS deployment target: iOS 15.0+
 - Submission toolchain: Xcode 26+ / iOS 26 SDK+
 - First release target: iPhone (`TARGETED_DEVICE_FAMILY = 1`)
-- Internal version currently comes from `package.json`; the public store version can be overridden with `IOS_MARKETING_VERSION` and build number with `IOS_BUILD_NUMBER`
+- Internal version comes from `package.json`. The shared native release profile defaults to public version `1.0.0` and internal-derived build `121100` (for internal 12.11.0). Use `IGR_STORE_VERSION` / `IGR_STORE_BUILD` or the platform overrides `IOS_MARKETING_VERSION` / `IOS_BUILD_NUMBER`. Increase the build for every upload.
 - Camera and microphone usage strings are injected in `Info.plist`
 - `PrivacyInfo.xcprivacy` is included in the app resources
 - Standard Apple/WebKit encryption only; `ITSAppUsesNonExemptEncryption=false`
@@ -43,10 +43,29 @@ npm run ios:sim
 Example first public version:
 
 ```bash
-IOS_MARKETING_VERSION=1.0.0 IOS_BUILD_NUMBER=1 IOS_TEAM_ID=YOUR_TEAM_ID npm run ios:archive
+IOS_MARKETING_VERSION=1.0.0 IOS_BUILD_NUMBER=121100 IOS_TEAM_ID=YOUR_TEAM_ID npm run ios:archive
 ```
 
 You can also use **Product > Archive** in Xcode and then **Distribute App > App Store Connect**.
+
+## Manual signed TestFlight candidate (GitHub Actions)
+
+The `iOS TestFlight Candidate` workflow creates a signed, checked IPA and release manifest; it **never uploads** to Apple or enables payments. The existing unsigned iOS CI continues to run without signing credentials.
+
+Before running it:
+
+1. Activate the Apple Developer membership, register the explicit App ID `com.insidegreyroom.game`, and create the corresponding App Store Connect app.
+2. On a trusted Mac, export the Apple Distribution certificate **with its private key** as a password-protected P12 and download an App Store Connect distribution provisioning profile for that exact app/team. Keep a secure offline copy.
+3. In GitHub Settings → Environments, configure `mobile-beta-signing` with approval by the owner and allowed branches restricted to reviewed `main` and `chalet/beta-2027-01-candidate`. Add the environment secrets:
+   - `IOS_DISTRIBUTION_CERT_P12_BASE64` (base64 P12)
+   - `IOS_DISTRIBUTION_CERT_PASSWORD`
+   - `IOS_APP_STORE_PROFILE_BASE64` (base64 .mobileprovision)
+   - `IOS_TEAM_ID` (10-character Apple Team ID)
+4. Do not paste or commit any certificate, profile, password or private key into chat or source. The manual workflow must first exist on the default GitHub branch; the candidate PR does not authorize that merge.
+5. Run Actions → **iOS TestFlight Candidate** on the reviewed commit. Set public version `1.0.0` and the next unused build number (`121100` only if it has not yet been uploaded). The workflow checks the profile's app ID, team, expiration, certificate match and distribution entitlements, then verifies the exported IPA's signature and metadata.
+6. Download `inside-grey-room-testflight-ipa`; compare `ios-release-manifest.json` with the Android manifest (same source commit, public version and build for the group test). Verify SHA-256. Upload the IPA manually to App Store Connect with Apple's Transporter or Xcode Organizer, then assign the build in TestFlight. External testers may require Beta App Review.
+
+The first real signing run and store acceptance remain unverified until owner-supplied credentials and a physical device are available. See [Apple's provisioning profile guide](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/) and [GitHub's signing guidance](https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms/sign-xcode-applications).
 
 ## Premium content / StoreKit blocker
 
@@ -60,7 +79,9 @@ Before exposing paid premium content in a public App Store build:
 4. handle revoked/refunded transactions;
 5. test sandbox/TestFlight purchase and **Restore Purchases** on a second installation/device.
 
-Do not restore the legacy invite-code UI to the native app as an alternate premium unlock path.
+Do not restore the legacy invite-code UI to the native app as an alternate premium unlock path. In the no-sale beta, locked extensions explicitly show purchase unavailability and do not offer a clickable buy button or fallback CHF price. Existing server-authorized host/test licences remain available. Native purchase UI requires a complete configured adapter and a real localized store price.
+
+`npm run store:check` validates the test build. `npm run store:commercial-check` is intentionally RED for a paid release until the above billing and receipt-validation work is implemented and verified. Do not treat a green beta check as permission to start selling.
 
 ## App Store Connect — privacy answers
 

@@ -17,13 +17,18 @@ permissions:
 
 jobs:
   build-aab:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/chalet/beta-2027-01-candidate'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: mobile-beta-signing
     env:
       ANDROID_VERSION_NAME: ${{ inputs.version_name }}
       ANDROID_VERSION_CODE: ${{ inputs.version_code }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Node 22
         uses: actions/setup-node@v7
@@ -37,15 +42,33 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Validate store version inputs
+        run: |
+          set -euo pipefail
+          node --input-type=module - <<'NODE' >> "$GITHUB_ENV"
+          import {readFileSync} from 'node:fs';
+          import {resolveNativeRelease} from './scripts/mobile-release-version.mjs';
+          const r=resolveNativeRelease(JSON.parse(readFileSync('package.json')).version,'android');
+          console.log('ANDROID_VERSION_NAME='+r.marketingVersion);
+          console.log('ANDROID_VERSION_CODE='+r.build);
+          NODE
+          node scripts/mobile-artifact-manifest-qa.mjs
+          python3 scripts/native-package-contract-qa.py
+
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Build and synchronize Android project
-        run: npm run android:sync
+        run: |
+          npm run android:sync
+          node scripts/store-readiness-check.mjs
 
       - name: Build release App Bundle
         working-directory: android
         run: ./gradlew bundleRelease
+
+      - name: Verify release package before signing
+        run: python3 scripts/native-package-qa.py aab android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Require signing secrets
         env:
@@ -54,23 +77,25 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          test -n "$KEYSTORE_B64" || (echo 'Missing ANDROID_KEYSTORE_BASE64' && exit 1)
-          test -n "$STORE_PASS" || (echo 'Missing ANDROID_KEYSTORE_PASSWORD' && exit 1)
-          test -n "$KEY_ALIAS" || (echo 'Missing ANDROID_KEY_ALIAS' && exit 1)
-          test -n "$KEY_PASS" || (echo 'Missing ANDROID_KEY_PASSWORD' && exit 1)
-          trap 'rm -f upload-keystore.jks' EXIT
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > upload-keystore.jks
-          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
-            -keystore upload-keystore.jks \
-            -storepass "$STORE_PASS" \
-            -keypass "$KEY_PASS" \
-            android/app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS"
-          jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab
-          rm -f upload-keystore.jks
+          set -euo pipefail
+          umask 077
+          for key in KEYSTORE_B64 STORE_PASS KEY_ALIAS KEY_PASS; do
+            if [ -z "${!key:-}" ]; then echo "::error::Missing required Android signing secret: $key"; exit 1; fi
+          done
+          signing="$(mktemp -d "$RUNNER_TEMP/igr-android-signing.XXXXXX")"
+          trap 'rm -rf "$signing"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$signing/upload-keystore.jks"
+          artifact=android/app/build/outputs/bundle/release/app-release.aab
+          bash scripts/sign-android-aab.sh "$artifact" "$signing/upload-keystore.jks" "$KEY_ALIAS"
+          python3 scripts/native-package-qa.py aab "$artifact"
+          node scripts/mobile-artifact-manifest.mjs android "$artifact" build/distribution/android-release-manifest.json
 
       - name: Upload signed AAB
         uses: actions/upload-artifact@v7
         with:
           name: inside-grey-room-play-aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            build/distribution/android-release-manifest.json
           if-no-files-found: error
+          retention-days: 30

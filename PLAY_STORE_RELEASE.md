@@ -53,19 +53,23 @@ From Android Studio choose a physical Android device whenever possible and run t
 Local unsigned release bundle:
 
 ```bash
-ANDROID_VERSION_NAME=1.0.0 ANDROID_VERSION_CODE=1 npm run android:bundle
+ANDROID_VERSION_NAME=1.0.0 ANDROID_VERSION_CODE=121100 npm run android:bundle
 ```
+
+The default public version is `1.0.0` and the build code is derived from the internal game version (`121100` for 12.11.0); the shared `IGR_STORE_VERSION` / `IGR_STORE_BUILD` variables or platform-specific overrides may explicitly set them. Increase the code for each upload.
 
 Output:
 `android/app/build/outputs/bundle/release/app-release.aab`
 
-For Google Play the upload bundle must be signed. The repository contains a manual GitHub Actions workflow `Android Play Bundle` that signs the AAB when these repository secrets exist:
+For Google Play the upload bundle must be signed. The repository contains a manual GitHub Actions workflow `Android Play Bundle` that signs and checks the AAB. Configure the protected GitHub environment `mobile-beta-signing` with owner approval and restricted reviewed branches (`main` and `chalet/beta-2027-01-candidate`), then add these environment secrets:
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-Never commit the keystore or its passwords.
+Never commit the keystore or its passwords or paste them into chat. Reuse the registered upload key if the app is already enrolled in Play App Signing; do not create a replacement unless following Google's upload-key reset process.
+
+The unsigned Android CI also signs a disposable copy of its AAB with a short-lived synthetic key, checks the signature and manifest, then deletes both key and copy without altering or uploading the original test artifacts. This does not verify your real upload key. The workflow is manual, never uploads to Google, and retains the AAB and `android-release-manifest.json` in `inside-grey-room-play-aab`. Confirm the full source commit, public version, build number and SHA-256 before uploading manually to the Play Console internal test track. For a matched iPhone/Android beta, the iOS and Android manifests must identify the same reviewed commit and release version/build. No paid release is authorized by this test signing flow.
 
 ## Create an upload key
 Example on a trusted computer:
@@ -92,7 +96,9 @@ Before selling any premium digital pack through the Google Play version:
 4. correctly handle pending, cancelled, refunded/revoked and duplicate purchases;
 5. test with Play license testers/internal testing, including reinstall/new-device restore.
 
-Do not re-enable the legacy DLC invitation/code input as an alternative commercial unlock path inside the Play-distributed app.
+Do not re-enable the legacy DLC invitation/code input as an alternative commercial unlock path inside the Play-distributed app. The native no-sale beta shows purchase unavailability rather than an inactive buy button. Existing authorized host/test licences remain valid. Only a complete adapter with a live localized Play price may enable purchase UI.
+
+`npm run store:check` validates the beta. `npm run store:commercial-check` deliberately fails until paid billing and receipt verification are implemented; this is a hard commercial-release gate, not a build failure for the free test programme.
 
 ## Play Console checklist
 ### App content

@@ -2,17 +2,24 @@
 // Keep TURN credentials server-side and restrict browser origins.
 const PROD_ORIGIN='https://inside-grey-room-last.alial-khafaji2002.workers.dev';
 const NATIVE=new Set(['https://insidegreyroom.local','http://insidegreyroom.local','capacitor://localhost','http://localhost','https://localhost','null']);
+// Explicitly approved preview hosts only; no wildcard and no arbitrary origin reflection.
+const PREVIEW_ORIGINS=new Set([
+ 'https://chalet-preview-2027-01-f102955-inside-grey-room.alial-khafaji2002.workers.dev',
+ 'https://chalet-audit-fix-2027-01-inside-grey-room.alial-khafaji2002.workers.dev'
+]);
 const ORIGINS=new Set([PROD_ORIGIN,...NATIVE]);
+const originAllowed=(req,origin)=>!origin||ORIGINS.has(origin)||
+ (PREVIEW_ORIGINS.has(origin)&&origin===new URL(req.url).origin);
 function corsHeaders(req){
  const origin=req.headers.get('Origin');
- return {'Access-Control-Allow-Origin':!origin||ORIGINS.has(origin)?origin||PROD_ORIGIN:'',
+ return {'Access-Control-Allow-Origin':originAllowed(req,origin)?origin||PROD_ORIGIN:'',
   'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, apikey',
   'Cache-Control':'private, no-store, max-age=0','Content-Type':'application/json; charset=utf-8','Vary':'Origin'};
 }
 function json(req,value,status=200){return new Response(JSON.stringify(value),{status,headers:corsHeaders(req)})}
 async function turn(req,env){
  const origin=req.headers.get('Origin');
- if(origin&&!ORIGINS.has(origin))return json(req,{error:'origin_not_allowed'},403);
+ if(!originAllowed(req,origin))return json(req,{error:'origin_not_allowed'},403);
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:corsHeaders(req)});
  // GET used to mint anonymous credentials. Retire it rather than trusting
  // client-supplied Origin headers as an authentication mechanism.
@@ -144,3 +151,4 @@ export default {
   return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers});
  }
 };
+

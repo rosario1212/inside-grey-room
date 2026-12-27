@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import './beta-commercial-readiness-qa.mjs';
+import './mobile-artifact-manifest-qa.mjs';
 
 const root = process.cwd();
 const failures = [];
@@ -59,8 +61,11 @@ requireMatch('scripts/prepare-ios.mjs', /IOS_MARKETING_VERSION/, 'must allow the
 requireMatch('scripts/prepare-android.mjs', /compileSdkVersion\s*=\s*36/, 'must compile against Android API 36');
 requireMatch('scripts/prepare-android.mjs', /targetSdkVersion\s*=\s*36/, 'must target Android API 36');
 requireMatch('scripts/prepare-android.mjs', /minSdkVersion\s*=\s*24/, 'must retain Android minSdk 24 unless intentionally changed');
-requireMatch('scripts/prepare-android.mjs', /usesCleartextTraffic=\"false\"/, 'must disable cleartext Android traffic');
-requireMatch('scripts/prepare-android.mjs', /allowBackup=\"false\"/, 'must disable Android application backup for private game/session data');
+requireMatch('scripts/prepare-android.mjs', /'usesCleartextTraffic':'false'/, 'must disable cleartext Android traffic');
+requireMatch('scripts/prepare-android.mjs', /'allowBackup':'false'/, 'must disable Android application backup for private game/session data');
+requireMatch('scripts/prepare-android.mjs', /'fullBackupContent':'false'/, 'must disable legacy Android full backup');
+requireMatch('scripts/prepare-android.mjs', /'dataExtractionRules':'@xml\/igr_data_extraction_rules'/, 'must attach Android 12+ extraction rules');
+requireFile('scripts/native-package-qa.py', 'compiled native package QA present');
 requireMatch('scripts/prepare-ios.mjs', /15\.0/, 'must retain iOS deployment target 15.0 unless intentionally changed');
 requireMatch('APP-STORE-RELEASE.md', /Xcode 26\+\s*\/\s*iOS 26 SDK\+/, 'must document the current Apple submission toolchain');
 requireMatch('PLAY_STORE_RELEASE.md', /compile\/target SDK 36/, 'must document Android API 36');
@@ -141,9 +146,35 @@ if (appStoreDoc && version && !appStoreDoc.includes(`v${version}`)) {
   warnings.push(`APP-STORE-RELEASE.md does not mention current internal package version v${version}`);
 }
 
+// IGR-01: check all shipped JS, including the immutable v702 concatenated
+// chunks and standalone copies. Report only asset names, never private text.
+// This is a known-pattern release guard, not proof of secrecy when it passes.
+const heritagePrivateMarkers = [
+  /\bconst\s+PACKS\s*=\s*\{[\s\S]*?\bsecrets\s*:\s*\{/,
+  /\bgrade\s*:\s*[012]\s*,\s*title\s*:/,
+  /\bIGR_HERITAGE_MAITRE_DATA\s*=\s*Object\.freeze\(\{META,VARIANTS,ROLES,PACK\}\)/,
+];
+const heritageLeakAssets=[];
+for (const dir of ['www','dist']) {
+  const folder=path.join(root,dir);
+  if(!fs.existsSync(folder))continue;
+  for(const entry of fs.readdirSync(folder,{withFileTypes:true})) {
+    if(!entry.isFile()||!entry.name.endsWith('.js'))continue;
+    const content=fs.readFileSync(path.join(folder,entry.name),'utf8');
+    if(heritagePrivateMarkers.some(rx=>rx.test(content)))heritageLeakAssets.push(dir+'/'+entry.name);
+  }
+}
+if(heritageLeakAssets.length) {
+  const blocker='HÉRITAGE online confidentiality: known client-side role/outcome data found in '+heritageLeakAssets.length+' built asset(s). Move online cards/results to authorized server projections and verify cross-role/phase isolation before commercial release.';
+  if(process.argv.includes('--commercial'))failures.push(blocker);
+  else warnings.push(blocker);
+}
+
 // Account-bound blocker: intentionally a warning during the playtest phase.
 // It becomes a hard release blocker before the first paid commercial submission.
-warnings.push('Commercial billing is intentionally not wired yet. Before store submission, connect StoreKit 2 and Google Play Billing to IGR_STORE_COMMERCE_ADAPTER, validate receipts server-side, grant premium entitlements from verified purchases, and provide Restore Purchases.');
+const billingBlocker='Commercial billing is intentionally not wired yet. Before paid store submission, connect StoreKit 2 and Google Play Billing to IGR_STORE_COMMERCE_ADAPTER, validate receipts server-side, grant premium entitlements from verified purchases, and provide Restore Purchases.';
+if(process.argv.includes('--commercial')) failures.push(billingBlocker);
+else warnings.push(billingBlocker);
 
 console.log('\nInside Grey Room — Store readiness gate');
 console.log('========================================');

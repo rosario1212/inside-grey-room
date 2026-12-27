@@ -30,3 +30,5 @@ for(const s of ['COURTROOM_ACTIVITY','activityRating(r,global)','stars(activityR
 }
 assert.ok(!source.includes('judicialAudienceCount'),'Timed judge hearing estimate must be gone');
 console.log('v709 duration + role activity: COURT/LONG, judge/no-judge regressions OK');
+// Run phase-action and countdown regressions in the shared web/native build.
+await import('./phase-action-context-qa.mjs');

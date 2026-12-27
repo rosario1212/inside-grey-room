@@ -1,0 +1,160 @@
+name: iOS TestFlight Candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Store version (x.y.z)'
+        default: '1.0.0'
+        required: true
+      build_number:
+        description: 'Unique increasing build number'
+        default: '121100'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  signed-ipa:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/chalet/beta-2027-01-candidate'
+    runs-on: macos-26
+    timeout-minutes: 40
+    environment: mobile-beta-signing
+    env:
+      IOS_MARKETING_VERSION: ${{ inputs.version_name }}
+      IOS_BUILD_NUMBER: ${{ inputs.build_number }}
+      IOS_BUNDLE_ID: com.insidegreyroom.game
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Validate release inputs and signing contract
+        run: |
+          set -euo pipefail
+          node --input-type=module - <<'NODE' >> "$GITHUB_ENV"
+          import {readFileSync} from 'node:fs';
+          import {resolveNativeRelease} from './scripts/mobile-release-version.mjs';
+          const r=resolveNativeRelease(JSON.parse(readFileSync('package.json')).version,'ios');
+          console.log('IOS_MARKETING_VERSION='+r.marketingVersion);
+          console.log('IOS_BUILD_NUMBER='+r.build);
+          NODE
+          python3 scripts/ios-signing-profile-qa.py
+          python3 scripts/native-package-contract-qa.py
+          node scripts/mobile-artifact-manifest-qa.mjs
+          xcodebuild -version
+
+      - name: Build locked native beta
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ios:sync
+          node scripts/store-readiness-check.mjs
+          plutil -lint ios/App/App/Info.plist
+          plutil -lint ios/App/App/PrivacyInfo.xcprivacy
+
+      - name: Resolve Swift package dependencies
+        run: |
+          for attempt in 1 2 3; do
+            if xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 15))"; fi
+          done
+          exit 1
+
+      # Secrets are only available to this explicit, protected manual job.
+      - name: Install and verify Apple distribution signing inputs
+        env:
+          IOS_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERT_P12_BASE64 }}
+          IOS_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERT_PASSWORD }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_APP_STORE_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          for key in IOS_P12_BASE64 IOS_P12_PASSWORD IOS_PROFILE_BASE64 IOS_TEAM_ID; do
+            if [ -z "${!key:-}" ]; then echo "::error::Missing required signing environment secret: $key"; exit 1; fi
+          done
+          signing="$RUNNER_TEMP/igr-ios-signing"
+          mkdir -p "$signing"
+          printf '%s' "$IOS_P12_BASE64" | base64 -D > "$signing/cert.p12"
+          printf '%s' "$IOS_PROFILE_BASE64" | base64 -D > "$signing/profile.mobileprovision"
+          security cms -D -i "$signing/profile.mobileprovision" > "$signing/profile.plist"
+          keychain="$signing/signing.keychain-db"
+          password="$(openssl rand -hex 32)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$signing/cert.p12" -P "$IOS_P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain"
+          security find-identity -v -p codesigning "$keychain" > "$signing/identities.txt"
+          uuid="$(python3 scripts/ios-signing-profile.py profile "$signing/profile.plist" "$signing/identities.txt" "$IOS_TEAM_ID" "$signing/export-options.plist")"
+          printf 'IGR_IOS_PROFILE_UUID=%s\n' "$uuid" >> "$GITHUB_ENV"
+          for profiles in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$profiles"
+            cp "$signing/profile.mobileprovision" "$profiles/$uuid.mobileprovision"
+          done
+          rm -f "$signing/cert.p12" "$signing/profile.plist" "$signing/identities.txt" "$signing/profile.mobileprovision"
+
+      - name: Archive the iPhone application
+        env:
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/InsideGreyRoom.xcarchive" \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
+            CODE_SIGN_IDENTITY='Apple Distribution' PROVISIONING_PROFILE_SPECIFIER="$IGR_IOS_PROFILE_UUID" \
+            archive
+
+      - name: Export and verify signed IPA (no upload to Apple)
+        env:
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          signing="$RUNNER_TEMP/igr-ios-signing"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/InsideGreyRoom.xcarchive" \
+            -exportPath "$signing/export" -exportOptionsPlist "$signing/export-options.plist"
+          shopt -s nullglob
+          ipas=("$signing/export/"*.ipa)
+          test "${#ipas[@]}" -eq 1 || (echo 'Expected exactly one exported IPA' && exit 1)
+          mkdir -p build/distribution
+          cp "${ipas[0]}" build/distribution/InsideGreyRoom.ipa
+          unzip -q build/distribution/InsideGreyRoom.ipa -d "$signing/verify"
+          apps=("$signing/verify/Payload/"*.app)
+          test "${#apps[@]}" -eq 1 || (echo 'Expected exactly one exported application' && exit 1)
+          codesign --verify --deep --strict "${apps[0]}"
+          codesign -d --entitlements :- "${apps[0]}" > "$signing/ipa-entitlements.plist"
+          python3 scripts/ios-signing-profile.py ipa "${apps[0]}/Info.plist" "$signing/ipa-entitlements.plist" "$IOS_TEAM_ID" "$IOS_MARKETING_VERSION" "$IOS_BUILD_NUMBER"
+          python3 scripts/native-package-qa.py ios-app "${apps[0]}"
+          node scripts/mobile-artifact-manifest.mjs ios build/distribution/InsideGreyRoom.ipa build/distribution/ios-release-manifest.json
+
+      - name: Retain verified IPA and manifest
+        uses: actions/upload-artifact@v7
+        with:
+          name: inside-grey-room-testflight-ipa
+          path: |
+            build/distribution/InsideGreyRoom.ipa
+            build/distribution/ios-release-manifest.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove signing material
+        if: always()
+        run: |
+          signing="$RUNNER_TEMP/igr-ios-signing"
+          security delete-keychain "$signing/signing.keychain-db" 2>/dev/null || true
+          if [ -n "${IGR_IOS_PROFILE_UUID:-}" ]; then
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$IGR_IOS_PROFILE_UUID.mobileprovision"
+            rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$IGR_IOS_PROFILE_UUID.mobileprovision"
+          fi
+          rm -rf "$signing" "$RUNNER_TEMP/InsideGreyRoom.xcarchive"

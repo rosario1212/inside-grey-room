@@ -17,8 +17,15 @@
   const nativeBuild=()=>window.IGR_NATIVE_STORE_BUILD===true||location.hostname==='insidegreyroom.local'||location.protocol==='capacitor:';
   const catalogue=()=>window.IGR_STORE_CATALOG||null;
   const product=key=>catalogue()?.product?.(key)||null;
-  const priceFor=key=>window.IGR_STORE_COMMERCE?.displayPrice?.(key)||product(key)?.fallbackPrice||'';
-  const hostOffer=key=>`Licence hôte · ${priceFor(key)||'prix Store'} · les invités rejoignent gratuitement`;
+  const fr=()=>window.IGR_LOCALE!=='en';
+  const purchaseAvailable=key=>window.IGR_STORE_COMMERCE?.canPurchase?.(key)===true;
+  const priceFor=key=>nativeBuild()?(window.IGR_STORE_COMMERCE?.displayPrice?.(key)||''):(product(key)?.fallbackPrice||'');
+  const unavailableCopy=()=>fr()?'Achats indisponibles dans cette version de test.':'Purchases unavailable in this test build.';
+  const hostOffer=key=>{
+    const price=priceFor(key);
+    if(nativeBuild()&&!purchaseAvailable(key))return fr()?'Licence hôte · les invités rejoignent gratuitement':'Host licence · guests join for free';
+    return fr()?`Licence hôte · ${price||'prix Store'} · les invités rejoignent gratuitement`:`Host licence · ${price||'Store price'} · guests join for free`;
+  };
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const store=()=>{try{return typeof STORAGE!=='undefined'?STORAGE:localStorage}catch{return localStorage}};
   function identity(){try{return JSON.parse(store().getItem(IDENTITY_KEY)||'null')}catch{return null}}
@@ -72,8 +79,8 @@
   }
   async function purchaseHostLicence(key){
     const store=window.IGR_STORE_COMMERCE;
-    if(!store?.isConfigured?.()){
-      try{if(typeof toast==='function')toast('Les achats Store ne sont pas encore configurés sur cette version.')}catch{}
+    if(!purchaseAvailable(key)){
+      try{if(typeof toast==='function')toast(unavailableCopy())}catch{}
       return;
     }
     try{
@@ -89,7 +96,8 @@
   function accessButton(key,entry){
     if(nativeBuild()){
       if(entry?.active)return '';
-      return `<button class="btn primary small igr-premium-purchase" type="button" onclick="igrPurchaseHostLicence('${key}')">Acheter · ${esc(priceFor(key)||'Store')}</button>`;
+      if(!purchaseAvailable(key))return `<span class="igr-premium-access-pill" role="status">${esc(unavailableCopy())}</span>`;
+      return `<button class="btn primary small igr-premium-purchase" type="button" onclick="igrPurchaseHostLicence('${key}')">${fr()?'Acheter':'Buy'} · ${esc(priceFor(key))}</button>`;
     }
     if(key==='omerta'){
       if(typeof window.igrOmertaOpenAccess!=='function')return'';
@@ -114,7 +122,7 @@
     }
     let section=root.querySelector(`.${key}-dlc-section`);
     if(!section){section=document.createElement('section');root.appendChild(section)}
-    const fingerprint=`${entry.active?1:0}:${entry.level}:${entry.expires_at||''}`;
+    const fingerprint=JSON.stringify([entry.active,entry.level,entry.expires_at||'',nativeBuild(),fr(),purchaseAvailable(key),priceFor(key)]);
     if(section.dataset.igrV17===fingerprint)return;
     section.className=`panel ${key}-dlc-section igr-premium-dlc-section igr-premium-dlc-section--${key}`;
     section.dataset.collection=key;

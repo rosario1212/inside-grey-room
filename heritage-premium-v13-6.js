@@ -13,7 +13,10 @@
 
   const fr=()=>window.IGR_LOCALE!=='en';
   const nativeBuild=()=>window.IGR_NATIVE_STORE_BUILD===true||location.hostname==='insidegreyroom.local'||location.protocol==='capacitor:';
-  const heritagePrice=()=>window.IGR_STORE_COMMERCE?.displayPrice?.('heritage')||window.IGR_STORE_CATALOG?.product?.('heritage')?.fallbackPrice||'CHF 15.–';
+  const purchaseAvailable=()=>window.IGR_STORE_COMMERCE?.canPurchase?.('heritage')===true;
+  const heritagePrice=()=>nativeBuild()?(window.IGR_STORE_COMMERCE?.displayPrice?.('heritage')||''):(window.IGR_STORE_CATALOG?.product?.('heritage')?.fallbackPrice||'CHF 15.–');
+  const unavailableCopy=()=>fr()?'Achats indisponibles dans cette version de test.':'Purchases unavailable in this test build.';
+  const safePrice=()=>String(heritagePrice()).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const copy=()=>fr()?{
     title:'MODE HÉRITAGE',
     subtitle:'Campagnes persistantes · accès premium',
@@ -164,8 +167,8 @@
   }
   async function purchaseHeritage(){
     const store=window.IGR_STORE_COMMERCE;
-    if(!store?.isConfigured?.()){
-      try{if(typeof toast==='function')toast(fr()?'Les achats Store ne sont pas encore configurés sur cette version.':'Store purchases are not configured in this build yet.')}catch{}
+    if(!purchaseAvailable()){
+      try{if(typeof toast==='function')toast(unavailableCopy())}catch{}
       return;
     }
     try{
@@ -207,11 +210,11 @@
       <p>${t.modalBody}</p>
       <div class="heritage-premium-featureline">${t.details}</div>
       <div class="heritage-premium-accessbox ${state.active?'is-owned':'is-locked'}">
-        <span>${t.premium}</span><b>${state.active?t.modalOwned:(nativeBuild()?`${t.modalLocked} · ${heritagePrice()} · paiement unique.`:t.modalLocked)}</b>
+        <span>${t.premium}</span><b>${state.active?t.modalOwned:(nativeBuild()?(purchaseAvailable()?`${fr()?'Licence hôte':'Host licence'} · ${safePrice()} · ${fr()?'paiement unique':'one-time purchase'}.`:unavailableCopy()):t.modalLocked)}</b>
       </div>
       <div class="modal-actions heritage-premium-modal-actions">
         ${!state.active?(nativeBuild()
-          ?`<button class="btn primary" type="button" data-action="heritage-purchase">${fr()?'Acheter':'Buy'} · ${heritagePrice()}</button><button class="btn ghost" type="button" data-action="retry">${t.retry}</button>`
+          ?`${purchaseAvailable()?`<button class="btn primary" type="button" data-action="heritage-purchase">${fr()?'Acheter':'Buy'} · ${safePrice()}</button>`:''}<button class="btn ghost" type="button" data-action="retry">${t.retry}</button>`
           :`<button class="btn primary" type="button" data-action="heritage-code">${t.code}</button><button class="btn ghost" type="button" data-action="retry">${t.retry}</button>`):''}
         <button class="btn ${state.active?'primary':'ghost'}" type="button" data-action="close">${t.close}</button>
       </div>
@@ -232,7 +235,7 @@
       if(fresh.active)openHeritage();else showModal(fresh);
     });
     modal.addEventListener('click',event=>{if(event.target===modal)closeModal()});
-    modal.querySelector(state.active?'[data-action="close"]':(nativeBuild()?'[data-action="heritage-purchase"]':'[data-action="heritage-code"]'))?.focus({preventScroll:true});
+    modal.querySelector(state.active?'[data-action="close"]':(nativeBuild()?(purchaseAvailable()?'[data-action="heritage-purchase"]':'[data-action="retry"]'):'[data-action="heritage-code"]'))?.focus({preventScroll:true});
   }
   function openHeritage(){
     if(window.IGR_HERITAGE?.open){window.IGR_HERITAGE.open();return true}
