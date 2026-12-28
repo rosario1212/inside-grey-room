@@ -9,7 +9,7 @@ const css=read('lobby-mobile-polish-v831.css'),ui=read('lobby-mobile-polish-v831
 const web=read('scripts/build-web.mjs'),mobile=read('scripts/build-mobile.mjs');
 const finalizer=read('scripts/finalize-cartel030-release.mjs');
 const revision='v833-four-device-launch-20261122';
-const pwaRevision='v833-four-device-launch-20261122-heritage-projection-20261227';
+const pwaRevision='v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228';
 
 for(const file of ['app-v11.js','lobby-mobile-polish-v831.js'])
  execFileSync(process.execPath,['--check',file],{stdio:'pipe'});

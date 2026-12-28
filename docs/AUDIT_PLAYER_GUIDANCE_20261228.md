@@ -38,3 +38,6 @@ Le bloc TON OBJECTIF est placé directement après l'identité, avant l'histoire
 - Puis prendre les scénarios 007–020 dans l'ordre du risque (incohérences avant surcharge, non pas raccourcissement automatique). Les 62 fiches au-delà du seuil restent dans la file de l'audit précédent. Refaire la validation des packs réels après chaque lot.
 - Revoir les DLC dans leur ordre de lancement, avec leurs conditions de victoire propres. Ne pas activer les variantes en review automatiquement.
 - Voir AUDIT_RUNTIME_EDITORIAL_20261228.md pour les limites techniques restantes : tests vidéo réels, portée de la confidentialité Héritage, revue Cartel, commerce et fusion. Aucun nouveau changement de configuration vidéo, commerce ou visibilité du dépôt pendant ce lot. 
+
+### Publication du cache
+Le premier lot CI a détecté une discordance des révisions historiques après le changement de présentation. Les quatre tests de version et le finaliseur ont été alignés sur la même révision PWA ; aucune assertion métier ni contrôle de sécurité supprimé. Nouvelle campagne CI déclenchée.
