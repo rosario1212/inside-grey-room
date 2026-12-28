@@ -1,6 +1,6 @@
 // Roster layout hotfix: refresh the installed worker and re-cache the new stylesheet.
 // Kuroi artwork and stylesheet have independent versioned URLs; preserve the existing cache contract.
-const CACHE='igr-v833-four-device-launch-20261122-heritage-projection-20261227';
+const CACHE='igr-v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228';
 const SHELL=[
   '/kuroi-irezumi-v1.css?v=20261126-5',
   '/cendres-classified-v1.css?v=20261126-1',
@@ -33,7 +33,7 @@ const SHELL=[
   '/heritage-mobile-polish-v815.css?v=20261121-v815-1',
   '/video-mobile-polish-v814.css?v=20261121-v814-1',
   '/video-mobile-polish-v814.js?v=20261121-v826-1',
-  '/suspect-natural-cards-v777.js?v=v811-spy-status-v787-20261121',
+  '/suspect-natural-cards-v777.js?v=v811-spy-status-v787-20261121-objective-first-20261228',
   '/judicial-card-v773.js?v=v776-20261117',
   '/judicial-card-v773.css?v=v776-20261117',
   '/private-card-readability-v773.css?v=private-readability-v773-20261117',
