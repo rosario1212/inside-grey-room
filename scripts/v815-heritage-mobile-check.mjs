@@ -16,9 +16,9 @@ const url=name+'?v=20261121-v815-1';
 
 assert.equal(index.split(url).length-1,1,'Heritage visual layer must load once');
 assert(sw.includes('/'+url),'Heritage visual layer must be cached for PWA');
-assert(sw.includes("const CACHE='igr-v833-four-device-launch-20261122-heritage-projection-20261227'"),
+assert(sw.includes("const CACHE='igr-v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228'"),
  'Heritage PWA source cache must be refreshed');
-assert(finalizer.includes("const pwaVersion='v833-four-device-launch-20261122-heritage-projection-20261227'"),
+assert(finalizer.includes("const pwaVersion='v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228'"),
  'Production release finalizer must preserve the Heritage cache');
 for(const [label,source] of [['web',web],['mobile',mobile]])
  assert(source.includes("'"+name+"'"),label+' builder missing Heritage CSS');
