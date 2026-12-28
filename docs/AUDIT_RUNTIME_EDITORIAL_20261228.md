@@ -37,6 +37,8 @@ Les builders interrogés sont ceux listés dans `sql/qa/audit-runtime-cards-001-
 | 019 | 3 | 9 | 186 | 160 | 9 |
 | 020 | 3 | 12 | 195 | 160 | 10 |
 
+**Contrôle complémentaire des 60 packs :** aucun contexte, résumé de vérité, ensemble de trames, distribution de rôles ni ensemble de relations manquant. Ce sont des contrôles de présence, pas de cohérence sémantique.
+
 **Résultat :** aucune fiche incomplète, aucun objectif manquant, aucune égalité exacte entre connaissances et secrets. 124/186 respectent les seuils, 62 restent à revoir.
 
 **Sélection quatre joueurs** (001, 003, 004, 005, 006, 009) : 18 variantes, 54 fiches de suspects ; 54/54 respectent ces critères. Ce résultat ne prouve pas un parcours complet à quatre appareils ni la qualité littéraire de chaque ligne.
