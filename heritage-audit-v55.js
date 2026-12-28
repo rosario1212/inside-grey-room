@@ -16,10 +16,7 @@ const toastx=m=>{try{toast?.(m)}catch{}};
 let syncBusy=false,scheduled=false;
 
 function roleCard(d){
-  const campaign=d?.room?.campaign_id,roleId=d?.player?.role_id,chapter=Number(d?.room?.chapter||1);
-  if(!campaign||!roleId)return null;
-  if(campaign==='maitre')return window.IGR_HERITAGE_MAITRE_ONLINE?.roleCard?.(chapter,roleId,d.room.maitre_variant,d.room.campaign_carry)||null;
-  return window.IGR_HERITAGE_PLAY?.roleCard?.(campaign,chapter,roleId)||null;
+  return window.IGR_HERITAGE_PROJECTION_V1?.read(d)||null;
 }
 function campaignName(id){
   if(id==='maitre')return 'MAÎTRE';
@@ -132,7 +129,11 @@ async function syncOnline(){
   syncBusy=true;
   try{
     const d=await rpcx('igr_heritage_online_sync',{p_code:s.code,p_player_token:s.token});
-    if(!d?.room)return;
+    if(!d?.room||session()?.token!==s.token||session()?.code!==s.code)return;
+    if(['play','decision','reveal'].includes(d.room.stage)&&d.player?.role_id){
+      try{await window.IGR_HERITAGE_PROJECTION_V1.load(d,s)}catch{const page=$('.hplay-session,.hplay-decision,.hplay-result');if(page){$$('.h55-player-strip',page).forEach(n=>n.remove());delete page.dataset.h55Stamp}return}
+      if(session()?.token!==s.token||session()?.code!==s.code)return;
+    }
     if(d.room.stage==='lobby')enhanceLobby(d);
     if(d.room.stage==='role_reading')enhanceRoleReading(d);
     if(d.room.stage==='play')enhancePlay(d);
@@ -171,3 +172,4 @@ window.addEventListener('pageshow',schedule,{passive:true});
 schedule();
 window.IGR_HERITAGE_V55=Object.freeze({version:VERSION,refresh:syncOnline});
 })();
+

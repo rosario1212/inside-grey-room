@@ -12,9 +12,9 @@ assert.equal(index.split(asset).length-1,1,'v819 layer only once');
 assert(index.indexOf('heritage-ux-v818.css?v=')<index.indexOf(asset),
   'v819 has to load after prior mobile layout and v818 fixes');
 assert(sw.includes('/'+asset),'v819 offline asset missing');
-assert(sw.includes("const CACHE='igr-v833-four-device-launch-20261122-auditfix-20261227'"),
+assert(sw.includes("const CACHE='igr-v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228'"),
   'PWA must refresh after layout fix');
-assert(finalizer.includes("const pwaVersion='v833-four-device-launch-20261122-auditfix-20261227'"),
+assert(finalizer.includes("const pwaVersion='v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228'"),
   'Production finalize should retain v819 cache');
 for(const builder of [web,mobile])assert(builder.includes("'heritage-recording-fixes-v819.css'"));
 const required=[
@@ -41,3 +41,4 @@ assert(css.includes('clip-path:none!important'),'Restored text must override old
 assert(css.includes('max-width:100%!important'),'Hero must not overflow mobile layout');
 assert(!css.includes('pointer-events:none!important'),'Do not block role selection or other handlers');
 console.log('PASS v819: blank Casino campaign card, narrow KUROI/CENDRES hero, five step labels, Casino role and scenario copy, disclosure control, web/mobile/PWA.');
+

@@ -127,6 +127,12 @@
   // Keep the explicit identity even if the story contains its wording.
   if(identity)opening.push(identity);
   const ordered=[...opening];
+  // A player needs their direction immediately after the identity, before facts.
+  if(objective){
+   const heading=objective.querySelector('b');
+   if(heading)heading.textContent=window.IGR_LOCALE==='en'?'YOUR OBJECTIVE':'TON OBJECTIF';
+   ordered.push(objective);
+  }
   if(story)ordered.push(story);
   const rankNote=rankGlossary(state,player);
   if(rankNote)ordered.push(rankNote);
@@ -134,12 +140,7 @@
    const block=groupSections(sections[key],key);
    if(block)ordered.push(block);
   }
-  if(objective){
-   const heading=objective.querySelector('b');
-   if(heading)heading.textContent='TON OBJECTIF';
-   ordered.push(objective);
-  }
-  // The win condition belongs before the people, not among their facts.
+  // Strategy is kept separate from the evidence and visible on first read.
   const relations=groupSections(sections.relations,'relations');
   if(relations)ordered.push(relations);
   ordered.push(...special);

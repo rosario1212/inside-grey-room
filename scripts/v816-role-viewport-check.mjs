@@ -15,8 +15,8 @@ assert.equal(index.split('role-viewport-stability-v816.js?v=20261121-v816-1').le
 assert.equal(index.split('interface-consistency-v816.css?v=20261121-v816-1').length-1,1);
 assert(sw.includes('/role-viewport-stability-v816.js?v=20261121-v816-1'));
 assert(sw.includes('/interface-consistency-v816.css?v=20261121-v816-1'));
-assert(sw.includes("const CACHE='igr-v833-four-device-launch-20261122-auditfix-20261227'"));
-assert(finalizer.includes("const pwaVersion='v833-four-device-launch-20261122-auditfix-20261227'"));
+assert(sw.includes("const CACHE='igr-v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228'"));
+assert(finalizer.includes("const pwaVersion='v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228'"));
 for(const source of [web,mobile]){
  assert(source.includes("'role-viewport-stability-v816.js'"));
  assert(source.includes("'interface-consistency-v816.css'"));
@@ -107,3 +107,4 @@ function simulate(kind){
 assert(simulate('heritage'));
 assert(simulate('casino'));
 console.log('PASS v816: stable role selection/draw scroll, manual scroll and room navigation, two native builds and PWA cache.');
+

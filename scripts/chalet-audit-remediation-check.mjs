@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import worker from '../cloudflare-worker.mjs';
 const production='https://inside-grey-room-last.alial-khafaji2002.workers.dev';
-const previews=['https://chalet-preview-2027-01-f102955-inside-grey-room.alial-khafaji2002.workers.dev','https://chalet-audit-fix-2027-01-inside-grey-room.alial-khafaji2002.workers.dev'];
+const previews=['https://chalet-preview-2027-01-f102955-inside-grey-room.alial-khafaji2002.workers.dev','https://chalet-audit-fix-2027-01-inside-grey-room.alial-khafaji2002.workers.dev','https://chalet-audit-followup-2027-01-inside-grey-room.alial-khafaji2002.workers.dev'];
 const req=(target,origin,method='OPTIONS')=>new Request(target+'/api/turn',{method,headers:{Origin:origin,'Content-Type':'application/json',apikey:'sb_publishable_qa_only'},...(method==='POST'?{body:JSON.stringify({p_code:'QA123',p_player_token:'00000000-0000-4000-8000-000000000123'})}:{})});
 const env={CF_TURN_KEY_ID:'fixture',CF_TURN_KEY_TOKEN:'fixture'};
 const originalFetch=globalThis.fetch;
@@ -30,7 +30,7 @@ try{
     const r=await worker.fetch(req(preview,preview,'POST'),env);
     assert.equal(r.status,200);assert.match(r.headers.get('Cache-Control'),/no-store/);
   }
-  assert.equal(relay,2);const prior=auth;
+  assert.equal(relay,previews.length);const prior=auth;
   for(const origin of ['https://arbitrary-inside-grey-room.alial-khafaji2002.workers.dev',previews[0]+'.evil.example','https://evil.example']){
     const r=await worker.fetch(req(previews[0],origin,'POST'),env);
     assert.equal(r.status,403);assert.equal(r.headers.get('Access-Control-Allow-Origin'),'');
@@ -40,6 +40,16 @@ try{
   assert.equal((await worker.fetch(req(previews[0],previews[0],'POST'),{})).status,503,'Missing provider secrets fail closed');
 }finally{globalThis.fetch=originalFetch}
 console.log('PASS TURN approved previews only, room authorization, CORS, no-store, missing-secrets boundary');
+// A previous release hash must never cache the Cloudflare SPA HTML fallback.
+for(const name of ['igr-v702-js-0123456789abcdef.js','igr-v702-css-0123456789abcdef.css']){
+ const url='https://chalet-audit-followup-2027-01-inside-grey-room.alial-khafaji2002.workers.dev/'+name;
+ const missing=await worker.fetch(new Request(url),{ASSETS:{fetch:async()=>new Response('<!doctype html>',{headers:{'Content-Type':'text/html'}})}});
+ assert.equal(missing.status,404);assert.match(missing.headers.get('Cache-Control'),/no-store/);
+ const present=await worker.fetch(new Request(url),{ASSETS:{fetch:async()=>new Response('fixture',{headers:{'Content-Type':name.endsWith('.js')?'application/javascript':'text/css'}})}});
+ assert.equal(present.status,200);assert.match(present.headers.get('Cache-Control'),/immutable/);
+}
+console.log('PASS hashed runtime assets: valid content cached, stale HTML fallback denied');
+
 
 const source=readFileSync('video-v12-3.js','utf8');
 async function simulate(interval,{healthy=false,leaveAt=Infinity,changeAt=Infinity,diagnosticsHang=false}={}){

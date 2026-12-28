@@ -14,8 +14,8 @@ assert.equal(index.split(cssAsset).length-1,1,'CSS loaded once');
 assert.equal(index.split(jsAsset).length-1,1,'city code busts iPhone cache');
 assert(sw.includes('/'+cssAsset),'CSS in offline app shell');
 assert(sw.includes('/'+jsAsset),'updated Terror code in offline app shell');
-assert(sw.includes("const CACHE='igr-v833-four-device-launch-20261122-auditfix-20261227'"));
-assert(finalizer.includes("const pwaVersion='v833-four-device-launch-20261122-auditfix-20261227'"));
+assert(sw.includes("const CACHE='igr-v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228'"));
+assert(finalizer.includes("const pwaVersion='v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228'"));
 for(const builder of [web,mobile])assert(builder.includes("'video-ui-refinements-v817.css'"));
 for(const style of [
  '.igr-role-option>.role-choice-card:not(.random-role-card)',
@@ -65,3 +65,4 @@ const guest=inspect('',false);
 assert(!guest.includes('<input'),'Non-host cannot change location');
 assert(guest.includes('L’hôte valide'),'Guests receive an explanation');
 console.log('PASS v817: video UI city flow, mobile role details, profile fallback, web/mobile/offline wiring.');
+

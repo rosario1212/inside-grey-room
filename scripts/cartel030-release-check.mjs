@@ -8,7 +8,7 @@ const read=name=>readFile(path.join(target,name),'utf8');
 const [html,app,release]=await Promise.all(['index.html','app-v11.js','cartel030-release.json'].map(read));
 const meta=JSON.parse(release);
 const clientVersion='v833-four-device-launch-20261122';
-const pwaVersion='v833-four-device-launch-20261122-auditfix-20261227';
+const pwaVersion='v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228';
 assert.equal(meta.scenario,'030');
 assert.match(meta.commit,/^[a-f0-9]{40}$/);
 assert.equal((html.match(new RegExp(`app-v11\\.js\\?v=${clientVersion}`,'g'))||[]).length,1);
@@ -60,3 +60,4 @@ await import('./cartel-lawyer-assignment-check.mjs');
 await import('./lawyer-mutual-termination-check.mjs');
 
 await import('./cartel031-check.mjs');
+

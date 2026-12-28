@@ -21,7 +21,7 @@ ok(maitre.includes('function consentToMaitreVerdict(')&&maitre.includes('functio
 ok(maitre.includes("roleCard:(chapter,roleId,variantKey,carry)"),'MAÎTRE shared role-card accessor missing');
 ok(online.includes("IGR_HERITAGE_CONTEXT_V71?.publish"),'MAÎTRE host carry is not published');
 ok(online.includes("d.room.campaign_carry"),'MAÎTRE guests do not consume host carry');
-ok(online.includes("roleCard:(chapter,roleId,variantKey,carry)")&&audit.includes("d.room.maitre_variant,d.room.campaign_carry"),'MAÎTRE private-card overlay must consume the host campaign carry');
+ok(online.includes("IGR_HERITAGE_PROJECTION_V1?.read(d)")&&audit.includes("IGR_HERITAGE_PROJECTION_V1?.read(d)")&&context.includes("igr_heritage_online_projection_v1")&&!online.includes("IGR_HERITAGE_MAITRE?.roleCard?.")&&!audit.includes("IGR_HERITAGE_PLAY?.roleCard?."),'Online private cards must come from the authenticated server projection, never the local pack');
 ok(online.includes('igr_heritage_online_vote_maitre')&&online.includes("igr_heritage_online_advance_v71"),'MAÎTRE online majority ballot and v71 angle gate missing');
 ok(online.includes("Formule un ANGLE avant de passer au Cycle III.")&&online.includes("p_angle:angle"),'MAÎTRE online advance must validate and persist the current Angle first');
 ok(audit.includes('function immediateFocus'),'phase-contextual role guidance missing');
@@ -41,3 +41,4 @@ try{
 }catch{}
 if(fail.length){console.error('\nHÉRITAGE v71 release check FAILED:\n- '+fail.join('\n- '));process.exit(1)}
 console.log('HÉRITAGE v71 release checks OK');
+

@@ -41,7 +41,7 @@ for(const f of ['audit-gameplay-v828.css','audit-gameplay-v828.js']){
  assert(mobile.includes("'"+f+"'"),'native build missing '+f);
 }
 assert(index.includes('analyst-profiling-v700.js?v=v828-optional-profiles-20261122'));
-assert(sw.includes("const CACHE='igr-v833-four-device-launch-20261122-auditfix-20261227'"));
+assert(sw.includes("const CACHE='igr-v833-four-device-launch-20261122-heritage-projection-20261227-objective-first-20261228'"));
 assert(css.includes('safe-area-inset-bottom'));
 assert(css.includes('min-height: 44px'));
 const a=final.indexOf('function reassessment(){'),b=final.indexOf('function renderFinal(){',a);
@@ -65,3 +65,4 @@ assert(renderFor('020').includes('canonical-001-020-form'));
 assert(!renderFor('001').includes('generic-level-form'));
 assert(renderFor('021').includes('generic-level-form'));
 console.log('PASS v828: original final renderer, no Judge, optional profiles, roles, canonical times and mobile asset delivery.');
+
